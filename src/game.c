@@ -12,7 +12,8 @@ static Game g;
 static uint32_t bg[278*233],backdrop[VIEW_W*VIEW_H];
 static int paused,best,stage,atlas_ok;
 static uint32_t atlas[256*512],fever[256*256];
-static int fever_ok,bumper_ok,portraits_ok;
+static int fever_ok,bumper_ok,portraits_ok,pole_ok;
+static uint32_t pole_art[129*9];
 static uint32_t bumper[150*10],portraits[500*50];
 static uint64_t won_at;
 static Zip *archive;
@@ -143,7 +144,10 @@ static void draw(void) {
         Peg *p=&g.peg[i];
         if(!p->alive) continue;
         int x=(int)(p->x+0.5f),y=(int)(p->y+0.5f),r=(int)(p->r+0.5f);
-        if(p->half>0) {
+        if(p->color==0 && p->rotating==4) {
+            if(pole_ok) cell(pole_art,129,9,0,0,129,9,p->x,p->y,p->half*2/129,0);
+            else rect((int)(p->x-p->half),(int)(p->y-p->r),(int)(p->half*2),(int)(p->r*2),0x9f8966,256);
+        } else if(p->half>0) {
             /* Same source-derived arc used for the collision path. */
             int steps=clampi((int)(2*p->half)+1,2,64);
             for(int j=0;j<=steps;j++) {
@@ -223,7 +227,8 @@ int game_main(void) {
     fever_ok=decode_sheet(fever,bank,n,"images/fever_en.png",256,256);
     menu_ok=decode_sheet(menu_bg,bank,n,"images/background.png",320,240);
     bumper_ok=decode_sheet(bumper,bank,n,"images\\BumperA.png",150,10);
-    portraits_ok=decode_sheet(portraits,bank,n,"images\\CharacterSelect.png",500,50);free(bank);
+    portraits_ok=decode_sheet(portraits,bank,n,"images\\CharacterSelect.png",500,50);
+    pole_ok=decode_sheet(pole_art,bank,n,"images\\pole.png",129,9);free(bank);
     n=0;bank=zip_read(archive,"stages_en.cfg",&n);
     int ok=catalog_parse(&catalog,bank,n);free(bank);
     ok=ok && catalog.count==CATALOG_MAX && load_stage(0);

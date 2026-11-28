@@ -117,6 +117,34 @@ int parse_level(Game *g,const uint8_t *data,unsigned len) {
             r=thickness*0.5f;
             arc_sweep=sweep*(PI/360.0f);
             half=arc_radius*arc_sweep;
+        } else if(type==3 && (size==99 || size==107 || size==111) &&
+                  le32(p+8)==0x00101de8 && !memcmp(p+18,"pole",4)) {
+            /* FourDoors: named rectangle with closed vertex list and
+             * type-2 translation controller. Reject any other polygon. */
+            if(le32(p+30)!=1 || p[34]!=2 || p[45]!=6 ||
+               le32(p+size-44)!=5 || (p[46]!=0 && p[46]!=0x20)) return 0;
+            float hx=-read_float(p+size-40),hy=-read_float(p+size-36);
+            if(!(hx>0 && hx<=150 && hy>0 && hy<=20)) return 0;
+            for(int v=0;v<5;v++) {
+                static const int sx[]={-1,-1,1,1,-1},sy[]={-1,1,1,-1,-1};
+                if(read_float(p+size-40+v*8)!=sx[v]*hx ||
+                   read_float(p+size-36+v*8)!=sy[v]*hy) return 0;
+            }
+            px=read_float(p+35);py=read_float(p+39);
+            unsigned ms=p[43]|(unsigned)p[44]<<8;
+            motion_radius=p[47]|(unsigned)p[48]<<8;
+            phase=read_float(p+49);
+            if(!(px>=-150 && px<=800 && py>=0 && py<=540 &&
+                 ms>=100 && ms<=10000 && motion_radius>=1 && motion_radius<=400 &&
+                 phase>=0 && phase<1) || g->n>=MAX_PEGS) return 0;
+            Peg *pole=&g->peg[g->n++];
+            pole->color=0;pole->rotating=4;pole->r=hy*.444f;pole->half=hx*.444f;
+            pole->pivot_x=LEFT+px*.444f;pole->pivot_y=TOP+py*.444f;
+            pole->x=pole->initial_x=pole->pivot_x;
+            pole->y=pole->initial_y=pole->pivot_y;
+            pole->motion_radius=motion_radius*.444f;
+            pole->period=ms*.001f;pole->initial_phase=pole->motion_phase=phase;
+            g->obstacles++;count++;i=j;continue;
         } else if((type==2 && size==29) || (type==3 && size>=30 && size<=256)) {
             count++;i=j;continue;
         } else return 0;
@@ -214,7 +242,7 @@ static void update_motion(Game *g,float dt) {
             if(p->motion_phase>=1) p->motion_phase-=1;
             float a=p->motion_phase*TAU;
             p->x=p->pivot_x+p->motion_radius*fcos(a);
-            p->y=p->pivot_y-(p->rotating==3?p->motion_height*fsin(2*a):p->motion_radius*fsin(a));
+            p->y=p->pivot_y-(p->rotating==4?0:p->rotating==3?p->motion_height*fsin(2*a):p->motion_radius*fsin(a));
             continue;
         }
         float a=wrap_pi(p->angle+TAU*dt/p->period);
@@ -289,7 +317,18 @@ static int step_ball(Game *g,float dt) {
         if(!p->alive) continue;
         float dx=g->x-p->x,dy=g->y-p->y,r=p->r+BALL_R;
         float cx=p->x,cy=p->y;
-        if(p->half>0) {
+        if(p->color==0 && p->rotating==4) {
+            /* Exact rectangle closest point; inside contacts resolve to
+             * the nearest face, rather than treating poles as round pegs. */
+            float u=clampf(dx,-p->half,p->half),v=clampf(dy,-p->r,p->r);
+            if(u==dx && v==dy) {
+                if(p->half-fabs_(dx)<p->r-fabs_(dy)) u=dx<0?-p->half:p->half;
+                else v=dy<0?-p->r:p->r;
+                cx=p->x+u;cy=p->y+v;
+                dx=u-dx;dy=v-dy;
+            } else {cx=p->x+u;cy=p->y+v;dx=g->x-cx;dy=g->y-cy;}
+            r=BALL_R;
+        } else if(p->half>0) {
             /* Bound expensive trig to nearby arcs. */
             float reach=p->half+r;
             if(dx*dx+dy*dy>reach*reach) continue;
@@ -305,7 +344,7 @@ static int step_ball(Game *g,float dt) {
         g->x=cx+nx*(r+0.1f);g->y=cy+ny*(r+0.1f);
         float v=g->vx*nx+g->vy*ny;
         if(v<0) {g->vx-=1.8f*v*nx;g->vy-=1.8f*v*ny;}
-        if(!p->hit) {
+        if(p->color && !p->hit) {
             p->hit=1;
             if(p->color==2) g->orange--;
             if(p->color==3) {

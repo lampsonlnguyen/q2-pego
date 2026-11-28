@@ -124,6 +124,20 @@ int main(int argc,char **argv) {
     }
     assert(parse_level(&motion,mv,sizeof mv) && motion.n==96 && motion.peg[0].rotating==2);
     mv[27+30]=0;assert(!parse_level(&motion,mv,sizeof mv));
+    /* Non-scoring moving rectangular pole collision and phase reset. */
+    static Game pole;
+    pole.n=2;pole.obstacles=1;
+    pole.peg[0]=(Peg){.x=150,.y=200,.initial_x=150,.initial_y=200,
+        .pivot_x=150,.pivot_y=200,.period=1,.rotating=4,.color=0,
+        .half=40,.r=2,.motion_radius=30,.initial_phase=.25f};
+    pole.peg[1]=(Peg){.x=80,.y=100,.r=5,.color=2};
+    game_reset(&pole);
+    game_fire(&pole);pole.x=150;pole.y=195;pole.vx=0;pole.vy=100;
+    game_tick(&pole,1.0f/120);
+    assert(pole.vy<0 && !pole.peg[0].hit && pole.shot_score==0 && pole.orange==1);
+    for(int i=0;i<29;i++) game_tick(&pole,1.0f/120);
+    assert(fabs_(pole.peg[0].x-120)<.5f && pole.peg[0].y==200);
+    game_reset(&pole);assert(pole.peg[0].x==150 && pole.peg[0].alive);
     Audio empty;
     assert(!audio_decode(&empty,0,0));
     static uint8_t bad_audio[7233];
@@ -142,9 +156,10 @@ int main(int argc,char **argv) {
             p=zip_read(z,name,&n);assert(parse_level(&g,p,n));free(p);
             snprintf(name,sizeof name,"%.25s.tex",cat.level[i].stem);
             p=zip_read(z,name,&n);assert(decode_bg(rgb,p,n));free(p);
-            const int counts[]={96,93,97,98,102,112,101,106,101,116,100,100,108}, oranges[]={25,25,24,25,25,25,22,28,11,25,25,25,25};
+            const int counts[]={96,93,97,98,102,112,101,106,101,116,100,100,108,104}, oranges[]={25,25,24,25,25,25,22,28,11,25,25,25,25,25};
             assert(g.n==counts[i] && g.orange==oranges[i]);
             if(i==9) {int moving=0;for(int j=0;j<g.n;j++) moving+=g.peg[j].rotating;assert(moving==54);}
+            if(i==13) assert(g.obstacles==4);
             if(i==11 || i==12) {int moving=0;for(int j=0;j<g.n;j++) moving+=g.peg[j].rotating==(i==11?3:2);assert(moving==(i==11?15:8));}
             assert(prepare_adventure(&g,cat.level[i].chapter,(unsigned)i+1) && g.orange==(oranges[i]>25?oranges[i]:25));
             printf("Level %d: %d pegs/bricks, %d orange\n",i+1,g.n,g.orange);
