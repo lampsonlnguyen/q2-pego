@@ -226,8 +226,10 @@ static void brick_sprite(const Peg *p){
     static const int by[2][5]={{0,333,80,322,287},{0,419,322,419,333}};
     int c=clampi(p->color,1,4),lit=!!p->hit;
     float co=fcos(p->angle),si=fsin(p->angle),reach=p->half+p->r+1;
-    int l=clampi((int)(p->x-reach),LEFT,RIGHT-1),r=clampi((int)(p->x+reach),LEFT,RIGHT-1);
-    int t=clampi((int)(p->y-reach),TOP,BOTTOM-1),b=clampi((int)(p->y+reach),TOP,BOTTOM-1);
+    float rx=reach,ry=reach;
+    if(p->arc_radius<=0){rx=fabs_(co)*p->half+p->r+1;ry=fabs_(si)*p->half+p->r+1;}
+    int l=clampi((int)(p->x-rx),LEFT,RIGHT-1),r=clampi((int)(p->x+rx),LEFT,RIGHT-1);
+    int t=clampi((int)(p->y-ry),TOP,BOTTOM-1),b=clampi((int)(p->y+ry),TOP,BOTTOM-1);
     if(p->r<=0 || p->half<=0)return;
     /* Precompute the arc's end points. Pixels outside the curved strip
        are rejected; rounded endcaps match the engine's collision path. */
@@ -235,6 +237,9 @@ static void brick_sprite(const Peg *p){
         float dx=x-p->x,dy=y-p->y,u=dx*co+dy*si,v=-dx*si+dy*co;
         float along=clampf(u,-p->half,p->half),cx=along,cy=0;
         if(p->arc_radius>0 && p->arc_sweep>0){
+            float radial=u*u+(p->arc_radius-v)*(p->arc_radius-v);
+            float inner=p->arc_radius-p->r,outer=p->arc_radius+p->r;
+            if(radial>outer*outer || (inner>0 && radial<inner*inner))continue;
             float a=clampf(fatan2(u,p->arc_radius-v),-p->arc_sweep,p->arc_sweep);
             along=a*p->arc_radius;cx=p->arc_radius*fsin(a);cy=p->arc_radius*(1-fcos(a));
         }

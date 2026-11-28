@@ -29,6 +29,11 @@ static const Event duel_events[]={
     {40,'k',1,K_CENTRE,0},{70,'k',1,K_CENTRE,0},{100,'k',1,K_CENTRE,0},
     {200,'k',1,K_CENTRE,0},{800,'k',1,K_PLAY,0},{1000,'k',1,K_CENTRE,0},
     {23000,'k',1,K_RETURN,0},{23200,'k',1,K_RETURN,0},{23400,'k',1,K_RETURN,0}};
+static const Event audio_events[]={
+    {4,'w',-48,0,0},{12,'k',1,K_CENTRE,0},{40,'k',1,K_NEXT,0},
+    {70,'w',-12,0,0},{100,'k',1,K_PREV,0},{200,'k',1,K_CENTRE,0},
+    {250,'w',-12,0,0},{300,'k',1,K_CENTRE,0},
+    {400,'k',1,K_RETURN,0},{500,'k',1,K_RETURN,0}};
 static const Event *events;
 static int cpu_shots,duel_mode;
 static unsigned event_count;
@@ -66,14 +71,22 @@ void snd_music_pause(int pause){(void)pause;pauses++;}
 void snd_music_stop(void){stops++;}
 void snd_music_volume(int percent){assert(percent>=0 && percent<=100);}
 int main(int argc,char **argv){
-    int mode=argc>1 && !strcmp(argv[1],"quick")?1:argc>1 && !strcmp(argv[1],"challenge")?2:argc>1 && !strcmp(argv[1],"duel")?3:0;
+    int mode=argc>1 && !strcmp(argv[1],"quick")?1:argc>1 && !strcmp(argv[1],"challenge")?2:argc>1 && !strcmp(argv[1],"duel")?3:argc>1 && !strcmp(argv[1],"audio")?4:0;
     if(mode==1){events=quick_events;event_count=sizeof quick_events/sizeof quick_events[0];}
     else if(mode==2){events=challenge_events;event_count=sizeof challenge_events/sizeof challenge_events[0];}
     else if(mode==3){duel_mode=1;events=duel_events;event_count=sizeof duel_events/sizeof duel_events[0];}
+    else if(mode==4){events=audio_events;event_count=sizeof audio_events/sizeof audio_events[0];}
     else {events=adventure_events;event_count=sizeof adventure_events/sizeof adventure_events[0];}
     fb=pixels;clip_reset();
     assert(game_main()==0);
     assert(!errors && event_i==event_count);
+    if(mode==4){
+        assert(frames>=7 && changes>=6 && !starts && !pauses);
+        FILE *file=fopen("audio.txt","r");int m,s,on;
+        assert(file && fscanf(file,"PEGOA1 %d %d %d",&m,&s,&on)==3);fclose(file);
+        assert(m==85 && s==65 && on==0);
+        puts("Audio settings navigation and persisted values passed");return 0;
+    }
     assert(frames>20 && changes>10 && starts==1 && stops>=1 && pauses==2);
     if(mode==2)assert(last_orange==35);
     if(mode==3) {

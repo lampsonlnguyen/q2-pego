@@ -62,3 +62,5 @@ Style awards now use a separate ledger, with normal/duel values based on the pub
 
 ### Graphics and audio pass (0.20)
 Original lit round peg and brick cells replace the flat brick fill and incorrect ghost-shaped hit sprite. Bricks sample the source atlas over the existing collision centerline, with independent length/thickness and curved geometry. Added hit spark strips, Space Blast ring, Fireball animation, Magic Hat, power portrait pulse, Fever entrance art, and original trophy/ribbon assets. Nine additional original effects are synchronized to gameplay transitions; existing cues are rate-limited to avoid repeated mixing. Audio Settings in the main menu persist music/effect levels and music enable in audio.txt. Music conversion remains desktop-side and original track order and animation timings are not verified. Visual transforms and effect timing are Q2 adaptations; actual-device visual and audio validation is still required.
+
+The host smoke test includes Audio Settings wheel navigation, volume changes and persisted values; the curved-brick texture sampler rejects pixels outside the radial band before angle calculation.
