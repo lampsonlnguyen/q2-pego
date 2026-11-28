@@ -126,7 +126,7 @@ static int entry(Reader *r,int top,int depth) {
     case 8:
         o->w=(int)take(r,4);o->h=(int)take(r,4);
         if(bit(a,1))take(r,2);
-        if(bit(a,3))take(r,4);
+        if(bit(a,3))o->portal_score=(int)take(r,4);
         if(bit(a,5))o->out_delay=(int)take(r,4);
         if(bit(a,4))o->dest=entry(r,0,depth+1);
         if(bit(a,2)) {o->has_pos=1;o->pos=point(r);}

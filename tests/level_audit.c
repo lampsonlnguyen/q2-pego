@@ -12,6 +12,9 @@ int main(int argc,char **argv) {
     Catalog cat;unsigned n=0;uint8_t *p=zip_read(z,"stages_en.cfg",&n);
     int ok=catalog_parse(&cat,p,n);free(p);
     if(!ok || cat.count!=CATALOG_MAX) {zip_close(z);return 2;}
+    BoardDevices dev;
+    n=0;p=zip_read(z,"_base.lev",&n);ok=decode_devices(&dev,p,n);free(p);
+    if(!ok){zip_close(z);return 2;}
     static Game g;static uint32_t bg[278*233];int parsed=0,enabled=0,failed=0,shots=0;
     for(int i=0;i<cat.count;i++) {
         char path[48];
@@ -19,6 +22,7 @@ int main(int argc,char **argv) {
         n=0;p=zip_read(z,path,&n);int geometry=parse_level(&g,p,n);free(p);
         snprintf(path,sizeof path,"%s.tex",cat.level[i].stem);
         n=0;p=zip_read(z,path,&n);int background=decode_bg(bg,p,n);free(p);
+        g.devices=dev;
         int setup=geometry && prepare_adventure(&g,cat.level[i].chapter<10?cat.level[i].chapter:i%10,(unsigned)i+1);
         if(setup && background) parsed++;
         if(i<STAGE_COUNT) {

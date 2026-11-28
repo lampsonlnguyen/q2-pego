@@ -66,6 +66,11 @@ int decode_sheet(uint32_t *out,const uint8_t *data,unsigned len,const char *name
 int decode_atlas(uint32_t *out,const uint8_t *data,unsigned len) {
     return decode_sheet(out,data,len,"images/board.png",256,512);
 }
+int game_fever_bonus(const Game *g,float x) {
+    if(!g->devices.ready)return fever_bonus(x);
+    int best=0;for(int i=1;i<5;i++)if(fabs_(x-g->devices.fever_x[i])<fabs_(x-g->devices.fever_x[best]))best=i;
+    return g->devices.fever_score[best];
+}
 int fever_bonus(float x) {
     int bin=clampi((int)((x-LEFT)*5/(RIGHT-LEFT)),0,4);
     static const int value[]={10000,50000,100000,50000,10000};
@@ -80,7 +85,20 @@ int decode_bg(uint32_t *out,const uint8_t *data,unsigned len) {
     return 1;
 }
 static void update_motion(Game *g,float dt) {
-    if(g->mover_count) {level_motion(g,g->clock);return;}
+    if(g->mover_count) {
+        for(int i=0;i<g->n;i++) {
+            Peg *p=&g->peg[i];p->move_vx=p->x;p->move_vy=p->y;p->move_omega=p->angle;
+            if(p->toggle_cooldown>0)p->toggle_cooldown-=dt;
+        }
+        level_motion(g,g->clock);
+        for(int i=0;i<g->n;i++) {
+            Peg *p=&g->peg[i];
+            p->move_vx=clampf((p->x-p->move_vx)/dt,-180,180);
+            p->move_vy=clampf((p->y-p->move_vy)/dt,-180,180);
+            p->move_omega=clampf(wrap_pi(p->angle-p->move_omega)/dt,-12,12);
+        }
+        return;
+    }
     for(int i=0;i<g->n;i++) {
         Peg *p=&g->peg[i];
         if(!p->rotating) continue;
@@ -101,6 +119,9 @@ static void update_motion(Game *g,float dt) {
 void game_reset(Game *g) {
     g->orange=0;
     for(int i=0;i<g->n;i++) {
+        g->peg[i].toggle_stopped=g->peg[i].move_toggle;
+        g->peg[i].toggle_at=g->peg[i].toggle_offset=g->peg[i].toggle_cooldown=0;
+        g->peg[i].flipper_hidden=0;
         if(g->peg[i].base_color)g->peg[i].color=g->peg[i].base_color;
         g->peg[i].alive=1;g->peg[i].hit=0;g->orange+=g->peg[i].color==2;
         if(g->peg[i].rotating) {g->peg[i].x=g->peg[i].initial_x;g->peg[i].y=g->peg[i].initial_y;g->peg[i].angle=g->peg[i].initial_angle;g->peg[i].motion_phase=g->peg[i].initial_phase;}
@@ -111,7 +132,7 @@ void game_reset(Game *g) {
     g->flippers=g->flip_down=g->zen=g->fire_next=g->fire_cap=g->triple=g->hat=g->spin_result=0;
     g->flip_lift=g->spin_timer=g->zen_shift=0;g->last_power=-1;
     if(!g->rng)g->rng=0x70656767u;
-    g->guide=0;g->guide_next=0;g->angle=0;g->clock=0;g->elapsed=0;g->bucket=187.5f;
+    g->guide=0;g->guide_next=0;g->angle=0;g->clock=0;g->elapsed=0;g->bucket=g->devices.ready?g->devices.bucket_x:187.5f;
 }
 void game_fire_preview(Game *g) {
     if(g->flying || g->outcome || !g->balls) return;
@@ -146,7 +167,18 @@ void game_fire(Game *g) {
     game_fire_preview(g);
 }
 void game_flip(Game *g,int down) {g->flip_down=!!down;}
+void flipper_vertex(const Game *g,int side,int vertex,float *x,float *y) {
+    const FlipperDef *p=&g->devices.flipper[side<0?0:1];
+    if(vertex<0 || vertex>=p->count){*x=p->x;*y=p->y;return;}
+    float a=p->angle+side*g->flip_lift*p->lift,co=fcos(a),si=fsin(a);
+    LevelPoint v=p->point[vertex];*x=p->x+v.x*co-v.y*si;*y=p->y+v.x*si+v.y*co;
+}
 void flipper_edge(const Game *g,int side,float *x1,float *y1,float *x2,float *y2) {
+    if(g->devices.ready) {
+        const FlipperDef *p=&g->devices.flipper[side<0?0:1];int tip=0;
+        for(int j=1;j<p->count;j++)if(p->point[j].x*(-side)>p->point[tip].x*(-side))tip=j;
+        *x1=p->x;*y1=p->y;flipper_vertex(g,side,tip,x2,y2);return;
+    }
     *x1=side<0?LEFT+5:RIGHT-5;*y1=BOTTOM-12;
     float a=.34f-1.05f*g->flip_lift;
     *x2=*x1-side*43*fcos(a);*y2=*y1+43*fsin(a);
@@ -257,9 +289,22 @@ static void activate_power(Game *g,int power,Peg *p,float nx) {
     }
 }
 static void bounce_flippers(Game *g) {
-    if(!g->flippers || !g->orange || g->y<BOTTOM-55)return;
+    if(!g->flippers || !g->orange || g->y<BOTTOM-85)return;
     for(int side=-1;side<=1;side+=2) {
         float x1,y1,x2,y2;flipper_edge(g,side,&x1,&y1,&x2,&y2);
+        if(g->devices.ready) {
+            const FlipperDef *p=&g->devices.flipper[side<0?0:1];
+            float best=BALL_R*BALL_R,bx=0,by=0;int found=0;
+            for(int j=1;j<p->count;j++) {
+                float ax,ay,cx,cy;flipper_vertex(g,side,j-1,&ax,&ay);flipper_vertex(g,side,j,&cx,&cy);
+                float ux=cx-ax,uy=cy-ay,d=ux*ux+uy*uy;if(d<.001f)continue;
+                float t=clampf(((g->x-ax)*ux+(g->y-ay)*uy)/d,0,1);
+                float qx=ax+t*ux,qy=ay+t*uy,dx=g->x-qx,dy=g->y-qy;
+                if(dx*dx+dy*dy<best && dy<=1){best=dx*dx+dy*dy;bx=qx;by=qy;found=1;}
+            }
+            if(found && g->vy>=0){g->x=bx;g->y=by-BALL_R-.1f;g->vy=g->flip_down?-235:-fabs_(g->vy)*.65f;g->vx-=side*(g->flip_down?120:25);return;}
+            continue;
+        }
         float ux=x2-x1,uy=y2-y1;
         float t=clampf(((g->x-x1)*ux+(g->y-y1)*uy)/(ux*ux+uy*uy),0,1);
         float cx=x1+t*ux,cy=y1+t*uy,dx=g->x-cx,dy=g->y-cy,r=BALL_R+3;
@@ -336,9 +381,15 @@ static int step_ball(Game *g,float dt) {
         float d2=dx*dx+dy*dy;
         if(d2>=r*r) continue;
         float d=fsqrt(d2),nx=d>0.01f?dx/d:0,ny=d>0.01f?dy/d:-1;
+        if(p->move_toggle && p->toggle_cooldown<=0) {
+            if(p->toggle_stopped)p->toggle_offset=g->clock-p->toggle_at;
+            else p->toggle_at=g->clock-p->toggle_offset;
+            p->toggle_stopped=!p->toggle_stopped;p->toggle_cooldown=.3f;
+        }
         if(!(g->fireball && p->color)) {
             g->x=cx+nx*(r+0.1f);g->y=cy+ny*(r+0.1f);
-            float v=g->vx*nx+g->vy*ny;
+            float vx=p->move_vx-(cy-p->y)*p->move_omega,vy=p->move_vy+(cx-p->x)*p->move_omega;
+            float v=(g->vx-vx)*nx+(g->vy-vy)*ny;
             if(v<0) {g->vx-=1.8f*v*nx;g->vy-=1.8f*v*ny;}
         }
         if(p->color && !p->hit) {
@@ -357,8 +408,8 @@ static int step_ball(Game *g,float dt) {
     if(speed2>330.0f*330.0f) {float f=330.0f/fsqrt(speed2);g->vx*=f;g->vy*=f;}
     if(g->y>=BOTTOM-BALL_R || g->elapsed>=18.0f) {
         if(g->spooky && g->orange && g->elapsed<18.0f) {g->spooky--;g->y=TOP+BALL_R;g->vy=fabs_(g->vy);return 1;}
-        if(!g->orange) g->bonus+=fever_bonus(g->x);
-        else if(g->y>=BOTTOM-BALL_R && fabs_(g->x-g->bucket)<25.0f) g->caught++;
+        if(!g->orange) g->bonus+=game_fever_bonus(g,g->x);
+        else if(g->y>=BOTTOM-BALL_R && fabs_(g->x-g->bucket)<(g->devices.ready?g->devices.bucket_half:25.0f)) g->caught++;
         return 0;
     }
     return 1;
@@ -368,7 +419,8 @@ void game_tick(Game *g,float dt) {
     if(g->spin_timer>0){g->spin_timer-=dt;return;}
     g->flip_lift=clampf(g->flip_lift+(g->flip_down?1:-1)*dt*16,0,1);
     g->clock+=dt;if(g->clock>1000.0f) g->clock-=1000.0f;
-    g->bucket=187.5f+109.0f*fsin(g->clock*1.55f);
+    if(g->devices.ready)g->bucket=g->devices.bucket_x+g->devices.bucket_radius*fcos(TAU*(g->devices.bucket_phase+g->clock/g->devices.bucket_period));
+    else g->bucket=187.5f+109.0f*fsin(g->clock*1.55f);
     if(g->pyramid) g->bucket=clampf(g->bucket,LEFT+49,RIGHT-49);
     update_motion(g,dt);
     if(!g->flying) return;

@@ -12,6 +12,9 @@
 #define SHOOT_Y 45.0f
 #define BALL_R 3.6f
 typedef struct { float x,y,vx,vy; int active; } ExtraBall;
+typedef struct { float x,y,angle,lift; int count; LevelPoint point[LEVEL_POINTS]; } FlipperDef;
+typedef struct { int ready; float bucket_x,bucket_radius,bucket_period,bucket_phase,bucket_half;
+    float fever_x[5]; int fever_score[5]; FlipperDef flipper[2]; } BoardDevices;
 typedef struct { float x,y,r; int color,hit,alive; float half,angle,arc_radius,arc_sweep;
     float pivot_x,pivot_y,initial_x,initial_y,initial_angle,period;
     int rotating;
@@ -20,6 +23,9 @@ typedef struct { float x,y,r; int color,hit,alive; float half,angle,arc_radius,a
     LevelPoint points[LEVEL_POINTS];
     char image[32];
     float portal_w,portal_h,portal_vx,portal_vy,portal_delay;
+    float motion_x0,motion_y0,motion_angle0,move_vx,move_vy,move_omega;
+    float toggle_at,toggle_offset,toggle_cooldown;
+    int move_toggle,toggle_stopped,flipper_rule,flipper_hidden;
 } Peg;
 typedef struct {
     Peg peg[MAX_PEGS];
@@ -33,9 +39,13 @@ typedef struct {
     unsigned rng;
     float portal_cooldown;
     LevelMover movers[LEVEL_MOVERS];
+    BoardDevices devices;
 } Game;
 void pyramid_edge(float bucket,int side,float *x1,float *y1,float *x2,float *y2);
 void level_motion(Game *g,float time);
+int decode_devices(BoardDevices *out,const uint8_t *data,unsigned len);
+int game_fever_bonus(const Game *g,float x);
+void flipper_vertex(const Game *g,int side,int vertex,float *x,float *y);
 void peg_path(const Peg *p,float t,float *x,float *y);
 int prepare_adventure(Game *g,int master,unsigned seed);
 int parse_level(Game *g,const uint8_t *data,unsigned len);

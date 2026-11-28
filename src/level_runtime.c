@@ -38,15 +38,50 @@ static void motion(const Game *g,int index,float time,int depth,LevelPoint *pos,
         pos->x+=p.x-m->parent_last.x;pos->y+=p.y-m->parent_last.y;
     }
 }
+/* _base.lev is the original common-device file, independent of a board.
+ * Keep only the required geometry and movement data in the simulation. */
+int decode_devices(BoardDevices *out,const uint8_t *data,unsigned len) {
+    static LevelData l;BoardDevices d={0};int bucket=0,fever=0,flips=0;
+    memset(out,0,sizeof *out);
+    if(!level_decode(&l,data,len))return 0;
+    for(int i=0;i<l.objects;i++) {
+        const LevelObject *o=&l.object[i];
+        int mi=level_mover_index(&l,o->mover);
+        const LevelMover *m=mi>=0?&l.mover[mi]:0;
+        if(!strcmp(o->name,"freeball") && o->kind==8 && m && m->mode==2) {
+            if(!(m->anchor.x>=0 && m->anchor.x<=650 && m->radius>0 && m->period>0 &&
+                 o->w>0 && o->w<300 && safe(m->phase)))return 0;
+            d.bucket_x=LEFT+m->anchor.x*SCALE;d.bucket_radius=m->radius*SCALE;
+            d.bucket_period=m->period*.01f;d.bucket_phase=m->phase;d.bucket_half=o->w*SCALE*.5f;bucket++;
+        } else if(!strcmp(o->name,"fever") && o->kind==8 && m && o->subid>=1 && o->subid<=5) {
+            int j=o->subid-1;
+            if(d.fever_score[j] || !safe(m->anchor.x) || o->portal_score<=0 || o->portal_score>1000000)return 0;
+            d.fever_x[j]=LEFT+m->anchor.x*SCALE;d.fever_score[j]=o->portal_score;fever++;
+        } else if(!strcmp(o->name,"flipper") && o->kind==3 && m) {
+            int j=m->anchor.x<325?0:1;FlipperDef *p=&d.flipper[j];
+            if(p->count || o->count<3 || o->count>LEVEL_POINTS || !safe(m->anchor.x) ||
+               !safe(m->anchor.y) || !safe(o->poly_rotation) || !(m->max_angle>0 && m->max_angle<=PI))return 0;
+            p->x=LEFT+m->anchor.x*SCALE;p->y=TOP+m->anchor.y*SCALE;
+            p->angle=o->poly_rotation;p->lift=m->max_angle;p->count=o->count;
+            for(int k=0;k<o->count;k++){
+                if(!safe(o->points[k].x)||!safe(o->points[k].y))return 0;
+                p->point[k]=(LevelPoint){o->points[k].x*SCALE,o->points[k].y*SCALE};
+            }flips++;
+        }
+    }
+    if(bucket!=1 || fever!=5 || flips!=2)return 0;
+    d.ready=1;*out=d;return 1;
+}
 void level_motion(Game *g,float time) {
     for(int i=0;i<g->n;i++) {
         Peg *p=&g->peg[i];
         if(!p->mover)continue;
-        LevelPoint now,initial;float a,b;
-        motion(g,p->mover,time,0,&now,&a);motion(g,p->mover,0,0,&initial,&b);
-        p->x=p->initial_x+(now.x-initial.x)*SCALE;
-        p->y=p->initial_y+(now.y-initial.y)*SCALE;
-        p->angle=wrap_pi(p->initial_angle+wrap_pi(a-b));
+        LevelPoint now;float a;
+        float at=p->move_toggle?(p->toggle_stopped?p->toggle_at:time-p->toggle_offset):time;
+        motion(g,p->mover,at,0,&now,&a);
+        p->x=p->initial_x+(now.x-p->motion_x0)*SCALE;
+        p->y=p->initial_y+(now.y-p->motion_y0)*SCALE;
+        p->angle=wrap_pi(p->initial_angle+wrap_pi(a-p->motion_angle0));
     }
 }
 int parse_level(Game *g,const uint8_t *data,unsigned len) {
@@ -70,11 +105,14 @@ int parse_level(Game *g,const uint8_t *data,unsigned len) {
         p->visible=p->color || ((o->flags&64)!=0);
         if(!o->top)p->collidable=p->visible=0;
         memcpy(p->image,o->image,sizeof p->image);
+        p->move_toggle=!strcmp(o->logic,"movetoggle");p->toggle_stopped=p->move_toggle;
+        p->flipper_rule=o->flipper;
         p->mover=o->mover?level_mover_index(&l,o->mover)+1:0;
         LevelPoint pos=o->pos;float a=0;
         if(p->mover) {
             const LevelMover *m=&g->movers[p->mover-1];
             motion(g,p->mover,0,0,&pos,&a);
+            p->motion_x0=pos.x;p->motion_y0=pos.y;p->motion_angle0=a;
             if(m->flags&8192u)pos=m->current;
             p->rotating=1;
         }

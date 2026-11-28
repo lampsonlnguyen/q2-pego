@@ -9,6 +9,7 @@
 #include <string.h>
 #include <unistd.h>
 static Game g;
+static BoardDevices devices;
 static uint32_t bg[278*233],backdrop[VIEW_W*VIEW_H];
 static int paused,best,stage,atlas_ok,chosen_master,completed;
 static const char *master_name[]={"Bjorn","Jimmy Lightning","Kat Tut","Splork","Claude","Renfield","Tula","Warren","Cinderbottom","Master Hu"};
@@ -61,6 +62,7 @@ static int load_stage(int s) {
     snprintf(name,sizeof name,"%s.tex",catalog.level[s].stem);n=0;
     p=zip_read(archive,name,&n);ok=ok && decode_bg(bg,p,n);free(p);
     if(!ok) return 0;
+    g.devices=devices;
     if(!prepare_adventure(&g,catalog.level[s].chapter<10?catalog.level[s].chapter:chosen_master,(unsigned)(s+1)*2654435761u)) return 0;
     stage=s;
     for(int y=0;y<VIEW_H;y++) for(int x=0;x<VIEW_W;x++) {
@@ -146,11 +148,11 @@ static void draw_fever(void) {
     const int vals[]={10000,50000,100000,50000,10000};
     for(int i=0;i<5;i++) {
         int l=LEFT+i*width/5,r=LEFT+(i+1)*width/5;
-        int c=(l+r)/2;
+        int c=g.devices.ready?(int)g.devices.fever_x[i]:(l+r)/2;
         rect(l,BOTTOM-15,r-l-1,20,i==2?0xa45d12:0x264a72,240);
         if(fever_ok) cell(fever,256,256,i==2?175:i==1||i==3?215:215,i==2?56:i==1||i==3?56:76,37,16,c,BOTTOM-6,0.9f,0);
         else {
-            char txt[16];snprintf(txt,sizeof txt,"%d",vals[i]);
+            char txt[16];snprintf(txt,sizeof txt,"%d",g.devices.ready?g.devices.fever_score[i]:vals[i]);
             game_label(txt,c,BOTTOM-9,1,0xffffff);
         }
     }
@@ -286,7 +288,11 @@ static void draw(void) {
     if(g.flippers && g.orange) {
         for(int side=-1;side<=1;side+=2) {
             float x1,y1,x2,y2;flipper_edge(&g,side,&x1,&y1,&x2,&y2);
-            line((int)x1,(int)y1,(int)x2,(int)y2,0xffa65b,256);
+            if(g.devices.ready) {
+                int n=g.devices.flipper[side<0?0:1].count;
+                for(int j=1;j<n;j++) {float ax,ay,bx,by;flipper_vertex(&g,side,j-1,&ax,&ay);flipper_vertex(&g,side,j,&bx,&by);
+                    line((int)ax,(int)ay,(int)bx,(int)by,0xffa65b,256);}
+            } else line((int)x1,(int)y1,(int)x2,(int)y2,0xffa65b,256);
             if(claw_ok)cell(claw_art,11,21,0,0,11,21,(x1+x2)*.5f,(y1+y2)*.5f,2,fatan2(y2-y1,x2-x1)-PI/2);
         }
     }
@@ -356,6 +362,8 @@ int game_main(void) {
     font_ok=decode_sheet(small_font,bank,n,"images/SmallFont_en.png",145,220);
     score_ok=decode_sheet(score_font,bank,n,"images\\scorefont.png",198,28);
     ui_ok=decode_sheet(ui_art,bank,n,"images/ui_en.png",512,128);free(bank);
+    n=0;bank=zip_read(archive,"_base.lev",&n);
+    int dev_ok=decode_devices(&devices,bank,n);free(bank);logf_("Original base devices: %s",dev_ok?"ready":"fallback");
     n=0;bank=zip_read(archive,"stages_en.cfg",&n);
     int ok=catalog_parse(&catalog,bank,n);free(bank);
     ok=ok && catalog.count==CATALOG_MAX && load_stage(0);
@@ -416,10 +424,10 @@ int game_main(void) {
                 dirty=1;continue;
             }
             if(k=='k' && a && b==K_RETURN) {save_best();snd_music_stop();selecting=1;selection=stage;dirty=1;break;}
-            if(k=='k' && a && b==K_PLAY && !g.outcome) {paused=!paused;snd_music_pause(paused);dirty=1;continue;}
+            if(k=='k' && a && b==K_PLAY && !g.outcome) {paused=!paused;game_flip(&g,0);snd_music_pause(paused||!g.orange);dirty=1;continue;}
             if(k=='k' && !a && b==K_CENTRE)game_flip(&g,0);
             if(k=='k' && a && b==K_CENTRE) {
-                if(paused) {paused=0;snd_music_pause(0);}
+                if(paused) {paused=0;game_flip(&g,0);snd_music_pause(!g.orange);}
                 else if(g.outcome>0 && now_us()-won_at<1800000) {continue;}
                 else if(g.outcome) {
                     if(g.outcome>0 && stage+1<STAGE_COUNT) {

@@ -1,6 +1,6 @@
 # Q2 Pego
 
-Native, resource-based Peggle recreation for Q2 Pod. Supply your own original iPod `Peggle (v1.1).ipg`; the project does not include the original executable or proprietary artwork/audio. The current 0.14.0-alpha enables **all 55 original adventure layouts**, in their original order, with saved progression.
+Native, resource-based Peggle recreation for Q2 Pod. Supply your own original iPod `Peggle (v1.1).ipg`; the project does not include the original executable or proprietary artwork/audio. The current 0.15.0-alpha enables **all 55 original adventure layouts**, in their original order, with saved progression.
 
 ## Install
 
@@ -42,3 +42,5 @@ The format and gameplay loader were verified against all 55 original files (5,89
 This is an alpha, not a complete original-engine port. Original special logic, some named obstacle artwork, exact brick shape/physics, special bonus rules, UI and sound fidelity are unfinished. Physics, movement interpolation, portals and implemented powers are reconstructed; no encrypted iPod executable is run. The remaining mechanics and power timing are guided by the original IPG tutorials and the public [Peggle game specification](https://patents.google.com/patent/US8128476B1/en). Exact flipper shapes, Lucky Spin animation/probabilities, Magic Hat artwork and Zen search differ from the original. Real Q2 hardware compatibility and performance still require testing. Report pego.log and firmware version with failures.
 
 Original English small-font and score atlases, UI frame and per-board tutorial text from stages_en.cfg are loaded at runtime. The tips are shown before each board; Centre continues. The original Ball-o-Tron/Fevermeter is approximated to fit the Q2 margins. Purple pegs move between shots. The original glyph mapping is limited to the English ASCII subset.
+
+Common board devices now use `_base.lev` directly: original six-second bucket movement, catch width, five Fever scores/centers, and both Claude flipper vertex lists and lift angles. `movetoggle` fish obstacle can be started/stopped by contact; the exact original toggle phase behavior remains provisional. Collision response includes moving-object velocity. Original artwork still loads from the archive at runtime.

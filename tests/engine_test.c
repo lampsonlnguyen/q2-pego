@@ -192,12 +192,16 @@ int main(int argc,char **argv) {
         assert(decode_sheet(atlas,p,n,"images/fever_en.png",256,256));free(p);
         p=zip_read(z,"stages_en.cfg",&n);assert(catalog_parse(&cat,p,n));free(p);
         assert(cat.count==55 && cat.chapters==11 && !strcmp(cat.level[5].stem,"Plinko"));
+        BoardDevices dev;
+        p=zip_read(z,"_base.lev",&n);assert(decode_devices(&dev,p,n));free(p);
+        assert(dev.ready && dev.flipper[0].count==13 && dev.flipper[1].count==11 && dev.fever_score[2]==100000);
+        assert(fabs_(dev.bucket_period-6)<.01f && fabs_(dev.bucket_half-28.86f)<.01f);
         for(int i=0;i<STAGE_COUNT;i++) {
             snprintf(name,sizeof name,"%.25s.lev",cat.level[i].stem);
             p=zip_read(z,name,&n);assert(parse_level(&g,p,n));free(p);
             snprintf(name,sizeof name,"%.25s.tex",cat.level[i].stem);
             p=zip_read(z,name,&n);assert(decode_bg(rgb,p,n));free(p);
-            int authored=g.orange;
+            g.devices=dev;int authored=g.orange;
             assert(g.n>50 && g.n<=MAX_PEGS);
             assert(prepare_adventure(&g,cat.level[i].chapter,(unsigned)i+1) && g.orange==(authored>25?authored:25));
             game_fire(&g);for(int t=0;t<2400 && g.flying;t++)game_tick(&g,1.0f/120);

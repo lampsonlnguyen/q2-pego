@@ -13,7 +13,7 @@ typedef struct {
     LevelPoint anchor,parent_last,current;
 } LevelMover;
 typedef struct {
-    int id,kind,top,peg,pegflags,mover,shape,curvepoints,dest,w,h,out_delay,subid,flipper;
+    int id,kind,top,peg,pegflags,mover,shape,curvepoints,dest,w,h,out_delay,subid,flipper,portal_score;
     unsigned flags,shape_flags,poly_flags,poly_flags_b,indices;
     int count;
     char image[32],logic[32],name[32];
