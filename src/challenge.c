@@ -47,10 +47,20 @@ static int list(Challenge *c,const Catalog *cat,char *s,int type){
     if(type==0)c->count=n;else if(type==1)c->opponents=n;else c->difficulties=n;
     return n>0;
 }
+int challenge_master(const char *name){
+    static const char *names[]={"Bjorn","Jimmy Lightning","Kat Tut","Splork","Claude","Renfield","Tula","Warren","Cinderbottom","Master Hu"};
+    if(same(name,"Rand"))return -1;
+    for(int i=0;i<10;i++)if(same(name,names[i]))return i;
+    return -2;
+}
 int challenge_supported(const Challenge *c){
-    if(c->count<1 || c->count>CHALLENGE_STEPS || c->opponents || c->orange<25 ||
+    if(c->count<1 || c->count>CHALLENGE_STEPS || c->orange<25 ||
        c->orange>55 || c->balls<1 || c->balls>12)return 0;
-    for(int i=0;i<c->count;i++)if(c->level[i]<-3 || c->level[i]>=CATALOG_MAX)return 0;
+    if(c->opponents && (c->opponents!=c->count || c->difficulties!=c->count))return 0;
+    for(int i=0;i<c->count;i++){
+        if(c->level[i]<-3 || c->level[i]>=CATALOG_MAX)return 0;
+        if(c->opponents && (challenge_master(c->opponent[i])<-1 || c->difficulty[i]<0 || c->difficulty[i]>2))return 0;
+    }
     return 1;
 }
 int challenge_available_for(const Challenge *c,int unlocked){

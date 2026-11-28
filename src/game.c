@@ -5,6 +5,7 @@
 #include "progress.h"
 #include "catalog.h"
 #include "challenge.h"
+#include "duel.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -40,6 +41,10 @@ static Challenges challenges;
 static char challenge_done[CHALLENGE_IDS+1];
 static int game_mode,mode_pick,challenge_pick,challenge_ok;
 static int challenge_step,challenge_total,challenge_next,picking;
+static Duel duel;
+static int duel_enabled,duel_opponent=1,duel_difficulty=0,duel_local,duel_cpu_total;
+static uint64_t cpu_at;
+static int duel_round(void){return game_mode==3 || (game_mode==2 && challenges.entry[challenge_pick].opponents);}
 static int challenge_levels[CHALLENGE_STEPS];
 static int master_limit(void){return clampi(unlocked/5,0,9);}
 static int challenge_available(void){const Challenge *c=&challenges.entry[challenge_pick];return challenge_available_for(c,unlocked);}
@@ -77,6 +82,16 @@ static int load_stage(int s) {
     const Challenge *rule=game_mode==2?&challenges.entry[challenge_pick]:0;
     if(!prepare_targets(&g,master,(unsigned)(s+1)*2654435761u,rule?rule->orange:25,rule?rule->balls:12)) return 0;
     g.clear_all=rule?rule->clear:0;
+    duel_enabled=duel_round();
+    if(duel_enabled){
+        int other=duel_opponent,difficulty=duel_difficulty,local=duel_local;
+        if(rule){
+            other=challenge_master(rule->opponent[challenge_step]);difficulty=rule->difficulty[challenge_step];local=0;
+            if(other<0)other=(int)(((unsigned)(s+1)*2654435761u+(unsigned)challenge_step)%10);
+        }
+        duel_init(&duel,&g,chosen_master,other,difficulty,local,(unsigned)now_us());
+        cpu_at=0;
+    }
     stage=s;
     for(int y=0;y<VIEW_H;y++) for(int x=0;x<VIEW_W;x++) {
         uint32_t c=0x081424;
@@ -90,7 +105,7 @@ static int load_stage(int s) {
 static int begin_challenge(int picked){
     const Challenge *c=&challenges.entry[challenge_pick];
     if(!challenge_plan(c,unlocked,picked,(unsigned)now_us(),challenge_levels))return 0;
-    challenge_step=challenge_total=challenge_next=0;selection=challenge_levels[0];
+    challenge_step=challenge_total=challenge_next=duel_cpu_total=0;selection=challenge_levels[0];
     chosen_master=clampi(chosen_master,0,master_limit());picking=0;selecting=2;wheel_acc=0;return 1;
 }
 static void peg_sprite(int x,int y,int color,int hit) {
@@ -219,13 +234,13 @@ static void menu_header(const char *title) {
 }
 static void draw_home(void) {
     menu_back();menu_header("PEGO");
-    static const char *modes[]={"ADVENTURE","QUICK PLAY","CHALLENGES"};
+    static const char *modes[]={"ADVENTURE","QUICK PLAY","CHALLENGES","DUEL"};
     if(feature_ok[0])cell(feature[0],130,130,0,0,130,130,187,111,.85f,0);
-    for(int i=0;i<3;i++){
-        int y=186+i*33;
+    for(int i=0;i<4;i++){
+        int y=166+i*30;
         if(ui_ok)cell(ui_art,512,128,0,97,150,27,187,y,1.6f,0);
         if(i==mode_pick)rect(67,y-13,240,26,0xc78c34,120);
-        game_label(modes[i],187,y-7,2,i==2 && !challenge_ok?0x999999:0xffffff);
+        game_label(modes[i],187,y-7,2,(i==2 && !challenge_ok)||(i==3 && unlocked<5)?0x999999:0xffffff);
     }
     game_label("CENTRE: SELECT   RETURN: EXIT",187,294,1,0xffffff);present(fb);
 }
@@ -239,7 +254,8 @@ static void draw_challenge(void) {
     if(c->level[0]>=0 && thumb_ok)
         cell(thumbnails,512,378,c->level[0]%8*64,c->level[0]/8*54,64,54,187,135,1.75f,0);
     game_label(c->title,187,199,2,0xffffff);
-    if(c->orange!=25)snprintf(label,sizeof label,"CLEAR %d ORANGE PEGS",c->orange);
+    if(c->opponents)snprintf(label,sizeof label,"DUEL - %s%s",c->difficulty[0]==0?"NORMAL":c->difficulty[0]==1?"HARD":"MASTER",c->count>1?" SERIES":"");
+    else if(c->orange!=25)snprintf(label,sizeof label,"CLEAR %d ORANGE PEGS",c->orange);
     else if(c->balls!=12)snprintf(label,sizeof label,"START WITH %d BALLS",c->balls);
     else if(c->score)snprintf(label,sizeof label,"SCORE %d POINTS%s",c->score,c->count>1?" TOTAL":"");
     else if(c->clear)snprintf(label,sizeof label,"CLEAR ALL PEGS");
@@ -247,6 +263,16 @@ static void draw_challenge(void) {
     game_label(label,187,226,1,0xffffff);
     game_label(challenge_done[c->id]=='1'?"COMPLETED":!challenge_supported(c)?"RULES NOT YET IMPLEMENTED":!challenge_available()?"LEVEL LOCKED":c->level[0]==-3?"CENTRE: PICK LEVEL":"CENTRE: CHOOSE MASTER",187,258,1,0xffd37c);
     game_label("WHEEL: BROWSE  RETURN: BACK",187,292,1,0xffffff);present(fb);
+}
+static void draw_opponent(void){
+    menu_back();menu_header("DUEL OPPONENT");
+    if(feature_ok[duel_opponent])cell(feature[duel_opponent],130,130,0,0,130,130,187,113,.85f,0);
+    game_label(master_name[duel_opponent],187,179,2,0xffffff);
+    static const char *difficulty[]={"EASY","NORMAL","HARD","MASTER","LOCAL TWO PLAYER"};
+    game_label(difficulty[duel_local?4:duel_difficulty+1],187,219,2,0xffd37c);
+    game_label("WHEEL: DIFFICULTY / LOCAL",187,253,1,0xffffff);
+    game_label("PREV / NEXT: OPPONENT",187,273,1,0xffffff);
+    game_label("CENTRE: START   RETURN: BACK",187,295,1,0xffffff);present(fb);
 }
 static void draw_master(void) {
     menu_back();menu_header("CHOOSE YOUR MASTER");
@@ -270,7 +296,7 @@ static void draw_master(void) {
     present(fb);
 }
 static void draw_select(void) {
-    menu_back();menu_header(picking?"CHOOSE CHALLENGE LEVEL":game_mode==1?"QUICK PLAY":"PEGO - ADVENTURE");
+    menu_back();menu_header(picking?"CHOOSE CHALLENGE LEVEL":game_mode==3?"DUEL - SELECT LEVEL":game_mode==1?"QUICK PLAY":"PEGO - ADVENTURE");
     const StageEntry *entry=&catalog.level[selection];
     int chapter=entry->chapter,first=selection;
     while(first>0 && catalog.level[first-1].chapter==chapter)first--;
@@ -310,12 +336,18 @@ static void draw(void) {
     memcpy(fb,backdrop,sizeof backdrop);
     char label[80];
     rect(88,10,199,24,0x091628,240);
-    if(g.clear_all)snprintf(label,sizeof label,"BALLS %d   PEGS %d",g.balls,g.remaining);
+    if(duel_enabled)snprintf(label,sizeof label,"%s  BALLS %d / %d",duel.active?(duel.local?"P2":"CPU"):"P1",duel.active?duel.player[0].balls:g.balls,duel.active?g.balls:duel.player[1].balls);
+    else if(g.clear_all)snprintf(label,sizeof label,"BALLS %d   PEGS %d",g.balls,g.remaining);
     else snprintf(label,sizeof label,"BALLS %d   ORANGE %d",g.balls,g.orange);
     game_label(label,187,16,1,0xffffff);
     if(ui_ok)cell(ui_art,512,128,0,97,150,27,187,301,1.45f,0);
     else rect(77,289,221,21,0x091628,240);
-    draw_score(g.score+g.shot_score+(game_mode==2?challenge_total:0),187,301);
+    if(duel_enabled){
+        int p=duel.active==0&&!duel.finished?g.score+g.shot_score:duel.player[0].score;
+        int q=duel.active==1&&!duel.finished?g.score+g.shot_score:duel.player[1].score;
+        snprintf(label,sizeof label,"P1 %d   %s %d",p+(game_mode==2?challenge_total:0),duel.local?"P2":"CPU",q+(game_mode==2?duel_cpu_total:0));
+        game_label(label,187,295,1,0xffffff);
+    }else draw_score(g.score+g.shot_score+(game_mode==2?challenge_total:0),187,301);
     if(game_mode==2){
         const Challenge *rule=&challenges.entry[challenge_pick];
         if(rule->count>1 || rule->score){
@@ -438,7 +470,7 @@ static void draw(void) {
     }
     if(paused || g.outcome<0 || (g.outcome>0 && now_us()-won_at>=1800000)) {
         darken(170);rect(63,107,249,105,0x142741,256);
-        game_label(paused?"PAUSED":g.outcome>0?(game_mode==2?(challenge_next?"ROUND COMPLETE":"CHALLENGE COMPLETE"):!game_mode && stage==STAGE_COUNT-1?"ADVENTURE COMPLETE":"EXTREME FEVER!"):game_mode==2?"CHALLENGE FAILED":"OUT OF BALLS",187,119,2,0xffd37c);
+        game_label(paused?"PAUSED":duel_enabled && duel.finished?(game_mode==2?(challenge_next?"DUEL ROUND COMPLETE":g.outcome>0?"CHALLENGE COMPLETE":"CHALLENGE FAILED"):duel.winner<0?"DRAW":duel.winner==0?"PLAYER 1 WINS":duel.local?"PLAYER 2 WINS":"CPU WINS"):g.outcome>0?(game_mode==2?(challenge_next?"ROUND COMPLETE":"CHALLENGE COMPLETE"):!game_mode && stage==STAGE_COUNT-1?"ADVENTURE COMPLETE":"EXTREME FEVER!"):game_mode==2?"CHALLENGE FAILED":"OUT OF BALLS",187,119,2,0xffd37c);
         game_label(paused?"CENTRE / PLAY TO RESUME":g.outcome>0?(game_mode==2?(challenge_next?"CENTRE FOR NEXT ROUND":"CENTRE FOR CHALLENGES"):!game_mode && stage+1<STAGE_COUNT?"CENTRE FOR NEXT LEVEL":"CENTRE FOR LEVEL SELECT"):"CENTRE TO PLAY AGAIN",187,157,1,0xffffff);
         game_label(game_mode==2?"RETURN TO CHALLENGES":"RETURN TO LEVEL SELECT",187,180,1,0xffffff);
         game_label(catalog.level[stage].title,187,195,1,0xffd37c);
@@ -502,8 +534,22 @@ int game_main(void) {
     while(!quit_asked() && !exit) {
         int k,a,b,c;
         while(next_event(&k,&a,&b,&c)) {
+            if(selecting==6){
+                if(k=='k' && a && b==K_RETURN){selecting=2;dirty=1;continue;}
+                if(k=='k' && a && b==K_PREV)duel_opponent=(duel_opponent+9)%10;
+                if(k=='k' && a && b==K_NEXT)duel_opponent=(duel_opponent+1)%10;
+                if(k=='w'){
+                    int opt=duel_local?4:duel_difficulty+1;
+                    wheel_acc+=clampi(a,-200,200);
+                    while(wheel_acc>=12){opt=clampi(opt-1,0,4);wheel_acc-=12;}
+                    while(wheel_acc<=-12){opt=clampi(opt+1,0,4);wheel_acc+=12;}
+                    duel_local=opt==4;duel_difficulty=duel_local?0:opt-1;
+                }
+                if(k=='k' && a && b==K_CENTRE && load_stage(selection)){selecting=0;paused=0;start_music();acc=0;}
+                dirty=1;continue;
+            }
             if(selecting==4 || selecting==5) {
-                int home=selecting==4,limit=home?2:challenges.count-1;
+                int home=selecting==4,limit=home?3:challenges.count-1;
                 int *pick=home?&mode_pick:&challenge_pick;
                 if(k=='k' && a && b==K_RETURN){if(home){exit=1;break;}selecting=4;dirty=1;continue;}
                 if(k=='k' && a && b==K_PREV)*pick=clampi(*pick-1,0,limit);
@@ -514,7 +560,7 @@ int game_main(void) {
                     while(wheel_acc<=-12){*pick=clampi(*pick+1,0,limit);wheel_acc+=12;}
                 }
                 if(k=='k' && a && b==K_CENTRE){
-                    if(home && (mode_pick!=2 || challenge_ok)){
+                    if(home && (mode_pick!=2 || challenge_ok) && (mode_pick!=3 || unlocked>=5)){
                         game_mode=mode_pick;selecting=game_mode==2?5:1;wheel_acc=0;
                     }else if(!home && challenge_available()){
                         if(challenges.entry[challenge_pick].level[0]==-3){picking=1;selecting=1;selection=clampi(unlocked,0,STAGE_COUNT-1);wheel_acc=0;}
@@ -540,6 +586,7 @@ int game_main(void) {
                     while(wheel_acc<=-12){chosen_master=(chosen_master+1)%(master_limit()+1);wheel_acc+=12;}
                 }
                 if(k=='k' && a && b==K_CENTRE) {
+                    if(game_mode==3){selecting=6;wheel_acc=0;dirty=1;continue;}
                     if(load_stage(selection)){selecting=!game_mode && catalog.level[stage].tip[0]?3:0;paused=0;if(!selecting)start_music();acc=0;}
                     else {logf_("Unable to load stage %d",selection+1);selecting=game_mode==2?5:1;}
                 }
@@ -561,7 +608,7 @@ int game_main(void) {
                     if(pick<catalog.count && catalog.level[pick].chapter==catalog.level[selection].chapter)selection=pick;
                 }
                 if(k=='k' && a && b==K_PLAY) music_enabled=!music_enabled;
-                if(k=='k' && a && b==K_CENTRE && selection<=unlocked && selection<STAGE_COUNT) {
+                if(k=='k' && a && b==K_CENTRE && selection<=unlocked && selection<STAGE_COUNT && (game_mode!=3 || selection<unlocked)) {
                     if(picking){begin_challenge(selection);dirty=1;continue;}
                     if(game_mode || catalog.level[selection].chapter>=10){chosen_master=clampi(chosen_master,0,master_limit());selecting=2;wheel_acc=0;dirty=1;continue;}
                     if(!load_stage(selection)) {logf_("Unable to load stage %d",selection+1);dirty=1;continue;}
@@ -578,12 +625,14 @@ int game_main(void) {
                 else if(g.outcome) {
                     if(game_mode==2){
                         if(g.outcome>0 && challenge_next){
-                            challenge_total+=g.score;challenge_step++;challenge_next=0;
+                            challenge_total+=duel_enabled?duel.player[0].score:g.score;
+                            if(duel_enabled)duel_cpu_total+=duel.player[1].score;
+                            challenge_step++;challenge_next=0;
                             if(load_stage(challenge_levels[challenge_step])){start_music();acc=0;}
                             else {selecting=5;snd_music_stop();}
                         }else if(g.outcome>0){selecting=5;snd_music_stop();}
                         else {
-                            challenge_step=challenge_total=challenge_next=0;
+                            challenge_step=challenge_total=challenge_next=duel_cpu_total=0;
                             if(load_stage(challenge_levels[0])){start_music();acc=0;}
                             else {selecting=5;snd_music_stop();}
                         }
@@ -593,14 +642,16 @@ int game_main(void) {
                         else if(catalog.level[stage].tip[0]){selecting=3;snd_music_stop();}
                         else start_music();
                     } else if(g.outcome>0){selecting=game_mode==2?5:1;selection=stage;snd_music_stop();}
+                    else if(duel_enabled){if(load_stage(stage))start_music();else selecting=1;}
                     else {game_reset(&g);snd_music_pause(0);}
                 }
+                else if(duel_enabled && duel.active && !duel.local){continue;}
                 else if(g.spin_timer>0)g.spin_timer=0;
                 else if(g.flying){if(g.flippers && !g.flip_down)cue(CUE_FLIP);game_flip(&g,1);}
                 else {game_fire(&g);if(g.flying && g.elapsed==0) cue(CUE_SHOOT);}
                 dirty=1;
             }
-            if(!paused && !g.flying && !g.outcome) {
+            if(!paused && !g.flying && !g.outcome && (!duel_enabled || !duel.active || duel.local)) {
                 if(k=='w') g.angle=clampf(g.angle-clampi(a,-200,200)*0.013f,-1.36f,1.36f);
                 if(k=='k' && a && b==K_PREV) g.angle=clampf(g.angle-0.035f,-1.36f,1.36f);
                 if(k=='k' && a && b==K_NEXT) g.angle=clampf(g.angle+0.035f,-1.36f,1.36f);
@@ -611,6 +662,13 @@ int game_main(void) {
         uint64_t now=now_us(),delta=now-last;last=now;
         if(delta>100000) delta=100000;
         if(!selecting && !paused && !g.outcome) {
+            if(duel_enabled && duel.active && !duel.local){
+                if(!g.flying && now>=cpu_at){
+                    g.angle=duel_ai_angle(&g,duel.difficulty,duel.seed++);
+                    game_fire(&g);cue(CUE_SHOOT);dirty=1;
+                }
+                if(g.flying && g.flippers)game_flip(&g,((int)(g.elapsed*5)&1)==0);
+            }
             acc+=delta;
             while(acc>=8333) {
                 int orange=g.orange,goal=game_goal_left(&g),score=g.shot_score,balls=g.balls,flying=g.flying,power=g.power_hits;
@@ -620,8 +678,18 @@ int game_main(void) {
                 else if(g.shot_score>score) cue(CUE_HIT);
                 if(g.power_hits>power){if(g.master==7)cue(CUE_SPIN);if(g.last_power>=0 && g.last_power<10 && g.last_power!=7)cue(power_cue[g.last_power]);}
                 if(g.balls>balls) cue(CUE_FREE);
-                if(flying && !g.flying && g.outcome) {
+                if(flying && !g.flying && duel_enabled){
+                    int finished=duel_after_shot(&duel,&g);
+                    cpu_at=now+650000;dirty=1;
+                    if(!finished)continue;
                     if(game_mode==2){
+                        const Challenge *c=&challenges.entry[challenge_pick];
+                        int result=duel_series_result(challenge_step,c->count,!c->score_reset,challenge_total,duel_cpu_total,duel.player[0].score,duel.player[1].score);
+                        challenge_next=result==1;g.outcome=result>0?1:-1;
+                    }
+                }
+                if(flying && !g.flying && g.outcome) {
+                    if(game_mode==2 && !duel_enabled){
                         int result=challenge_result(&challenges.entry[challenge_pick],challenge_step,challenge_total,g.score,g.outcome);
                         challenge_next=result==1;g.outcome=result>0?1:-1;
                     }
@@ -641,7 +709,7 @@ int game_main(void) {
             }
             if(g.outcome) {save_best();dirty=1;}
         } else acc=0;
-        if(selecting) {if(dirty) {if(selecting==5)draw_challenge();else if(selecting==4)draw_home();else if(selecting==3)draw_tip();else if(selecting==2)draw_master();else draw_select();dirty=0;}}
+        if(selecting) {if(dirty) {if(selecting==6)draw_opponent();else if(selecting==5)draw_challenge();else if(selecting==4)draw_home();else if(selecting==3)draw_tip();else if(selecting==2)draw_master();else draw_select();dirty=0;}}
         else if(dirty || (!paused && (!g.outcome || (g.outcome>0 && now-frame>=33333 && frame<won_at+1850000)) && now-frame>=33333)) {draw();frame=now;dirty=0;}
         sleep_us(4000);
     }

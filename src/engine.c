@@ -140,6 +140,7 @@ void game_reset(Game *g) {
 }
 void game_fire_preview(Game *g) {
     if(g->flying || g->outcome || !g->balls) return;
+    g->shot_orange_start=g->orange;
     g->balls--;g->flying=1;g->primary_active=1;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);g->shot_score=0;g->elapsed=0;g->guide_next=0;g->power_hits=0;
     g->shot_base=g->shot_hits=0;g->portal_cooldown=0;g->spin_result=0;g->spin_timer=0;
     g->last_power=-1;g->fireball=g->fire_next>0;g->fire_cap=g->fireball;
@@ -189,10 +190,18 @@ void flipper_edge(const Game *g,int side,float *x1,float *y1,float *x2,float *y2
 }
 static void finish(Game *g) {
     if(!game_goal_left(g)) {
-        g->shot_score+=g->bonus+g->balls*10000;
-    } else g->balls+=g->caught;
-    if(game_goal_left(g))g->balls+=(g->shot_score>=25000)+(g->shot_score>=75000)+(g->shot_score>=125000);
-    g->score+=g->shot_score;g->shot_score=0;
+        g->shot_score+=g->bonus+g->balls*(g->duel?5000:10000);
+    } else if(g->duel){
+        int thresholds=(g->shot_score>=25000)+(g->shot_score>=75000)+(g->shot_score>=125000);
+        g->shot_score+=thresholds*2500;
+        for(int i=0;i<g->caught;i++){g->shot_score+=g->duel_bucket;g->duel_bucket+=5000;}
+    } else {
+        g->balls+=g->caught;
+        g->balls+=(g->shot_score>=25000)+(g->shot_score>=75000)+(g->shot_score>=125000);
+    }
+    g->score+=g->shot_score;
+    if(g->duel && g->orange==g->shot_orange_start)g->score-=g->score/4;
+    g->shot_score=0;
     for(int i=0;i<g->n;i++) if(g->peg[i].hit) {g->peg[i].alive=0;g->peg[i].hit=0;}
     g->flying=0;g->spooky=g->fireball=g->fire_cap=0;g->flip_down=0;
     if(g->flippers>0)g->flippers--;
@@ -413,7 +422,7 @@ static int step_ball(Game *g,float dt) {
     if(speed2>330.0f*330.0f) {float f=330.0f/fsqrt(speed2);g->vx*=f;g->vy*=f;}
     if(g->y>=BOTTOM-BALL_R || g->elapsed>=18.0f) {
         if(g->spooky && game_goal_left(g) && g->elapsed<18.0f) {g->spooky--;g->y=TOP+BALL_R;g->vy=fabs_(g->vy);return 1;}
-        if(!game_goal_left(g)) g->bonus+=game_fever_bonus(g,g->x);
+        if(!game_goal_left(g)) g->bonus+=game_fever_bonus(g,g->x)/(g->duel?2:1);
         else if(g->y>=BOTTOM-BALL_R && fabs_(g->x-g->bucket)<(g->devices.ready?g->devices.bucket_half:25.0f)) g->caught++;
         return 0;
     }

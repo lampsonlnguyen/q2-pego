@@ -22,6 +22,7 @@ typedef struct {
 } Challenges;
 int challenge_parse(Challenges *out,const Catalog *cat,const uint8_t *data,unsigned len);
 int challenge_supported(const Challenge *c);
+int challenge_master(const char *name);
 int challenge_available_for(const Challenge *c,int unlocked);
 int challenge_plan(const Challenge *c,int unlocked,int picked,unsigned seed,int *levels);
 /* -1 failure, 1 next board, 2 challenge completed. */

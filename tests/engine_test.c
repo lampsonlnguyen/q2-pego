@@ -5,6 +5,7 @@
 #include "progress.h"
 #include "catalog.h"
 #include "challenge.h"
+#include "duel.h"
 #include "geometry.h"
 #include <assert.h>
 #include <stdio.h>
@@ -183,7 +184,7 @@ int main(int argc,char **argv) {
     static Challenges ch;
     const char challenge_cfg[]="Page \"Original rules\"\n{\nDesc: \"A page\"\nTrophy \"Targets\"\n{\nId: 47\nLevels: A\nNumOrange: 35\n}\nTrophy \"Duel\"\n{\nId: 48\nLevels: B,Rand\nOpponents: \"Jimmy Lightning\",Rand\nOpponentDifficulty: 0,2\nScoreReset: false\n}\n}\n";
     assert(challenge_parse(&ch,&cat,(const uint8_t *)challenge_cfg,sizeof challenge_cfg-1));
-    assert(ch.count==2 && ch.pages==1 && challenge_supported(&ch.entry[0]) && !challenge_supported(&ch.entry[1]));
+    assert(ch.count==2 && ch.pages==1 && challenge_supported(&ch.entry[0]) && challenge_supported(&ch.entry[1]));
     assert(ch.entry[1].level[1]==-1 && ch.entry[1].difficulties==2 && ch.entry[1].difficulty[1]==2 && !ch.entry[1].score_reset);
     assert(parse_level(&g,bytes,sizeof bytes) && prepare_targets(&g,0,123,55,2));
     assert(g.orange==55 && g.balls==2);game_reset(&g);assert(g.orange==55 && g.balls==2);
@@ -217,6 +218,29 @@ int main(int argc,char **argv) {
     assert(challenge_result(&series,2,200,100,-1)==2);
     series.count=1;series.level[0]=-3;
     assert(!challenge_plan(&series,5,6,123,plan) && challenge_plan(&series,5,4,123,plan) && plan[0]==4);
+    static Game dg;
+    Duel match;
+    dg.n=4;
+    dg.peg[0]=(Peg){.x=100,.y=100,.r=5,.color=2};
+    dg.peg[1]=(Peg){.x=200,.y=100,.r=5,.color=2};
+    dg.peg[2]=(Peg){.x=120,.y=100,.r=5,.color=3};
+    dg.peg[3]=(Peg){.x=140,.y=100,.r=5,.color=3};
+    game_reset(&dg);duel_init(&match,&dg,0,2,1,0,42);
+    assert(dg.duel && dg.balls==5 && dg.master==0 && match.reserve_green);
+    assert(dg.peg[2].color==3 && dg.peg[3].color==1);
+    dg.score=4000;dg.guide=2;game_fire(&dg);
+    dg.x=LEFT+5;dg.y=BOTTOM;dg.vy=100;game_tick(&dg,1.0f/120);
+    assert(!dg.flying && dg.score==3000 && dg.balls==4);
+    assert(!duel_after_shot(&match,&dg) && match.active==1 && dg.master==2 && dg.guide==0);
+    assert(match.player[0].score==3000 && match.player[0].balls==4);
+    dg.score=8000;dg.balls=4;dg.pyramid=4;
+    assert(!duel_after_shot(&match,&dg) && match.active==0 && dg.master==0 && dg.guide==1);
+    assert(match.player[1].pyramid==4);
+    float a=duel_ai_angle(&dg,0,55);assert(a>=-1.36f && a<=1.36f && dg.score==3000 && dg.balls==4 && !dg.flying);
+    dg.orange=0;dg.score=9000;assert(duel_after_shot(&match,&dg) && match.winner==0 && dg.outcome==1);
+    assert(duel_series_result(0,3,1,0,0,100,200)==1);
+    assert(duel_series_result(2,3,1,300,400,201,100)==2);
+    assert(duel_series_result(2,3,1,300,400,200,100)==-1);
     Audio empty;
     assert(!audio_decode(&empty,0,0));
     static uint8_t bad_audio[7233];
@@ -238,7 +262,7 @@ int main(int argc,char **argv) {
         p=zip_read(z,"trophy_en.cfg",&n);assert(challenge_parse(&ch,&cat,p,n));free(p);
         assert(ch.count==75 && ch.pages==15);
         int supported=0;for(int i=0;i<ch.count;i++)supported+=challenge_supported(&ch.entry[i]);
-        assert(supported==55);
+        assert(supported==75);
         BoardDevices dev;
         p=zip_read(z,"_base.lev",&n);assert(decode_devices(&dev,p,n));free(p);
         assert(dev.ready && dev.flipper[0].count==13 && dev.flipper[1].count==11 && dev.fever_score[2]==100000);

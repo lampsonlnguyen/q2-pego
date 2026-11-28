@@ -35,6 +35,7 @@ typedef struct {
     int master,primary_active,caught,bonus,pyramid,power_hits;
     int obstacles,mover_count,shot_base,shot_hits,spooky,fireball,blast,flower;
     int start_balls,start_orange,clear_all,remaining;
+    int duel,duel_bucket,shot_orange_start;
     int flippers,flip_down,zen,fire_next,fire_cap,triple,hat,spin_result,last_power;
     float flip_lift,spin_timer,zen_shift;
     unsigned rng;
