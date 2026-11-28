@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "pego.h"
 #include "audio.h"
+#include "music.h"
+#include "progress.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -44,6 +46,20 @@ int main(int argc,char **argv) {
     g.peg[0].x=187;g.peg[0].y=70;g.peg[0].r=5;
     game_fire(&g);g.x=187;g.y=65;g.vx=0;g.vy=100;game_tick(&g,1.0f/120);
     assert(g.peg[0].hit && g.orange==24 && g.vy<0);
+    MusicStream music={0};
+    const char *music_path="build/test-music.pcm";
+    FILE *mf=fopen(music_path,"wb");assert(mf);
+    for(int i=0;i<4097;i++) assert(fputc(i%256,mf)!=EOF);
+    assert(fclose(mf)==0);
+    assert(music_open(&music,music_path));
+    for(int i=0;i<4097;i++) assert(music_sample(&music)==i%256-128);
+    assert(music_sample(&music)==-128 && music_sample(&music)==-127);
+    music_close(&music);assert(music_sample(&music)==0);remove(music_path);
+    const char *save="build/test-progress.txt",*temp="build/test-progress.tmp";
+    remove(save);assert(progress_load(save)==0);
+    assert(progress_save(save,temp,3) && progress_load(save)==3);
+    assert(!progress_save(save,temp,5) && progress_load(save)==3);
+    remove(save);
     Audio empty;
     assert(!audio_decode(&empty,0,0));
     static uint8_t bad_audio[7233];

@@ -38,7 +38,7 @@ int parse_level(Game *g,const uint8_t *data,unsigned len) {
             c=p[12];x=read_float(p+size-12);y=read_float(p+size-8);r=read_float(p+size-4);
         } else if(type==6 && (size==51 || size==54 || size==55) && p[8]==0xe4) {
             unsigned k=size==51?19:size==54?22:23;
-            if(p[k]!=0x10 || p[k+1]!=8 || p[k+10]!=0x93) return 0;
+            if(p[k]!=0x10 || p[k+1]!=8 || (p[k+10]<0x91 || p[k+10]>0x93)) return 0;
             c=p[size==51?16:20];x=read_float(p+k+2);y=read_float(p+k+6);
             r=read_float(p+k+12);half=15;
             angle=read_float(p+size-8)*(-PI/180.0f)+PI/2;

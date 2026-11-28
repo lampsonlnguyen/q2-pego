@@ -5,3 +5,7 @@ dist/
 best.txt
 best.tmp
 *.log
+
+*.pcm
+progress.txt
+progress.tmp

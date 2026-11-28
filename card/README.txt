@@ -1,1 +1,1 @@
-Pego 0.4.0-alpha. Place your own Peggle (v1.1).ipg here. Library > Games > Pego. Wheel aims, Centre fires, Play pauses, Return exits. First five adventure boards; scenery and original music not yet supported. No IPG is included.
+Pego 0.5.0-alpha. Place your own Peggle (v1.1).ipg here. Library > Games > Pego. Wheel aims, Centre fires, Play pauses, Return returns to level selection; Return again exits. First five adventure boards; scenery not yet supported; optional prepared music and saved unlocks. No IPG is included.

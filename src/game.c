@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "pego.h"
 #include "audio.h"
+#include "music.h"
+#include "progress.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -13,7 +15,13 @@ static int fever_ok;
 static uint64_t won_at;
 static Zip *archive;
 static Audio audio;
-static int sound_ok;
+static int sound_ok,unlocked,selection,selecting,music_enabled=1,wheel_acc;
+static void start_music(void) {
+    char path[32];
+    snprintf(path,sizeof path,"music/%02d.pcm",stage+1);
+    if(music_enabled) logf_("Music: %s",snd_music_start(path)?path:"unavailable");
+    else snd_music_stop();
+}
 static void cue(int id) {if(sound_ok) snd_play(&audio.cue[id],190,0,0);}
 static const char *titles[]={"Peggleland","Slip and Slide","Bjorn's Gazebo","Das Bucket","Snow Day"};
 static const uint32_t colors[]={0,0x2979e6,0xff8d24,0x36cc6e,0xd75ced};
@@ -91,10 +99,26 @@ static void draw_fever(void) {
         }
     }
     if(fever_ok) {
-        float t=(float)((now_us()/20000)%100)/100.0f;
+        unsigned phase=(unsigned)((now_us()/20000)%100);
+        float t=(float)phase/100.0f;
         cell(fever,256,256,0,109,250,25,187,BOTTOM-22,1.15f,0);
         if(t<0.65f) cell(fever,256,256,0,0,173,54,187,82,1.0f,0);
     }
+}
+static void draw_select(void) {
+    fill(0x081424);
+    ui_label("PEGO - ADVENTURE",187,32,2,0xffd37c);
+    ui_label("SELECT LEVEL",187,58,1,0xffffff);
+    for(int i=0;i<STAGE_COUNT;i++) {
+        int y=81+i*34;
+        if(i==selection) rect(51,y-5,273,28,0x305276,256);
+        char label[64];
+        snprintf(label,sizeof label,"%d. %s%s",i+1,titles[i],i>unlocked?" - LOCKED":"");
+        ui_label(label,187,y+3,1,i>unlocked?0x8495aa:0xffffff);
+    }
+    ui_label(music_enabled?"PLAY: MUSIC ON":"PLAY: MUSIC OFF",187,263,1,0xffd37c);
+    ui_label("CENTRE: START   RETURN: EXIT",187,281,1,0xffffff);
+    present(fb);
 }
 static void draw(void) {
     memcpy(fb,backdrop,sizeof backdrop);
@@ -152,7 +176,7 @@ static void draw(void) {
         darken(170);rect(63,107,249,105,0x142741,256);
         ui_label(paused?"PAUSED":g.outcome>0?"EXTREME FEVER!":"OUT OF BALLS",187,119,2,0xffd37c);
         ui_label(paused?"CENTRE / PLAY TO RESUME":g.outcome>0&&stage<4?"CENTRE FOR NEXT LEVEL":"CENTRE TO PLAY AGAIN",187,157,1,0xffffff);
-        ui_label("RETURN TO EXIT",187,180,1,0xffffff);
+        ui_label("RETURN TO LEVEL SELECT",187,180,1,0xffffff);
         ui_label(titles[stage],187,195,1,0xffd37c);
     }
     present(fb);
@@ -177,20 +201,37 @@ int game_main(void) {
     n=0;bank=zip_read(archive,"soundbank.dat",&n);
     sound_ok=audio_decode(&audio,bank,n);free(bank);
     logf_("Original effects: %s",sound_ok?"ready":"unavailable");
-    load_best();
+    load_best();unlocked=progress_load("progress.txt");selection=unlocked;selecting=1;
     uint64_t last=now_us(),acc=0,frame=0;
     int dirty=1,exit=0;
     while(!quit_asked() && !exit) {
         int k,a,b,c;
         while(next_event(&k,&a,&b,&c)) {
-            if(k=='k' && a && b==K_RETURN) {exit=1;break;}
-            if(k=='k' && a && b==K_PLAY && !g.outcome) {paused=!paused;dirty=1;continue;}
+            if(selecting) {
+                if(k=='k' && a && b==K_RETURN) {exit=1;break;}
+                if(k=='w') {
+                    wheel_acc+=clampi(a,-200,200);
+                    while(wheel_acc>=12) {selection=clampi(selection-1,0,unlocked);wheel_acc-=12;}
+                    while(wheel_acc<=-12) {selection=clampi(selection+1,0,unlocked);wheel_acc+=12;}
+                }
+                if(k=='k' && a && b==K_PREV) selection=clampi(selection-1,0,unlocked);
+                if(k=='k' && a && b==K_NEXT) selection=clampi(selection+1,0,unlocked);
+                if(k=='k' && a && b==K_PLAY) music_enabled=!music_enabled;
+                if(k=='k' && a && b==K_CENTRE) {
+                    if(!load_stage(selection)) {unlocked=selection=0; if(!load_stage(0)) {exit=1;break;}}
+                    selecting=0;paused=0;start_music();acc=0;
+                }
+                dirty=1;continue;
+            }
+            if(k=='k' && a && b==K_RETURN) {save_best();snd_music_stop();selecting=1;selection=stage;dirty=1;break;}
+            if(k=='k' && a && b==K_PLAY && !g.outcome) {paused=!paused;snd_music_pause(paused);dirty=1;continue;}
             if(k=='k' && a && b==K_CENTRE) {
-                if(paused) paused=0;
+                if(paused) {paused=0;snd_music_pause(0);}
                 else if(g.outcome>0 && now_us()-won_at<1800000) {continue;}
                 else if(g.outcome) {
                     if(g.outcome>0 && stage<4) {
                         if(!load_stage(stage+1)) {message("PEGO","Next level unsupported. Check pego.log.");sleep_us(2000000);exit=1;}
+                        else start_music();
                     } else game_reset(&g);
                 }
                 else {game_fire(&g);if(g.flying && g.elapsed==0) cue(CUE_SHOOT);}
@@ -206,7 +247,7 @@ int game_main(void) {
         }
         uint64_t now=now_us(),delta=now-last;last=now;
         if(delta>100000) delta=100000;
-        if(!paused && !g.outcome) {
+        if(!selecting && !paused && !g.outcome) {
             acc+=delta;
             while(acc>=8333) {
                 int orange=g.orange,score=g.shot_score,balls=g.balls,flying=g.flying,power=g.guide_next;
@@ -216,14 +257,21 @@ int game_main(void) {
                 if(g.guide_next && !power) cue(CUE_POWER);
                 if(g.balls>balls) cue(CUE_FREE);
                 if(flying && !g.flying && g.outcome) {
-                    if(g.outcome>0) won_at=now_us();
+                    if(g.outcome>0) {
+                        won_at=now_us();
+                        if(stage+1<STAGE_COUNT && stage+1>unlocked) {
+                            unlocked=stage+1;
+                            if(!progress_save("progress.txt","progress.tmp",unlocked)) logf_("Unable to save progress");
+                        }
+                    }
                     cue(g.outcome>0?CUE_WIN:CUE_LOSE);
                 }
             }
             if(g.outcome) {save_best();dirty=1;}
         } else acc=0;
-        if(dirty || (!paused && (!g.outcome || (g.outcome>0 && now-frame>=33333 && frame<won_at+1850000)) && now-frame>=33333)) {draw();frame=now;dirty=0;}
+        if(selecting) {if(dirty) {draw_select();dirty=0;}}
+        else if(dirty || (!paused && (!g.outcome || (g.outcome>0 && now-frame>=33333 && frame<won_at+1850000)) && now-frame>=33333)) {draw();frame=now;dirty=0;}
         sleep_us(4000);
     }
-    save_best();snd_shutdown();audio_free(&audio);zip_close(archive);return 0;
+    save_best();snd_music_stop();snd_stop_all();snd_shutdown();audio_free(&audio);zip_close(archive);return 0;
 }
