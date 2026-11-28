@@ -1,4 +1,4 @@
-.PHONY: all check platform clean audit solve
+.PHONY: all check platform clean audit solve bench
 UPSTREAM := 7c1107880171d9d08d1e9891305a4192a1552a1b
 all: platform
 	sh build.sh
@@ -24,5 +24,8 @@ solve: platform
 	test -n "$(IPG)"
 	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/solve.c src/engine.c src/level_runtime.c src/level_data.c src/geometry.c src/catalog.c build/platform/gfx.c build/platform/zip.c -lm -o build/solve-test
 	build/solve-test "$(IPG)" $(if $(TRIES),$(TRIES),2)
+bench: platform
+	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/bench.c src/engine.c src/level_runtime.c src/level_data.c src/geometry.c src/catalog.c src/duel.c build/platform/gfx.c build/platform/zip.c -lm -o build/bench-test
+	build/bench-test $(if $(IPG),"$(IPG)")
 clean:
 	rm -rf build dist
