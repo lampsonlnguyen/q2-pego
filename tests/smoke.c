@@ -64,6 +64,7 @@ void snd_stop_all(void){}
 int snd_music_start(const char *path){(void)path;starts++;return 1;}
 void snd_music_pause(int pause){(void)pause;pauses++;}
 void snd_music_stop(void){stops++;}
+void snd_music_volume(int percent){assert(percent>=0 && percent<=100);}
 int main(int argc,char **argv){
     int mode=argc>1 && !strcmp(argv[1],"quick")?1:argc>1 && !strcmp(argv[1],"challenge")?2:argc>1 && !strcmp(argv[1],"duel")?3:0;
     if(mode==1){events=quick_events;event_count=sizeof quick_events/sizeof quick_events[0];}

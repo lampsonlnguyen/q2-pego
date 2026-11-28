@@ -1,6 +1,6 @@
 # Q2 Pego
 
-Native, resource-based Peggle recreation for Q2 Pod. Supply your own original iPod `Peggle (v1.1).ipg`; the project does not include the original executable or proprietary artwork/audio. The current 0.19.0-alpha enables **all 55 original adventure layouts**, in their original order, with saved progression.
+Native, resource-based Peggle recreation for Q2 Pod. Supply your own original iPod `Peggle (v1.1).ipg`; the project does not include the original executable or proprietary artwork/audio. The current 0.20.0-alpha enables **all 55 original adventure layouts**, in their original order, with saved progression.
 
 ## Install
 
@@ -59,3 +59,6 @@ Duel smoke coverage drives the standalone menu, first player shot, pause/resume,
 
 ### Gameplay fidelity pass (0.19)
 Style awards now use a separate ledger, with normal/duel values based on the published Peggle specification. Implemented catch, distance, consecutive catch, slide, orange attack, clear and power-dependent detectors, HUD recognition, and independent duel catch streaks. Ultra Extreme Fever uses 100,000 per landed ball outside Duel. The original bucket has moving rim collisions, and Space Blast counts a second green peg caught in the area. Distances, slide proximity, orange-attack fraction, rim geometry and timing are reconstructed heuristics; each ball has independent direct-contact history and portal cooldown; several power-dependent style flags remain shot-wide. Space Blast propagates through newly lit green pegs. This is not a byte-exact physics or style-shot implementation. Regression tests verify that style points cannot earn extra balls and that direct long shots award style separately.
+
+### Graphics and audio pass (0.20)
+Original lit round peg and brick cells replace the flat brick fill and incorrect ghost-shaped hit sprite. Bricks sample the source atlas over the existing collision centerline, with independent length/thickness and curved geometry. Added hit spark strips, Space Blast ring, Fireball animation, Magic Hat, power portrait pulse, Fever entrance art, and original trophy/ribbon assets. Nine additional original effects are synchronized to gameplay transitions; existing cues are rate-limited to avoid repeated mixing. Audio Settings in the main menu persist music/effect levels and music enable in audio.txt. Music conversion remains desktop-side and original track order and animation timings are not verified. Visual transforms and effect timing are Q2 adaptations; actual-device visual and audio validation is still required.

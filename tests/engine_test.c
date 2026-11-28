@@ -314,6 +314,7 @@ int main(int argc,char **argv) {
         Audio audio;
         p=zip_read(z,"soundbank.dat",&n);assert(audio_decode(&audio,p,n));
         assert(audio.cue[CUE_SHOOT].len==10592 && audio.cue[CUE_SHOOT].rate==22050);
+        for(int i=CUE_STYLE;i<CUE_COUNT;i++)assert(audio.storage[i] && audio.cue[i].len>0);
         audio_free(&audio);assert(!audio_decode(&audio,p,n-1));free(p);
         zip_close(z);
     }

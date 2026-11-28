@@ -17,7 +17,22 @@ static int paused,best,stage,atlas_ok,chosen_master,completed;
 static const char *master_name[]={"Bjorn","Jimmy Lightning","Kat Tut","Splork","Claude","Renfield","Tula","Warren","Cinderbottom","Master Hu"};
 static const int power_cue[]={CUE_POWER,CUE_MULTI,CUE_PYRAMID,CUE_BLAST,CUE_FLIPPERS,CUE_SPOOKY,CUE_FLOWER,CUE_SPIN,CUE_FIRE,CUE_ZEN};
 static uint32_t spin_art_full[256*512],claw_art[11*21],fire_art[256*64];
-static int spin_full_ok,claw_ok,fire_ok;
+static int spin_full_ok,claw_ok,fire_ok,space_ok,ribbon_ok,badge_ok;
+static uint32_t space_art[64*128],ribbon_art[152*182],badge_art[151*151];
+static float hit_fx[MAX_PEGS],power_fx,fever_fx;
+static uint8_t fx_seen[MAX_PEGS];
+static int fx_power;
+static void reset_fx(void){memset(hit_fx,0,sizeof hit_fx);memset(fx_seen,0,sizeof fx_seen);power_fx=fever_fx=0;fx_power=-1;}
+static int tick_fx(float dt){
+    int fresh=0;
+    if(power_fx>0)power_fx-=dt;
+    if(fever_fx>0)fever_fx-=dt;
+    for(int i=0;i<g.n;i++){
+        Peg *p=&g.peg[i];if(hit_fx[i]>0)hit_fx[i]-=dt;
+        if(p->color && (p->hit || !p->alive) && !fx_seen[i]){fx_seen[i]=1;hit_fx[i]=.38f;fresh++;}
+    }
+    return fresh;
+}
 static uint32_t small_font[145*220],score_font[198*28],ui_art[512*128];
 static int font_ok,score_ok,ui_ok;
 static uint32_t atlas[256*512],fever[256*256];
@@ -35,7 +50,31 @@ static void start_music(void) {
     if(music_enabled) logf_("Music: %s",snd_music_start(path)?path:"unavailable");
     else snd_music_stop();
 }
-static void cue(int id) {if(sound_ok) snd_play(&audio.cue[id],190,0,0);}
+static int effects_volume=75,music_volume=75,audio_pick;
+static uint64_t cue_at[CUE_COUNT];
+static void cue(int id) {
+    if(!sound_ok || !effects_volume || id<0 || id>=CUE_COUNT || !audio.storage[id])return;
+    uint64_t now=now_us();
+    if(cue_at[id] && now-cue_at[id]<45000)return;
+    cue_at[id]=now;snd_play(&audio.cue[id],effects_volume*255/100,0,0);
+}
+static void load_audio_settings(void){
+    FILE *file=fopen("audio.txt","r");
+    if(file){
+        int m,s,on;
+        if(fscanf(file,"PEGOA1 %d %d %d",&m,&s,&on)==3 && m>=0 && m<=100 && s>=0 && s<=100 && (on==0 || on==1)){
+            music_volume=m;effects_volume=s;music_enabled=on;
+        }
+        fclose(file);
+    }
+    snd_music_volume(music_volume);
+}
+static void save_audio_settings(void){
+    FILE *file=fopen("audio.tmp","w");if(!file)return;
+    int ok=fprintf(file,"PEGOA1 %d %d %d\n",music_volume,effects_volume,music_enabled)>0;
+    if(fclose(file)!=0)ok=0;
+    if(!ok || rename("audio.tmp","audio.txt")!=0)unlink("audio.tmp");
+}
 static Catalog catalog;
 static Challenges challenges;
 static char challenge_done[CHALLENGE_IDS+1];
@@ -92,7 +131,7 @@ static int load_stage(int s) {
         duel_init(&duel,&g,chosen_master,other,difficulty,local,(unsigned)now_us());
         cpu_at=0;
     }
-    stage=s;
+    stage=s;reset_fx();
     for(int y=0;y<VIEW_H;y++) for(int x=0;x<VIEW_W;x++) {
         uint32_t c=0x081424;
         if(x>=LEFT && x<RIGHT && y>=TOP && y<BOTTOM)
@@ -110,7 +149,8 @@ static int begin_challenge(int picked){
 }
 static void peg_sprite(int x,int y,int color,int hit) {
     static const int ys[]={0,223,234,310,299};
-    int sy=hit?210:ys[color],sx=242,size=hit?12:10;
+    static const int lit[]={0,193,204,226,215};
+    int sy=hit?430:ys[color],sx=hit?lit[color]:242,size=10;
     for(int yy=0;yy<size;yy++) for(int xx=0;xx<size;xx++) {
         uint32_t c=atlas[(sy+yy)*256+sx+xx];
         if(c>>24) rect(x+xx-size/2,y+yy-size/2,1,1,c,(int)(c>>24)+1);
@@ -179,6 +219,34 @@ static void draw_score(int value,int cx,int y) {
         cell(score_font,198,28,cuts[i],0,w,28,pos+w*.26f,y,.52f,0);pos+=w*.52f;
     }
 }
+/* Map original 15x10 brick sprites to the authored centerline.
+ * Width and thickness scale independently, including curved boards. */
+static void brick_sprite(const Peg *p){
+    static const int bx[2][5]={{0,232,240,232,233},{0,187,216,171,216}};
+    static const int by[2][5]={{0,333,80,322,287},{0,419,322,419,333}};
+    int c=clampi(p->color,1,4),lit=!!p->hit;
+    float co=fcos(p->angle),si=fsin(p->angle),reach=p->half+p->r+1;
+    int l=clampi((int)(p->x-reach),LEFT,RIGHT-1),r=clampi((int)(p->x+reach),LEFT,RIGHT-1);
+    int t=clampi((int)(p->y-reach),TOP,BOTTOM-1),b=clampi((int)(p->y+reach),TOP,BOTTOM-1);
+    if(p->r<=0 || p->half<=0)return;
+    /* Precompute the arc's end points. Pixels outside the curved strip
+       are rejected; rounded endcaps match the engine's collision path. */
+    for(int y=t;y<=b;y++)for(int x=l;x<=r;x++){
+        float dx=x-p->x,dy=y-p->y,u=dx*co+dy*si,v=-dx*si+dy*co;
+        float along=clampf(u,-p->half,p->half),cx=along,cy=0;
+        if(p->arc_radius>0 && p->arc_sweep>0){
+            float a=clampf(fatan2(u,p->arc_radius-v),-p->arc_sweep,p->arc_sweep);
+            along=a*p->arc_radius;cx=p->arc_radius*fsin(a);cy=p->arc_radius*(1-fcos(a));
+        }
+        float du=u-cx,dv=v-cy;
+        if(du*du+dv*dv>p->r*p->r)continue;
+        int sx=clampi((int)((along+p->half+du+p->r)*15/(2*(p->half+p->r))),0,14);
+        int sy=clampi((int)((dv+p->r)*10/(2*p->r)),0,9);
+        uint32_t pixel=atlas[(by[lit][c]+sy)*256+bx[lit][c]+sx];
+        if(pixel>>24)rect(x,y,1,1,pixel,(int)(pixel>>24)+1);
+        else rect(x,y,1,1,p->hit?0xffe6a1:colors[c],256);
+    }
+}
 static void board_cell(int sx,int sy,int w,int h,float x,float y,float scale,float angle) {
     cell(atlas,256,512,sx,sy,w,h,x,y,scale,angle);
 }
@@ -232,12 +300,30 @@ static void menu_header(const char *title) {
     else rect(27,9,321,35,0x142741,256);
     game_label(title,187,19,2,0xffffff);
 }
+static void draw_audio(void){
+    menu_back();menu_header("AUDIO SETTINGS");
+    char label[48];
+    snprintf(label,sizeof label,"MUSIC %s",music_enabled?"ON":"OFF");
+    const char *names[]={"MUSIC","EFFECTS"};
+    for(int i=0;i<3;i++){
+        int y=96+i*62;
+        rect(46,y-15,283,49,i==audio_pick?0x5d4829:0x142741,240);
+        if(i<2){
+            int vol=i?effects_volume:music_volume;
+            snprintf(label,sizeof label,"%s VOLUME %d%%",names[i],vol);
+            game_label(label,187,y,2,0xffffff);
+            rect(85,y+21,205,7,0x081424,256);rect(85,y+21,205*vol/100,7,0xffd37c,256);
+        }else {snprintf(label,sizeof label,"MUSIC %s",music_enabled?"ON":"OFF");game_label(label,187,y+5,2,0xffffff);}
+    }
+    game_label("WHEEL: SELECT   PREV/NEXT: ADJUST",187,273,1,0xffffff);
+    game_label("CENTRE: TOGGLE / PREVIEW  RETURN: SAVE",187,294,1,0xffffff);present(fb);
+}
 static void draw_home(void) {
     menu_back();menu_header("PEGO");
-    static const char *modes[]={"ADVENTURE","QUICK PLAY","CHALLENGES","DUEL"};
-    if(feature_ok[0])cell(feature[0],130,130,0,0,130,130,187,111,.85f,0);
-    for(int i=0;i<4;i++){
-        int y=166+i*30;
+    static const char *modes[]={"ADVENTURE","QUICK PLAY","CHALLENGES","DUEL","AUDIO SETTINGS"};
+    if(feature_ok[0])cell(feature[0],130,130,0,0,130,130,187,94,.67f,0);
+    for(int i=0;i<5;i++){
+        int y=141+i*29;
         if(ui_ok)cell(ui_art,512,128,0,97,150,27,187,y,1.6f,0);
         if(i==mode_pick)rect(67,y-13,240,26,0xc78c34,120);
         game_label(modes[i],187,y-7,2,(i==2 && !challenge_ok)||(i==3 && unlocked<5)?0x999999:0xffffff);
@@ -253,6 +339,7 @@ static void draw_challenge(void) {
     game_label(p->title,187,76,2,0xffffff);
     if(c->level[0]>=0 && thumb_ok)
         cell(thumbnails,512,378,c->level[0]%8*64,c->level[0]/8*54,64,54,187,135,1.75f,0);
+    if(challenge_done[c->id]=='1' && ribbon_ok)cell(ribbon_art,152,182,0,0,152,182,302,135,.42f,0);
     game_label(c->title,187,199,2,0xffffff);
     if(c->opponents)snprintf(label,sizeof label,"DUEL - %s%s",c->difficulty[0]==0?"NORMAL":c->difficulty[0]==1?"HARD":"MASTER",c->count>1?" SERIES":"");
     else if(c->orange!=25)snprintf(label,sizeof label,"CLEAR %d ORANGE PEGS",c->orange);
@@ -385,6 +472,8 @@ static void draw(void) {
         } else if(p->color==0 && p->rotating==4) {
             if(pole_ok) cell(pole_art,129,9,0,0,129,9,p->x,p->y,p->half*2/129,0);
             else rect((int)(p->x-p->half),(int)(p->y-p->r),(int)(p->half*2),(int)(p->r*2),0x9f8966,256);
+        } else if(p->half>0 && p->color && atlas_ok) {
+            brick_sprite(p);
         } else if(p->half>0) {
             /* Same source-derived arc used for the collision path. */
             int steps=clampi((int)(2*p->half)+1,2,64);
@@ -398,6 +487,16 @@ static void draw(void) {
             disc(x,y,r,p->hit?0xffe6a1:colors[p->color],256);
             disc(x-1,y-1,1,0xffffff,200);
         }
+    }
+    for(int i=0;i<g.n;i++)if(hit_fx[i]>0 && atlas_ok){
+        Peg *p=&g.peg[i];int phase=clampi((int)((.38f-hit_fx[i])*30),0,11);
+        int sx=p->color==3?1:p->color==4?37:p->color==2?70:89;
+        int w=p->color==3?35:p->color==4?32:18;
+        int h=p->color==3?35:p->color==4?32:18;
+        int sy=p->color==1?237+phase*18:1+phase*h;
+        board_cell(sx,sy,w,h,p->x,p->y,.85f,0);
+        if(p->color==3 && fx_power==3 && space_ok && power_fx>0)
+            cell(space_art,64,128,0,0,52,52,p->x,p->y,1.0f+(1-power_fx)*.6f,0);
     }
     int bx=(int)g.bucket;
     if(!game_goal_left(&g)) draw_fever();
@@ -443,9 +542,10 @@ static void draw(void) {
     }
     if(g.flying) {
         if(g.primary_active) {
-            if(g.fireball && fire_ok)cell(fire_art,256,64,0,0,32,32,g.x,g.y,.7f,0);
+            if(g.fireball && fire_ok)cell(fire_art,256,64,clampi((int)(g.elapsed*20)%5,0,4)*17,22,17,16,g.x,g.y,.85f,fatan2(g.vy,g.vx));
             else if(atlas_ok) board_cell(224,347,10,10,g.x,g.y,0.9f,0);
             else disc((int)g.x,(int)g.y,4,0xf9fafb,256);
+            if(g.hat && atlas_ok)board_cell(240,36,11,9,g.x,g.y-7,1.1f,0);
         }
         for(int i=0;i<2;i++) if(g.extra[i].active) {
             if(atlas_ok) board_cell(224,347,10,10,g.extra[i].x,g.extra[i].y,0.9f,0);
@@ -461,6 +561,9 @@ static void draw(void) {
         }
         if(g.guide) game_label("SUPER GUIDE",187,65,1,0x69ff96);
     }
+    if(power_fx>0 && fx_power>=0 && fx_power<10 && portraits_ok)
+        cell(portraits,500,50,fx_power*50,0,50,50,20,15,0.55f+power_fx*.22f,0);
+    if(fever_fx>0 && fever_ok)cell(fever,256,256,0,0,173,54,187,85,1.0f+fever_fx*.14f,0);
     if(g.style_time>0 && g.style_last>=0 && !g.outcome){
         rect(94,250,187,20,0x142741,210);game_label(game_style_name(&g),187,255,1,0xffd37c);
     }
@@ -477,6 +580,7 @@ static void draw(void) {
         game_label(paused?"CENTRE / PLAY TO RESUME":g.outcome>0?(game_mode==2?(challenge_next?"CENTRE FOR NEXT ROUND":"CENTRE FOR CHALLENGES"):!game_mode && stage+1<STAGE_COUNT?"CENTRE FOR NEXT LEVEL":"CENTRE FOR LEVEL SELECT"):"CENTRE TO PLAY AGAIN",187,157,1,0xffffff);
         game_label(game_mode==2?"RETURN TO CHALLENGES":"RETURN TO LEVEL SELECT",187,180,1,0xffffff);
         game_label(catalog.level[stage].title,187,195,1,0xffd37c);
+        if(!paused && g.outcome>0 && badge_ok && (game_mode==2 || completed))cell(badge_art,151,151,0,0,151,151,187,65,.47f,0);
     }
     present(fb);
 }
@@ -497,6 +601,9 @@ int game_main(void) {
     spin_full_ok=decode_sheet(spin_art_full,bank,n,"images/spin_en.png",256,512);
     claw_ok=decode_sheet(claw_art,bank,n,"images\\Claw.png",11,21);
     fire_ok=decode_sheet(fire_art,bank,n,"images/fireball.png",256,64);
+    space_ok=decode_sheet(space_art,bank,n,"images/space.png",64,128);
+    ribbon_ok=decode_sheet(ribbon_art,bank,n,"images\\blueribbon_en.png",152,182);
+    badge_ok=decode_sheet(badge_art,bank,n,"images\\masterbadge_en.png",151,151);
     font_ok=decode_sheet(small_font,bank,n,"images/SmallFont_en.png",145,220);
     score_ok=decode_sheet(score_font,bank,n,"images\\scorefont.png",198,28);
     ui_ok=decode_sheet(ui_art,bank,n,"images/ui_en.png",512,128);
@@ -530,13 +637,29 @@ int game_main(void) {
     challenge_ok=challenge_parse(&challenges,&catalog,bank,n) && challenges.count==CHALLENGE_MAX;free(bank);
     challenge_load(challenge_done,"challenges.txt");
     logf_("Original challenges: %d",challenge_ok?challenges.count:0);
-    load_best();unlocked=progress_load("progress.txt");completed=unlocked==STAGE_COUNT;
+    load_audio_settings();load_best();unlocked=progress_load("progress.txt");completed=unlocked==STAGE_COUNT;
     game_mode=mode_pick=0;selection=clampi(unlocked,0,STAGE_COUNT-1);selecting=4;
     uint64_t last=now_us(),acc=0,frame=0;
     int dirty=1,exit=0;
     while(!quit_asked() && !exit) {
         int k,a,b,c;
         while(next_event(&k,&a,&b,&c)) {
+            if(selecting==7){
+                if(k=='k' && a && b==K_RETURN){save_audio_settings();selecting=4;dirty=1;continue;}
+                if(k=='w'){
+                    wheel_acc+=clampi(a,-200,200);
+                    while(wheel_acc>=12){audio_pick=clampi(audio_pick-1,0,2);wheel_acc-=12;}
+                    while(wheel_acc<=-12){audio_pick=clampi(audio_pick+1,0,2);wheel_acc+=12;}
+                }
+                if(k=='k' && a && (b==K_PREV || b==K_NEXT)){
+                    int step=b==K_PREV?-10:10;
+                    if(audio_pick==0){music_volume=clampi(music_volume+step,0,100);snd_music_volume(music_volume);}
+                    else if(audio_pick==1){effects_volume=clampi(effects_volume+step,0,100);cue(CUE_HIT);}
+                    else music_enabled=!music_enabled;
+                }
+                if(k=='k' && a && b==K_CENTRE){if(audio_pick==2)music_enabled=!music_enabled;else if(audio_pick==1)cue(CUE_HIT);else {music_enabled=!music_enabled;}}
+                dirty=1;continue;
+            }
             if(selecting==6){
                 if(k=='k' && a && b==K_RETURN){selecting=2;dirty=1;continue;}
                 if(k=='k' && a && b==K_PREV)duel_opponent=(duel_opponent+9)%10;
@@ -552,7 +675,7 @@ int game_main(void) {
                 dirty=1;continue;
             }
             if(selecting==4 || selecting==5) {
-                int home=selecting==4,limit=home?3:challenges.count-1;
+                int home=selecting==4,limit=home?4:challenges.count-1;
                 int *pick=home?&mode_pick:&challenge_pick;
                 if(k=='k' && a && b==K_RETURN){if(home){exit=1;break;}selecting=4;dirty=1;continue;}
                 if(k=='k' && a && b==K_PREV)*pick=clampi(*pick-1,0,limit);
@@ -563,6 +686,7 @@ int game_main(void) {
                     while(wheel_acc<=-12){*pick=clampi(*pick+1,0,limit);wheel_acc+=12;}
                 }
                 if(k=='k' && a && b==K_CENTRE){
+                    if(home && mode_pick==4){selecting=7;audio_pick=0;wheel_acc=0;dirty=1;continue;}
                     if(home && (mode_pick!=2 || challenge_ok) && (mode_pick!=3 || unlocked>=5)){
                         game_mode=mode_pick;selecting=game_mode==2?5:1;wheel_acc=0;
                         if(game_mode==3)selection=clampi(selection,0,unlocked-1);
@@ -647,12 +771,12 @@ int game_main(void) {
                         else start_music();
                     } else if(g.outcome>0){selecting=game_mode==2?5:1;selection=stage;snd_music_stop();}
                     else if(duel_enabled){if(load_stage(stage))start_music();else selecting=1;}
-                    else {game_reset(&g);snd_music_pause(0);}
+                    else {game_reset(&g);reset_fx();snd_music_pause(0);}
                 }
                 else if(duel_enabled && duel.active && !duel.local){continue;}
                 else if(g.spin_timer>0)g.spin_timer=0;
                 else if(g.flying){if(g.flippers && !g.flip_down)cue(CUE_FLIP);game_flip(&g,1);}
-                else {game_fire(&g);if(g.flying && g.elapsed==0) cue(CUE_SHOOT);}
+                else {game_fire(&g);if(g.flying && g.elapsed==0) cue(g.fireball?CUE_FIRE_SHOOT:CUE_SHOOT);}
                 dirty=1;
             }
             if(!paused && !g.flying && !g.outcome && (!duel_enabled || !duel.active || duel.local)) {
@@ -669,18 +793,25 @@ int game_main(void) {
             if(duel_enabled && duel.active && !duel.local){
                 if(!g.flying && now>=cpu_at){
                     g.angle=duel_ai_angle(&g,duel.difficulty,duel.seed++);
-                    game_fire(&g);cue(CUE_SHOOT);dirty=1;logf_("Duel CPU shot");
+                    game_fire(&g);cue(g.fireball?CUE_FIRE_SHOOT:CUE_SHOOT);dirty=1;logf_("Duel CPU shot");
                 }
                 if(g.flying && g.flippers)game_flip(&g,((int)(g.elapsed*5)&1)==0);
             }
             acc+=delta;
             while(acc>=8333) {
-                int orange=g.orange,goal=game_goal_left(&g),score=g.shot_score,balls=g.balls,flying=g.flying,power=g.power_hits;
+                int orange=g.orange,goal=game_goal_left(&g),balls=g.balls,flying=g.flying,power=g.power_hits;
+                int rim=g.rim_hit,hot=g.hot_hit,spooky=g.spooky,oldscore=g.score;unsigned style_mask=g.style_mask;
                 game_tick(&g,1.0f/120);acc-=8333;
+                int fresh=tick_fx(1.0f/120);
                 if(g.orange<orange)cue(CUE_ORANGE);
-                if(goal && !game_goal_left(&g)){snd_music_pause(1);cue(CUE_ODE);}
-                else if(g.shot_score>score) cue(CUE_HIT);
-                if(g.power_hits>power){if(g.master==7)cue(CUE_SPIN);if(g.last_power>=0 && g.last_power<10 && g.last_power!=7)cue(power_cue[g.last_power]);}
+                if(goal && !game_goal_left(&g)){snd_music_pause(1);cue(CUE_ODE);fever_fx=1.3f;}
+                else if(fresh)cue(goal?CUE_HIT:CUE_FEVER_HIT);
+                if(!rim && g.rim_hit)cue(CUE_RIM);
+                if(!hot && g.hot_hit)cue(CUE_FIRE_BOUNCE);
+                if(spooky>g.spooky && g.flying)cue(CUE_SPOOKY_RETURN);
+                if(g.style_mask&~style_mask)cue(CUE_STYLE);
+                if(flying && !g.flying){if(!g.remaining && !g.duel){cue(CUE_ULTRA);cue(CUE_FIREWORKS);}if(g.duel && g.score<oldscore)cue(CUE_PENALTY);}
+                if(g.power_hits>power){power_fx=.8f;fx_power=g.last_power;if(g.master==7)cue(CUE_SPIN);if(g.last_power>=0 && g.last_power<10 && g.last_power!=7)cue(power_cue[g.last_power]);}
                 if(g.balls>balls) cue(CUE_FREE);
                 if(flying && !g.flying && duel_enabled){
                     int finished=duel_after_shot(&duel,&g);
@@ -713,9 +844,9 @@ int game_main(void) {
             }
             if(g.outcome) {save_best();dirty=1;}
         } else acc=0;
-        if(selecting) {if(dirty) {if(selecting==6)draw_opponent();else if(selecting==5)draw_challenge();else if(selecting==4)draw_home();else if(selecting==3)draw_tip();else if(selecting==2)draw_master();else draw_select();dirty=0;}}
+        if(selecting) {if(dirty) {if(selecting==7)draw_audio();else if(selecting==6)draw_opponent();else if(selecting==5)draw_challenge();else if(selecting==4)draw_home();else if(selecting==3)draw_tip();else if(selecting==2)draw_master();else draw_select();dirty=0;}}
         else if(dirty || (!paused && (!g.outcome || (g.outcome>0 && now-frame>=33333 && frame<won_at+1850000)) && now-frame>=33333)) {draw();frame=now;dirty=0;}
         sleep_us(4000);
     }
-    save_best();snd_music_stop();snd_stop_all();snd_shutdown();audio_free(&audio);zip_close(archive);return 0;
+    save_audio_settings();save_best();snd_music_stop();snd_stop_all();snd_shutdown();audio_free(&audio);zip_close(archive);return 0;
 }

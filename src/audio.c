@@ -2,7 +2,7 @@
 #include "audio.h"
 #include <stdlib.h>
 #include <string.h>
-static const char *names[CUE_COUNT]={"audio/cannonshot.wav","audio/peghit.wav","audio/pegpop.wav","audio/freeball2.wav","audio/powerup_guide.wav","audio/extremefever2.wav","audio/aah.wav","audio/powerup_multiball.wav","audio/powerup_pyramid.wav","audio/powerup_spaceblast.wav","audio/powerup_flippers_4.wav","audio/powerup_spooky1.wav","audio/powerup_flowerp2.wav","audio/powerup_luckyspin.wav","audio/powerup_fireball3.wav","audio/powerup_zen3.wav","audio/flipperup.wav","audio/ode2joy.wav"};
+static const char *names[CUE_COUNT]={"audio/cannonshot.wav","audio/peghit.wav","audio/pegpop.wav","audio/freeball2.wav","audio/powerup_guide.wav","audio/extremefever2.wav","audio/aah.wav","audio/powerup_multiball.wav","audio/powerup_pyramid.wav","audio/powerup_spaceblast.wav","audio/powerup_flippers_4.wav","audio/powerup_spooky1.wav","audio/powerup_flowerp2.wav","audio/powerup_luckyspin.wav","audio/powerup_fireball3.wav","audio/powerup_zen3.wav","audio/flipperup.wav","audio/ode2joy.wav","audio/gapbonus1.wav","audio/xbump_mod2.wav","audio/fireballshoot.wav","audio/fireballbounce.wav","audio/powerup_spooky2.wav","audio/feverhit.wav","audio/ultra2.wav","audio/penalty.wav","audio/fireworks2.wav"};
 static unsigned le32a(const uint8_t *p) {
     return (unsigned)p[0]|(unsigned)p[1]<<8|(unsigned)p[2]<<16|(unsigned)p[3]<<24;
 }
@@ -43,7 +43,7 @@ int audio_decode(Audio *a,const uint8_t *data,unsigned len) {
         off+=n;
     }
     if(off!=len) goto fail;
-    for(int k=0;k<CUE_COUNT;k++) if(!a->storage[k]) goto fail;
+    for(int k=0;k<=CUE_ODE;k++) if(!a->storage[k]) goto fail;
     return 1;
 fail:
     audio_free(a);return 0;
