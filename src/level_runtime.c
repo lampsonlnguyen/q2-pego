@@ -73,12 +73,21 @@ int decode_devices(BoardDevices *out,const uint8_t *data,unsigned len) {
     d.ready=1;*out=d;return 1;
 }
 void level_motion(Game *g,float time) {
+    /* Same-time objects sharing a mover reuse its pose. Toggle movers keep
+     * their own time, and linked parent recursion is unchanged. */
+    LevelPoint cached[LEVEL_MOVERS];float angles[LEVEL_MOVERS];
+    unsigned char valid[LEVEL_MOVERS]={0};
     for(int i=0;i<g->n;i++) {
         Peg *p=&g->peg[i];
         if(!p->mover)continue;
         LevelPoint now;float a;
         float at=p->move_toggle?(p->toggle_stopped?p->toggle_at:time-p->toggle_offset):time;
-        motion(g,p->mover,at,0,&now,&a);
+        int index=p->mover-1;
+        if(!p->move_toggle && index>=0 && index<g->mover_count && valid[index]){now=cached[index];a=angles[index];}
+        else {
+            motion(g,p->mover,at,0,&now,&a);
+            if(!p->move_toggle && index>=0 && index<g->mover_count){cached[index]=now;angles[index]=a;valid[index]=1;}
+        }
         p->x=p->initial_x+(now.x-p->motion_x0)*SCALE;
         p->y=p->initial_y+(now.y-p->motion_y0)*SCALE;
         p->angle=wrap_pi(p->initial_angle+wrap_pi(a-p->motion_angle0));

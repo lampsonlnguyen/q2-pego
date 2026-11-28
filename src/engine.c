@@ -89,12 +89,13 @@ int decode_bg(uint32_t *out,const uint8_t *data,unsigned len) {
 static void update_motion(Game *g,float dt) {
     if(g->mover_count) {
         for(int i=0;i<g->n;i++) {
-            Peg *p=&g->peg[i];p->move_vx=p->x;p->move_vy=p->y;p->move_omega=p->angle;
+            Peg *p=&g->peg[i];if(!p->mover)continue;
+            p->move_vx=p->x;p->move_vy=p->y;p->move_omega=p->angle;
             if(p->toggle_cooldown>0)p->toggle_cooldown-=dt;
         }
         level_motion(g,g->clock);
         for(int i=0;i<g->n;i++) {
-            Peg *p=&g->peg[i];
+            Peg *p=&g->peg[i];if(!p->mover)continue;
             p->move_vx=clampf((p->x-p->move_vx)/dt,-180,180);
             p->move_vy=clampf((p->y-p->move_vy)/dt,-180,180);
             p->move_omega=clampf(wrap_pi(p->angle-p->move_omega)/dt,-12,12);
@@ -126,6 +127,14 @@ void game_reset(Game *g) {
         g->peg[i].toggle_stopped=g->peg[i].move_toggle;
         g->peg[i].toggle_at=g->peg[i].toggle_offset=g->peg[i].toggle_cooldown=0;
         g->peg[i].flipper_hidden=0;
+        Peg *p=&g->peg[i];p->move_vx=p->move_vy=p->move_omega=0;
+        p->bound=0;
+        if(p->kind==2 || p->kind==3){
+            float max=0;for(int j=0;j<p->count;j++){
+                float x=p->points[j].x,y=p->points[j].y,d=x*x+y*y;if(d>max)max=d;
+            }
+            p->bound=fsqrt(max)+BALL_R+.1f;
+        }
         if(g->peg[i].base_color)g->peg[i].color=g->peg[i].base_color;
         g->peg[i].alive=1;g->peg[i].hit=0;g->orange+=g->peg[i].color==2;g->remaining+=g->peg[i].color!=0;
         if(g->peg[i].rotating) {g->peg[i].x=g->peg[i].initial_x;g->peg[i].y=g->peg[i].initial_y;g->peg[i].angle=g->peg[i].initial_angle;g->peg[i].motion_phase=g->peg[i].initial_phase;}
@@ -153,28 +162,53 @@ void game_fire_preview(Game *g) {
     g->x=SHOOT_X;g->y=SHOOT_Y;
     g->vx=fsin(g->angle)*155.0f;g->vy=fcos(g->angle)*155.0f;
 }
-/* Bounded next-shot search. Preview uses the very same physics, but never
- * recursively invokes Zen. Scratch storage is static (Q2 stack is limited).
- * Search range and weights are reconstructed, not original binary code. */
-void game_fire(Game *g) {
+/* Same candidate order, scoring and physics as the synchronous searches.
+ * mode -2 is Zen, -1 Easy, 0 Normal, 1 Hard, 2 Master.
+ * Each call runs at most budget simulation ticks, so UI remains cooperative. */
+void aim_search_begin(AimSearch *s,const Game *g,int mode,unsigned seed){
+    s->seed=seed;s->mode=mode;s->index=s->ticks=0;s->value=-2147483647;
+    s->count=mode==-2?7:mode<0?2:mode==0?4:mode==1?8:14;
+    s->limit=mode==-2?720:360;s->best=g->angle;s->angle=g->angle;
+}
+int aim_search_step(AimSearch *s,const Game *g,int budget){
+    static const float offset[]={0,-.025f,.025f,-.05f,.05f,-.075f,.075f};
+    while(s->index<s->count && budget>0){
+        if(!s->ticks){
+            s->angle=s->mode==-2?clampf(g->angle+offset[s->index],-1.36f,1.36f):
+                -1.34f+2.68f*(s->index+((next_seed(&s->seed)>>16)%100)*.01f)/s->count;
+            s->trial=*g;s->trial.angle=s->angle;game_fire_preview(&s->trial);
+        }
+        if(s->trial.flying && s->ticks<s->limit){
+            if(s->mode!=-2 && s->trial.flippers)game_flip(&s->trial,(s->ticks%36)<18);
+            game_tick(&s->trial,1.0f/120);s->ticks++;budget--;
+        }
+        if(!s->trial.flying || s->ticks>=s->limit){
+            int score=s->trial.score-g->score+s->trial.shot_score+
+                (g->orange-s->trial.orange)*(s->mode==-2?3000:5000);
+            if(s->mode==-2)score+=s->trial.caught*4000;
+            else if(g->orange==s->trial.orange && s->trial.flying)score-=g->score/4;
+            if(score>s->value){s->value=score;s->best=s->angle;}
+            s->index++;s->ticks=0;
+        }
+    }
+    return s->index>=s->count;
+}
+void game_fire_chosen(Game *g,float angle){
     if(g->flying || g->outcome || !g->balls)return;
     g->zen_shift=0;
-    if(g->zen>0) {
-        static Game trial;
-        float original=g->angle,best=original;
-        int value=-1;
-        g->zen--;
-        static const float offset[]={0,-.025f,.025f,-.05f,.05f,-.075f,.075f};
-        for(unsigned i=0;i<sizeof offset/sizeof offset[0];i++) {
-            trial=*g;trial.angle=clampf(original+offset[i],-1.36f,1.36f);
-            game_fire_preview(&trial);
-            for(int t=0;t<720 && trial.flying;t++)game_tick(&trial,1.0f/120);
-            int score=trial.score-g->score+trial.shot_score+(g->orange-trial.orange)*3000+trial.caught*4000;
-            if(score>value){value=score;best=trial.angle;}
-        }
-        g->angle=best;g->zen_shift=best-original;
+    if(g->zen>0){g->zen--;g->zen_shift=angle-g->angle;}
+    g->angle=angle;game_fire_preview(g);
+}
+void game_fire(Game *g){
+    if(g->flying || g->outcome || !g->balls)return;
+    float a=g->angle;
+    if(g->zen>0){
+        static AimSearch search;
+        aim_search_begin(&search,g,-2,0);
+        while(!aim_search_step(&search,g,720)){}
+        a=search.best;
     }
-    game_fire_preview(g);
+    game_fire_chosen(g,a);
 }
 void game_flip(Game *g,int down) {g->flip_down=!!down;}
 void flipper_vertex(const Game *g,int side,int vertex,float *x,float *y) {
@@ -441,6 +475,7 @@ static int step_ball(Game *g,float dt) {
         }
         float cx=p->x,cy=p->y;
         if(p->kind==2 || p->kind==3) {
+            if(p->bound>0 && (fabs_(dx)>p->bound || fabs_(dy)>p->bound))continue;
             if(!polygon_contact(p,g->x,g->y,&cx,&cy))continue;
             dx=g->x-cx;dy=g->y-cy;r=BALL_R;
         } else if(p->color==0 && p->rotating==4) {

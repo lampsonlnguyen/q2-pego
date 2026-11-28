@@ -11,6 +11,17 @@
 #include <string.h>
 #include <unistd.h>
 static Game g;
+static AimSearch aim_search;
+static int search_kind; /* 1 CPU, 2 Zen */
+static uint64_t search_us,draw_us,draw_max,sim_us,profile_start;
+static unsigned profile_frames,profile_ticks,search_slices;
+static uint64_t guide_at;
+static float guide_angle;
+static int guide_power,guide_count;
+static LevelPoint guide_points[20];
+#define BRICK_CACHE_PIXELS 1024
+typedef struct { int valid,l,t,w,h; uint8_t uv[BRICK_CACHE_PIXELS]; } BrickCache;
+static BrickCache brick_cache[MAX_PEGS];
 static BoardDevices devices;
 static uint32_t bg[278*233],backdrop[VIEW_W*VIEW_H];
 static int paused,best,stage,atlas_ok,chosen_master,completed;
@@ -22,7 +33,7 @@ static uint32_t space_art[64*128],ribbon_art[152*182],badge_art[151*151];
 static float hit_fx[MAX_PEGS],power_fx,fever_fx;
 static uint8_t fx_seen[MAX_PEGS];
 static int fx_power;
-static void reset_fx(void){memset(hit_fx,0,sizeof hit_fx);memset(fx_seen,0,sizeof fx_seen);power_fx=fever_fx=0;fx_power=-1;}
+static void reset_fx(void){search_kind=0;guide_at=0;guide_count=0;memset(brick_cache,0,sizeof brick_cache);memset(hit_fx,0,sizeof hit_fx);memset(fx_seen,0,sizeof fx_seen);power_fx=fever_fx=0;fx_power=-1;}
 static int tick_fx(float dt){
     int fresh=0;
     if(power_fx>0)power_fx-=dt;
@@ -57,6 +68,14 @@ static void cue(int id) {
     uint64_t now=now_us();
     if(cue_at[id] && now-cue_at[id]<45000)return;
     cue_at[id]=now;snd_play(&audio.cue[id],effects_volume*255/100,0,0);
+}
+static void launch_chosen(float angle){
+    game_fire_chosen(&g,angle);guide_at=0;
+    if(g.flying)cue(g.fireball?CUE_FIRE_SHOOT:CUE_SHOOT);
+}
+static void request_shot(void){
+    if(g.zen>0){aim_search_begin(&aim_search,&g,-2,0);search_kind=2;}
+    else launch_chosen(g.angle);
 }
 static void load_audio_settings(void){
     FILE *file=fopen("audio.txt","r");
@@ -147,13 +166,24 @@ static int begin_challenge(int picked){
     challenge_step=challenge_total=challenge_next=duel_cpu_total=0;selection=challenge_levels[0];
     chosen_master=clampi(chosen_master,0,master_limit());picking=0;selecting=2;wheel_acc=0;return 1;
 }
+/* Identical alpha arithmetic to platform rect, without per-pixel
+ * function calls and rectangle setup. Honor the platform clip rectangle. */
+static inline void sprite_pixel(int x,int y,uint32_t c){
+    if(x<clip_x0 || x>=clip_x1 || y<clip_y0 || y>=clip_y1)return;
+    unsigned a=(c>>24)+1;
+    uint32_t *out=fb+y*VIEW_W+x;
+    if(a>=256){*out=c;return;}
+    uint32_t d=*out;
+    *out=(((c&0xff00ffu)*a+(d&0xff00ffu)*(256-a))>>8&0xff00ffu) |
+         (((c&0x00ff00u)*a+(d&0x00ff00u)*(256-a))>>8&0x00ff00u);
+}
 static void peg_sprite(int x,int y,int color,int hit) {
     static const int ys[]={0,223,234,310,299};
     static const int lit[]={0,193,204,226,215};
     int sy=hit?430:ys[color],sx=hit?lit[color]:242,size=10;
     for(int yy=0;yy<size;yy++) for(int xx=0;xx<size;xx++) {
         uint32_t c=atlas[(sy+yy)*256+sx+xx];
-        if(c>>24) rect(x+xx-size/2,y+yy-size/2,1,1,c,(int)(c>>24)+1);
+        if(c>>24) sprite_pixel(x+xx-size/2,y+yy-size/2,c);
     }
 }
 /* Draw a clipped RGBA atlas cell, scaled and rotated about its center.
@@ -161,7 +191,7 @@ static void peg_sprite(int x,int y,int color,int hit) {
 static void cell(const uint32_t *sheet,int sw,int sh,int sx,int sy,int w,int h,
                  float cx,float cy,float scale,float angle) {
     if(sx<0 || sy<0 || sx+w>sw || sy+h>sh || scale<=0) return;
-    float co=fcos(angle),si=fsin(angle);
+    float co=fcos(angle),si=fsin(angle),inv=1.0f/scale;
     /* Tight rotated bounding box avoids scanning square regions around
      * narrow glyphs and wide original UI panels. */
     int rx=(int)((fabs_(co)*w+fabs_(si)*h)*scale*.5f)+1;
@@ -170,11 +200,11 @@ static void cell(const uint32_t *sheet,int sw,int sh,int sx,int sy,int w,int h,
     int top=clampi((int)cy-ry,0,VIEW_H-1),bottom=clampi((int)cy+ry,0,VIEW_H-1);
     for(int y=top;y<=bottom;y++)
         for(int x=left;x<=right;x++) {
-            float dx=(x-cx)/scale,dy=(y-cy)/scale;
+            float dx=(x-cx)*inv,dy=(y-cy)*inv;
             float u=dx*co+dy*si+w*0.5f,v=-dx*si+dy*co+h*0.5f;
             if(u<0 || v<0 || u>=w || v>=h) continue;
             uint32_t c=sheet[(sy+(int)v)*sw+sx+(int)u];
-            if(c>>24) rect(x,y,1,1,c,(int)(c>>24)+1);
+            if(c>>24) sprite_pixel(x,y,c);
         }
 }
 /* Glyph bounds measured from the original English atlas; ASCII only.
@@ -231,6 +261,18 @@ static void brick_sprite(const Peg *p){
     int l=clampi((int)(p->x-rx),LEFT,RIGHT-1),r=clampi((int)(p->x+rx),LEFT,RIGHT-1);
     int t=clampi((int)(p->y-ry),TOP,BOTTOM-1),b=clampi((int)(p->y+ry),TOP,BOTTOM-1);
     if(p->r<=0 || p->half<=0)return;
+    BrickCache *cache=&brick_cache[p-g.peg];
+    int w=r-l+1,h=b-t+1;
+    int cacheable=!p->rotating && !p->mover && w*h<=BRICK_CACHE_PIXELS;
+    if(cacheable && cache->valid){
+        for(int y=0;y<cache->h;y++)for(int x=0;x<cache->w;x++){
+            unsigned uv=cache->uv[y*cache->w+x];if(!uv)continue;uv--;
+            uint32_t pixel=atlas[(by[lit][c]+uv/15)*256+bx[lit][c]+uv%15];
+            sprite_pixel(cache->l+x,cache->t+y,pixel>>24?pixel:0xff000000u|(p->hit?0xffe6a1:colors[c]));
+        }
+        return;
+    }
+    if(cacheable){cache->valid=1;cache->l=l;cache->t=t;cache->w=w;cache->h=h;memset(cache->uv,0,(unsigned)(w*h));}
     /* Precompute the arc's end points. Pixels outside the curved strip
        are rejected; rounded endcaps match the engine's collision path. */
     for(int y=t;y<=b;y++)for(int x=l;x<=r;x++){
@@ -247,9 +289,10 @@ static void brick_sprite(const Peg *p){
         if(du*du+dv*dv>p->r*p->r)continue;
         int sx=clampi((int)((along+p->half+du+p->r)*15/(2*(p->half+p->r))),0,14);
         int sy=clampi((int)((dv+p->r)*10/(2*p->r)),0,9);
+        if(cacheable)cache->uv[(y-t)*w+x-l]=(uint8_t)(1+sy*15+sx);
         uint32_t pixel=atlas[(by[lit][c]+sy)*256+bx[lit][c]+sx];
-        if(pixel>>24)rect(x,y,1,1,pixel,(int)(pixel>>24)+1);
-        else rect(x,y,1,1,p->hit?0xffe6a1:colors[c],256);
+        if(pixel>>24)sprite_pixel(x,y,pixel);
+        else sprite_pixel(x,y,0xff000000u|(p->hit?0xffe6a1:colors[c]));
     }
 }
 static void board_cell(int sx,int sy,int w,int h,float x,float y,float scale,float angle) {
@@ -557,14 +600,20 @@ static void draw(void) {
             else disc((int)g.extra[i].x,(int)g.extra[i].y,4,0xf9fafb,256);
         }
     }
-    else if(!g.outcome) {
-        static Game sim;sim=g;game_fire_preview(&sim);
-        for(int t=0;t<(g.guide?110:36) && sim.flying;t++) {
-            game_tick(&sim,1.0f/120);
-            if(t%6==0) disc((int)sim.x,(int)sim.y,1,0xffffff,185);
-            if(sim.shot_score>0 && !g.guide) break;
+    else if(search_kind)game_label(search_kind==1?"CPU AIMING":"ZEN BALL",187,65,1,0xffd37c);
+    else if(!g.outcome && (!duel_enabled || !duel.active || duel.local)) {
+        uint64_t now=now_us();
+        if(!guide_at || g.angle!=guide_angle || guide_power!=g.guide || now-guide_at>=100000){
+            static Game sim;sim=g;game_fire_preview(&sim);guide_count=0;
+            for(int t=0;t<(g.guide?110:36) && sim.flying;t++){
+                game_tick(&sim,1.0f/120);
+                if(t%6==0 && guide_count<20)guide_points[guide_count++]=(LevelPoint){sim.x,sim.y};
+                if(sim.shot_score>0 && !g.guide)break;
+            }
+            guide_at=now;guide_angle=g.angle;guide_power=g.guide;
         }
-        if(g.guide) game_label("SUPER GUIDE",187,65,1,0x69ff96);
+        for(int i=0;i<guide_count;i++)disc((int)guide_points[i].x,(int)guide_points[i].y,1,0xffffff,185);
+        if(g.guide)game_label("SUPER GUIDE",187,65,1,0x69ff96);
     }
     if(power_fx>0 && fx_power>=0 && fx_power<10 && portraits_ok)
         cell(portraits,500,50,fx_power*50,0,50,50,20,15,0.55f+power_fx*.22f,0);
@@ -644,7 +693,7 @@ int game_main(void) {
     logf_("Original challenges: %d",challenge_ok?challenges.count:0);
     load_audio_settings();load_best();unlocked=progress_load("progress.txt");completed=unlocked==STAGE_COUNT;
     game_mode=mode_pick=0;selection=clampi(unlocked,0,STAGE_COUNT-1);selecting=4;
-    uint64_t last=now_us(),acc=0,frame=0;
+    uint64_t last=now_us(),acc=0,frame=0;profile_start=last;
     int dirty=1,exit=0;
     while(!quit_asked() && !exit) {
         int k,a,b,c;
@@ -749,7 +798,7 @@ int game_main(void) {
                 }
                 dirty=1;continue;
             }
-            if(k=='k' && a && b==K_RETURN) {save_best();snd_music_stop();selecting=game_mode==2?5:1;selection=stage;dirty=1;break;}
+            if(k=='k' && a && b==K_RETURN) {search_kind=0;save_best();snd_music_stop();selecting=game_mode==2?5:1;selection=stage;dirty=1;break;}
             if(k=='k' && a && b==K_PLAY && !g.outcome) {paused=!paused;game_flip(&g,0);snd_music_pause(paused||!game_goal_left(&g));dirty=1;continue;}
             if(k=='k' && !a && b==K_CENTRE)game_flip(&g,0);
             if(k=='k' && a && b==K_CENTRE) {
@@ -778,13 +827,13 @@ int game_main(void) {
                     else if(duel_enabled){if(load_stage(stage))start_music();else selecting=1;}
                     else {game_reset(&g);reset_fx();snd_music_pause(0);}
                 }
-                else if(duel_enabled && duel.active && !duel.local){continue;}
+                else if(search_kind || (duel_enabled && duel.active && !duel.local)){continue;}
                 else if(g.spin_timer>0)g.spin_timer=0;
                 else if(g.flying){if(g.flippers && !g.flip_down)cue(CUE_FLIP);game_flip(&g,1);}
-                else {game_fire(&g);if(g.flying && g.elapsed==0) cue(g.fireball?CUE_FIRE_SHOOT:CUE_SHOOT);}
+                else request_shot();
                 dirty=1;
             }
-            if(!paused && !g.flying && !g.outcome && (!duel_enabled || !duel.active || duel.local)) {
+            if(!paused && !search_kind && !g.flying && !g.outcome && (!duel_enabled || !duel.active || duel.local)) {
                 if(k=='w') g.angle=clampf(g.angle-clampi(a,-200,200)*0.013f,-1.36f,1.36f);
                 if(k=='k' && a && b==K_PREV) g.angle=clampf(g.angle-0.035f,-1.36f,1.36f);
                 if(k=='k' && a && b==K_NEXT) g.angle=clampf(g.angle+0.035f,-1.36f,1.36f);
@@ -796,17 +845,30 @@ int game_main(void) {
         if(delta>100000) delta=100000;
         if(!selecting && !paused && !g.outcome) {
             if(duel_enabled && duel.active && !duel.local){
-                if(!g.flying && now>=cpu_at){
-                    g.angle=duel_ai_angle(&g,duel.difficulty,duel.seed++);
-                    game_fire(&g);cue(g.fireball?CUE_FIRE_SHOOT:CUE_SHOOT);dirty=1;logf_("Duel CPU shot");
+                if(!search_kind && !g.flying && now>=cpu_at){
+                    aim_search_begin(&aim_search,&g,duel.difficulty,duel.seed++);search_kind=1;dirty=1;
                 }
                 if(g.flying && g.flippers)game_flip(&g,((int)(g.elapsed*5)&1)==0);
             }
-            acc+=delta;
+            if(search_kind){
+                /* Freeze the source board so a candidate is evaluated at
+                 * exactly the pose used by the eventual shot. */
+                uint64_t begin=now_us();
+                int done=aim_search_step(&aim_search,&g,32);
+                search_us+=now_us()-begin;search_slices++;
+                if(done){
+                    int kind=search_kind;float chosen=aim_search.best;search_kind=0;
+                    if(kind==1){g.angle=chosen;request_shot();logf_("Duel CPU shot");}
+                    else launch_chosen(chosen);
+                    dirty=1;
+                }
+                acc=0;
+            }else acc+=delta;
+            uint64_t sim_begin=now_us();
             while(acc>=8333) {
                 int orange=g.orange,goal=game_goal_left(&g),balls=g.balls,flying=g.flying,power=g.power_hits;
                 int rim=g.rim_hit,hot=g.hot_hit,spooky=g.spooky,oldscore=g.score;unsigned style_mask=g.style_mask;
-                game_tick(&g,1.0f/120);acc-=8333;
+                game_tick(&g,1.0f/120);acc-=8333;profile_ticks++;
                 int fresh=tick_fx(1.0f/120);
                 if(g.orange<orange)cue(CUE_ORANGE);
                 if(goal && !game_goal_left(&g)){snd_music_pause(1);cue(CUE_ODE);fever_fx=1.3f;}
@@ -847,11 +909,15 @@ int game_main(void) {
                     cue(g.outcome>0?CUE_WIN:CUE_LOSE);
                 }
             }
+            sim_us+=now_us()-sim_begin;
             if(g.outcome) {save_best();dirty=1;}
         } else acc=0;
         if(selecting) {if(dirty) {if(selecting==7)draw_audio();else if(selecting==6)draw_opponent();else if(selecting==5)draw_challenge();else if(selecting==4)draw_home();else if(selecting==3)draw_tip();else if(selecting==2)draw_master();else draw_select();dirty=0;}}
-        else if(dirty || (!paused && (!g.outcome || (g.outcome>0 && now-frame>=33333 && frame<won_at+1850000)) && now-frame>=33333)) {draw();frame=now;dirty=0;}
-        sleep_us(4000);
+        else if(dirty || (!paused && (!g.outcome || (g.outcome>0 && now-frame>=33333 && frame<won_at+1850000)) && now-frame>=33333)) {uint64_t begin=now_us();draw();uint64_t took=now_us()-begin;draw_us+=took;if(took>draw_max)draw_max=took;profile_frames++;frame=now;dirty=0;}
+        sleep_us((paused || g.outcome) && !selecting?12000:4000);
     }
+    logf_("Profile: elapsed_ms=%u frames=%u draw_avg_us=%u draw_max_us=%u ticks=%u sim_avg_us=%u search_slices=%u search_ms=%u game_bytes=%u brick_cache_bytes=%u",
+          (unsigned)((now_us()-profile_start)/1000),profile_frames,(unsigned)(draw_us/(profile_frames?profile_frames:1)),(unsigned)draw_max,
+          profile_ticks,(unsigned)(sim_us/(profile_ticks?profile_ticks:1)),search_slices,(unsigned)(search_us/1000),(unsigned)sizeof g,(unsigned)sizeof brick_cache);
     save_audio_settings();save_best();snd_music_stop();snd_stop_all();snd_shutdown();audio_free(&audio);zip_close(archive);return 0;
 }

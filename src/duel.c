@@ -48,21 +48,10 @@ int duel_after_shot(Duel *d,Game *g){
  * Hard, Master sample progressively more angles; Easy samples only two.
  * Time budget is bounded by candidate count and 360 simulation steps. */
 float duel_ai_angle(const Game *g,int difficulty,unsigned seed){
-    static Game trial;
-    int n=difficulty<0?2:difficulty==0?4:difficulty==1?8:14;
-    float best=0;int value=-2147483647;
-    for(int i=0;i<n;i++){
-        float a=-1.34f+2.68f*(i+(roll(&seed)%100)*.01f)/n;
-        trial=*g;trial.angle=a;game_fire_preview(&trial);
-        for(int t=0;t<360 && trial.flying;t++){
-            if(trial.flippers)game_flip(&trial,(t%36)<18);
-            game_tick(&trial,1.0f/120);
-        }
-        int score=trial.score-g->score+trial.shot_score+(g->orange-trial.orange)*5000;
-        if(g->orange==trial.orange && trial.flying)score-=g->score/4;
-        if(score>value){value=score;best=a;}
-    }
-    return best;
+    static AimSearch search;
+    aim_search_begin(&search,g,difficulty,seed);
+    while(!aim_search_step(&search,g,360)){}
+    return search.best;
 }
 int duel_series_result(int step,int count,int cumulative,int player_total,int cpu_total,int player_score,int cpu_score){
     if(step<0 || step>=count)return -1;

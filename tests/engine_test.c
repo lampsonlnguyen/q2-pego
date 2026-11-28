@@ -273,6 +273,19 @@ int main(int argc,char **argv) {
     game_reset(&chain);game_fire(&chain);chain.x=100;chain.y=95;chain.vx=0;chain.vy=100;
     game_tick(&chain,1.0f/120);
     assert(chain.power_hits==2 && chain.peg[2].hit && !chain.peg[3].hit && chain.orange==1);
+    /* Bounded search slices must reproduce the blocking reference and
+       must not change the board being searched. */
+    static AimSearch search;static Game before;
+    game_reset(&styles);before=styles;
+    float expected=duel_ai_angle(&styles,2,1234);
+    aim_search_begin(&search,&styles,2,1234);int slices=0;
+    while(!aim_search_step(&search,&styles,17)){assert(++slices<400);}
+    assert(search.best==expected && slices>0 && !memcmp(&styles,&before,sizeof styles));
+    styles.zen=1;styles.angle=.1f;before=styles;
+    aim_search_begin(&search,&styles,-2,0);
+    while(!aim_search_step(&search,&styles,23)){}
+    assert(!memcmp(&styles,&before,sizeof styles));
+    game_fire(&styles);assert(styles.angle==search.best && styles.zen==0);
     Audio empty;
     assert(!audio_decode(&empty,0,0));
     static uint8_t bad_audio[7233];

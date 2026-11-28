@@ -1,6 +1,6 @@
 # Q2 Pego
 
-Native, resource-based Peggle recreation for Q2 Pod. Supply your own original iPod `Peggle (v1.1).ipg`; the project does not include the original executable or proprietary artwork/audio. The current 0.20.0-alpha enables **all 55 original adventure layouts**, in their original order, with saved progression.
+Native, resource-based Peggle recreation for Q2 Pod. Supply your own original iPod `Peggle (v1.1).ipg`; the project does not include the original executable or proprietary artwork/audio. The current 0.21.0-alpha enables **all 55 original adventure layouts**, in their original order, with saved progression.
 
 ## Install
 
@@ -64,3 +64,6 @@ Style awards now use a separate ledger, with normal/duel values based on the pub
 Original lit round peg and brick cells replace the flat brick fill and incorrect ghost-shaped hit sprite. Bricks sample the source atlas over the existing collision centerline, with independent length/thickness and curved geometry. Added hit spark strips, Space Blast ring, Fireball animation, Magic Hat, power portrait pulse, Fever entrance art, and original trophy/ribbon assets. Nine additional original effects are synchronized to gameplay transitions; existing cues are rate-limited to avoid repeated mixing. Audio Settings in the main menu persist music/effect levels and music enable in audio.txt. Music conversion remains desktop-side and original track order and animation timings are not verified. Visual transforms and effect timing are Q2 adaptations; actual-device visual and audio validation is still required.
 
 The host smoke test includes Audio Settings wheel navigation, volume changes and persisted values; the curved-brick texture sampler rejects pixels outside the radial band before angle calculation.
+
+### Performance pass (0.21)
+Moving-object pose reuse and conservative polygon broad-phase reduce repeated physics work. Sprite pixels blend directly with the same arithmetic as the platform; static bricks cache a bounded 1,024-byte UV mask each (about 164 KiB for 160 entries), with oversized/moving shapes falling back to live sampling. Aim previews refresh on input changes or at 10 Hz. CPU and Zen searches run in slices of at most 32 physics ticks per event loop, with the source board held at the shot pose until selection completes. Pause and Return remain available; host regression tests compare sliced and blocking results. Exit logs include measured draw/simulation/search time and cache sizes. These counters are not yet physical Q2 benchmarks.

@@ -28,7 +28,7 @@ typedef struct { float x,y,r; int color,hit,alive; float half,angle,arc_radius,a
     char image[32];
     float portal_w,portal_h,portal_vx,portal_vy,portal_delay;
     float motion_x0,motion_y0,motion_angle0,move_vx,move_vy,move_omega;
-    float toggle_at,toggle_offset,toggle_cooldown;
+    float toggle_at,toggle_offset,toggle_cooldown,bound;
     int move_toggle,toggle_stopped,flipper_rule,flipper_hidden;
 } Peg;
 typedef struct {
@@ -54,6 +54,11 @@ typedef struct {
     LevelMover movers[LEVEL_MOVERS];
     BoardDevices devices;
 } Game;
+/* Incremental search; callers keep the source board frozen until done. */
+typedef struct { Game trial; unsigned seed; int mode,count,index,ticks,limit,value; float best,angle; } AimSearch;
+void aim_search_begin(AimSearch *s,const Game *g,int mode,unsigned seed);
+int aim_search_step(AimSearch *s,const Game *g,int budget);
+void game_fire_chosen(Game *g,float angle);
 void pyramid_edge(float bucket,int side,float *x1,float *y1,float *x2,float *y2);
 void level_motion(Game *g,float time);
 int decode_devices(BoardDevices *out,const uint8_t *data,unsigned len);
