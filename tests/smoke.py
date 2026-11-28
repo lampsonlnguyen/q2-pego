@@ -18,6 +18,11 @@ with tempfile.TemporaryDirectory() as tmp:
                 f"Level: level{c*5+i+1}, Test board {c*5+i+1}" for i in range(5))
                 + '\nDialog: 1,"Test tip","Instructions"\n}' for c in range(11))
             z.writestr("stages_en.cfg", cfg)
+            challenge_cfg = "\n".join(
+                f'Page "Synthetic page {p}"\n{{\n' + "\n".join(
+                    f'Trophy "Fixture {p*5+i}"\n{{\nId: {p*5+i}\nLevels: level1\nNumOrange: 35\n}}'
+                    for i in range(5)) + "\n}" for p in range(15))
+            z.writestr("trophy_en.cfg", challenge_cfg)
             # Original texture directory format with synthetic, non-game pixels.
             bank=bytearray(7040)
             name=b"images\\\\thumbnails_565.png"
@@ -34,3 +39,8 @@ with tempfile.TemporaryDirectory() as tmp:
             z.writestr("level1.lev", level)
             z.writestr("level1.tex", bytes(20)+bytes([0xe0,0x07])*(278*233))
     subprocess.run([str(exe)], cwd=card, check=True)
+    # The synthetic archive has all challenge definitions pointing to the
+    # first board; the real archive's first challenge requires progression.
+    if len(sys.argv) == 1:
+        subprocess.run([str(exe), "quick"], cwd=card, check=True)
+        subprocess.run([str(exe), "challenge"], cwd=card, check=True)

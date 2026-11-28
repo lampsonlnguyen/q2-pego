@@ -52,7 +52,7 @@ static void load_best(void) {
     if(f) {if(fscanf(f,"%d",&best)!=1 || best<0) best=0;fclose(f);}
 }
 static void save_best(void) {
-    if(g.score<=best) return;
+    if(game_mode || g.score<=best) return;
     best=g.score;
     FILE *f=fopen("best.tmp","w");
     if(f) {
@@ -253,8 +253,8 @@ static void draw_master(void) {
         if(i==chosen_master)rect(x-17,y-17,34,34,0xffd37c,256);
         else rect(x-17,y-17,34,34,0x142741,256);
         if(portraits_ok)cell(portraits,500,50,i*50,0,50,50,x,y,.62f,0);
-        if(i>master_limit()){rect(x-16,y-16,32,32,0x071221,165);if(locked_ok)cell(locked_art,50,50,0,0,50,50,x,y,.48f,0);}
         else {char t[8];snprintf(t,sizeof t,"%d",i+1);game_label(t,x,y,1,0xffffff);}
+        if(i>master_limit()){rect(x-16,y-16,32,32,0x071221,165);if(locked_ok)cell(locked_art,50,50,0,0,50,50,x,y,.48f,0);}
     }
     game_label("WHEEL: CHOOSE  CENTRE: START",187,278,1,0xffffff);
     game_label("RETURN: BACK",187,297,1,0xffffff);
@@ -422,8 +422,8 @@ static void draw(void) {
     if(paused || g.outcome<0 || (g.outcome>0 && now_us()-won_at>=1800000)) {
         darken(170);rect(63,107,249,105,0x142741,256);
         game_label(paused?"PAUSED":g.outcome>0?(game_mode==2?"CHALLENGE COMPLETE":!game_mode && stage==STAGE_COUNT-1?"ADVENTURE COMPLETE":"EXTREME FEVER!"):"OUT OF BALLS",187,119,2,0xffd37c);
-        game_label(paused?"CENTRE / PLAY TO RESUME":g.outcome>0?(!game_mode && stage+1<STAGE_COUNT?"CENTRE FOR NEXT LEVEL":"CENTRE FOR LEVEL SELECT"):"CENTRE TO PLAY AGAIN",187,157,1,0xffffff);
-        game_label("RETURN TO LEVEL SELECT",187,180,1,0xffffff);
+        game_label(paused?"CENTRE / PLAY TO RESUME":g.outcome>0?(game_mode==2?"CENTRE FOR CHALLENGES":!game_mode && stage+1<STAGE_COUNT?"CENTRE FOR NEXT LEVEL":"CENTRE FOR LEVEL SELECT"):"CENTRE TO PLAY AGAIN",187,157,1,0xffffff);
+        game_label(game_mode==2?"RETURN TO CHALLENGES":"RETURN TO LEVEL SELECT",187,180,1,0xffffff);
         game_label(catalog.level[stage].title,187,195,1,0xffd37c);
     }
     present(fb);
