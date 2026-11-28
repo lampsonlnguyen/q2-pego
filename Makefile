@@ -1,4 +1,4 @@
-.PHONY: all check platform clean
+.PHONY: all check platform clean audit
 UPSTREAM := 7c1107880171d9d08d1e9891305a4192a1552a1b
 all: platform
 	sh build.sh
@@ -8,9 +8,13 @@ platform:
 	git -C build/upstream checkout --detach $(UPSTREAM)
 	python3 tools/platform.py build/upstream build/platform
 check: platform
-	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/engine_test.c src/engine.c src/audio.c src/music.c src/progress.c src/catalog.c build/platform/gfx.c build/platform/zip.c -lm -o build/engine-test
+	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/engine_test.c src/engine.c src/geometry.c src/audio.c src/music.c src/progress.c src/catalog.c build/platform/gfx.c build/platform/zip.c -lm -o build/engine-test
 	build/engine-test $(if $(IPG),"$(IPG)")
 	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/smoke.c src/*.c build/platform/gfx.c build/platform/zip.c -lm -o build/smoke-test
 	python3 tests/smoke.py $(if $(IPG),"$(IPG)")
+audit: platform
+	test -n "$(IPG)"
+	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/level_audit.c src/engine.c src/geometry.c src/catalog.c build/platform/gfx.c build/platform/zip.c -lm -o build/level-audit
+	build/level-audit "$(IPG)"
 clean:
 	rm -rf build dist

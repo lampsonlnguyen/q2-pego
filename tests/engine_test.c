@@ -4,6 +4,7 @@
 #include "music.h"
 #include "progress.h"
 #include "catalog.h"
+#include "geometry.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -138,6 +139,14 @@ int main(int argc,char **argv) {
     for(int i=0;i<29;i++) game_tick(&pole,1.0f/120);
     assert(fabs_(pole.peg[0].x-120)<.5f && pole.peg[0].y==200);
     game_reset(&pole);assert(pole.peg[0].x==150 && pole.peg[0].alive);
+    /* Compact straight and extended curved tags, synthetic data only. */
+    uint8_t brick[38]={0};BrickGeometry geom;
+    brick[0]=1;brick[4]=6;brick[8]=0xe4;brick[12]=2;brick[13]=2;brick[14]=0x10;
+    putf(brick+15,100);putf(brick+19,200);brick[23]=5;brick[25]=5;
+    putf(brick+26,40);putf(brick+30,75);brick[34]=1;brick[35]=2;brick[37]=3;
+    assert(brick_geometry(&geom,brick,sizeof brick));
+    assert(geom.color==2 && geom.x==100 && geom.y==200 && geom.length==40 && geom.thickness==20);
+    brick[37]=9;assert(!brick_geometry(&geom,brick,sizeof brick));
     Audio empty;
     assert(!audio_decode(&empty,0,0));
     static uint8_t bad_audio[7233];
@@ -156,7 +165,7 @@ int main(int argc,char **argv) {
             p=zip_read(z,name,&n);assert(parse_level(&g,p,n));free(p);
             snprintf(name,sizeof name,"%.25s.tex",cat.level[i].stem);
             p=zip_read(z,name,&n);assert(decode_bg(rgb,p,n));free(p);
-            const int counts[]={96,93,97,98,102,112,101,106,101,116,100,100,108,104}, oranges[]={25,25,24,25,25,25,22,28,11,25,25,25,25,25};
+            const int counts[]={96,93,97,98,102,112,101,106,101,116,100,100,108,104,104}, oranges[]={25,25,24,25,25,25,22,28,11,25,25,25,25,25,25};
             assert(g.n==counts[i] && g.orange==oranges[i]);
             if(i==9) {int moving=0;for(int j=0;j<g.n;j++) moving+=g.peg[j].rotating;assert(moving==54);}
             if(i==13) assert(g.obstacles==4);

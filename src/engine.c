@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "pego.h"
+#include "geometry.h"
 #include <string.h>
 
 static float read_float(const uint8_t *p) {
@@ -81,42 +82,13 @@ int parse_level(Game *g,const uint8_t *data,unsigned len) {
                  arc_radius>=10 && arc_radius<=400 && angle>=-10 && angle<=10)) return 0;
             r=thickness*0.5f;arc_sweep=sweep*(PI/360.0f);half=arc_radius*arc_sweep;
             rotating=1;
-        } else if(type==6 && p[8]==0xe4 && !p[9] && size>=43 && size<=48 &&
-                  (p[size-19]==0x84 || p[size-23]==0x94)) {
-            /* TotemPole compact straight brick: authored thickness, length,
-             * orientation. The 0x94 variant has an extra float before those
-             * dimensions; retained geometry does not interpret that field. */
-            unsigned k=p[13]==2?14:15;
-            if(p[k]!=0x10 || p[k+1]!=8 ||
-               !((size-k==29 && p[k+10]==0x84) || (size-k==33 && p[k+10]==0x94))) return 0;
-            c=p[12];x=read_float(p+k+2);y=read_float(p+k+6);
-            float thickness=read_float(p+size-16),length=read_float(p+size-12);
-            angle=PI/2-read_float(p+size-8)*(PI/180.0f);
-            if(!(thickness>=6 && thickness<=32 && length>=8 && length<=120 && angle>=-10 && angle<=10)) return 0;
-            r=thickness*.5f;half=length*.5f;
-        } else if(type==6 && p[8]==0xe4 && size>=46 && size<=56) {
-            /* Static curve: optional two float fields (flags 8/16), color
-             * and variant bytes, then 10 08 position and tagged arc geometry.
-             * Decode dimensions from the tail rather than record length. */
-            unsigned flags=p[9];
-            if(flags&~24u || p[10] || p[11]) return 0;
-            unsigned start=12+4*((flags&8)!=0)+4*((flags&16)!=0),k=start+2;
-            while(k<=start+5 && k+11<size && (p[k]!=0x10 || p[k+1]!=8)) k++;
-            if(k>start+5 || k+11>=size || p[k]!=0x10 || p[k+1]!=8) return 0;
-            unsigned tag=p[k+10],tail=size-k;
-            if(!((tag==0x13 && tail==28) ||
-                 ((tag==0x91 || tag==0x92 || tag==0x93) && tail==32) ||
-                 ((tag==0x9a || tag==0x9b) && tail==33))) return 0;
-            c=p[start];x=read_float(p+k+2);y=read_float(p+k+6);
-            float sweep=read_float(p+size-(tag==0x13?16:20));
-            float thickness=tag==0x13?20.0f:read_float(p+size-16);
-            arc_radius=read_float(p+size-12);
-            angle=read_float(p+size-8)*(-PI/180.0f)+PI/2;
-            if(!(sweep>=1 && sweep<=90 && thickness>=2 && thickness<=32 &&
-                 arc_radius>=10 && arc_radius<=400 && angle>=-10 && angle<=10)) return 0;
-            r=thickness*0.5f;
-            arc_sweep=sweep*(PI/360.0f);
-            half=arc_radius*arc_sweep;
+        } else if(type==6 && p[8]==0xe4 && !p[10] && !p[11]) {
+            BrickGeometry b;
+            if(!brick_geometry(&b,p,size)) return 0;
+            c=b.color;x=b.x;y=b.y;r=b.thickness*.5f;
+            angle=wrap_pi(PI/2-b.degrees*(PI/180.0f));
+            arc_radius=b.radius;arc_sweep=b.sweep*(PI/360.0f);
+            half=arc_radius>0?arc_radius*arc_sweep:b.length*.5f;
         } else if(type==3 && (size==99 || size==107 || size==111) &&
                   le32(p+8)==0x00101de8 && !memcmp(p+18,"pole",4)) {
             /* FourDoors: named rectangle with closed vertex list and
@@ -148,7 +120,7 @@ int parse_level(Game *g,const uint8_t *data,unsigned len) {
         } else if((type==2 && size==29) || (type==3 && size>=30 && size<=256)) {
             count++;i=j;continue;
         } else return 0;
-        if(c<1 || c>4 || !(x>=0 && x<=650 && y>=0 && y<=540 && r>=3 && r<=24) || g->n>=MAX_PEGS) return 0;
+        if(c<1 || c>4 || !(x>=0 && x<=650 && y>=0 && y<=540 && r>=2.5f && r<=24) || g->n>=MAX_PEGS) return 0;
         Peg *peg=&g->peg[g->n++];
         peg->x=LEFT+x*0.444f;peg->y=TOP+y*0.444f;
         peg->r=r*0.444f;peg->color=c;peg->half=half*0.444f;peg->angle=angle;
