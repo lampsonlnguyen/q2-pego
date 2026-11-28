@@ -1,0 +1,24 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#ifndef PEGO_H
+#define PEGO_H
+#include "ps.h"
+#define MAX_PEGS 160
+#define LEFT 43
+#define RIGHT 332
+#define TOP 36
+#define BOTTOM 283
+#define SHOOT_X 187.5f
+#define SHOOT_Y 45.0f
+#define BALL_R 3.6f
+typedef struct { float x,y,r; int color,hit,alive; } Peg;
+typedef struct {
+    Peg peg[MAX_PEGS];
+    int n,orange,balls,score,shot_score,flying,outcome,guide,guide_next;
+    float x,y,vx,vy,angle,bucket,clock,elapsed;
+} Game;
+int parse_level(Game *g,const uint8_t *data,unsigned len);
+int decode_bg(uint32_t *out,const uint8_t *data,unsigned len);
+void game_reset(Game *g);
+void game_fire(Game *g);
+void game_tick(Game *g,float dt);
+#endif

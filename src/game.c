@@ -1,0 +1,125 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#include "pego.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+static Game g;
+static uint32_t bg[278*233],backdrop[VIEW_W*VIEW_H];
+static int paused,best;
+static const uint32_t colors[]={0,0x2979e6,0xff8d24,0x36cc6e,0xd75ced};
+
+static void load_best(void) {
+    FILE *f=fopen("best.txt","r");
+    if(f) {if(fscanf(f,"%d",&best)!=1 || best<0) best=0;fclose(f);}
+}
+static void save_best(void) {
+    if(g.score<=best) return;
+    best=g.score;
+    FILE *f=fopen("best.tmp","w");
+    if(f) {
+        int ok=fprintf(f,"%d\n",best)>0;
+        if(fclose(f)!=0) ok=0;
+        if(ok) rename("best.tmp","best.txt");else unlink("best.tmp");
+    }
+}
+static void draw(void) {
+    memcpy(fb,backdrop,sizeof backdrop);
+    char label[80];
+    rect(88,10,199,24,0x091628,240);
+    snprintf(label,sizeof label,"BALLS %d   ORANGE %d",g.balls,g.orange);
+    ui_label(label,187,16,1,0xffffff);
+    rect(77,289,221,21,0x091628,240);
+    snprintf(label,sizeof label,"SCORE %d   BEST %d",g.score+g.shot_score,best);
+    ui_label(label,187,296,1,0xffffff);
+    for(int i=0;i<g.n;i++) {
+        Peg *p=&g.peg[i];
+        if(!p->alive) continue;
+        int x=(int)(p->x+0.5f),y=(int)(p->y+0.5f),r=(int)(p->r+0.5f);
+        disc(x,y,r+1,0x102031,256);
+        disc(x,y,r,p->hit?0xffe6a1:colors[p->color],256);
+        disc(x-1,y-1,1,0xffffff,200);
+    }
+    int bx=(int)g.bucket;
+    rect(bx-26,BOTTOM-3,52,4,0x111b30,256);
+    rect(bx-26,BOTTOM-3,4,8,0xf8c555,256);
+    rect(bx+22,BOTTOM-3,4,8,0xf8c555,256);
+    rect(bx-26,BOTTOM+3,52,3,0xf8c555,256);
+    float dx=fsin(g.angle),dy=fcos(g.angle);
+    line((int)SHOOT_X,(int)SHOOT_Y,(int)(SHOOT_X+dx*18),(int)(SHOOT_Y+dy*18),0xf9db7b,256);
+    disc((int)SHOOT_X,(int)SHOOT_Y,6,0x253a57,256);
+    if(g.flying) disc((int)g.x,(int)g.y,4,0xf9fafb,256);
+    else if(!g.outcome) {
+        Game sim=g;game_fire(&sim);
+        for(int t=0;t<(g.guide?110:36) && sim.flying;t++) {
+            game_tick(&sim,1.0f/120);
+            if(t%6==0) disc((int)sim.x,(int)sim.y,1,0xffffff,185);
+            if(sim.shot_score>0 && !g.guide) break;
+        }
+        if(g.guide) ui_label("SUPER GUIDE",187,65,1,0x69ff96);
+    }
+    if(paused || g.outcome) {
+        darken(170);rect(63,107,249,105,0x142741,256);
+        ui_label(paused?"PAUSED":g.outcome>0?"EXTREME FEVER!":"OUT OF BALLS",187,119,2,0xffd37c);
+        ui_label(paused?"CENTRE / PLAY TO RESUME":"CENTRE TO PLAY AGAIN",187,157,1,0xffffff);
+        ui_label("RETURN TO EXIT",187,180,1,0xffffff);
+    }
+    present(fb);
+}
+int game_main(void) {
+    Zip *z=zip_open("Peggle (v1.1).ipg");
+    if(!z) z=zip_open("Peggle.ipg");
+    unsigned n=0;
+    uint8_t *level=zip_read(z,"level1.lev",&n);
+    int ok=parse_level(&g,level,n);free(level);
+    n=0;uint8_t *tex=zip_read(z,"level1.tex",&n);
+    ok=ok && decode_bg(bg,tex,n);free(tex);zip_close(z);
+    if(!ok) {
+        message("PEGO - IPG REQUIRED","Copy your own Peggle (v1.1).ipg into .pego on the SD card. Centre or Return to exit.");
+        while(!quit_asked()) {
+            int k,a,b,c;
+            if(next_event(&k,&a,&b,&c) && k=='k' && a && (b==K_CENTRE || b==K_RETURN)) break;
+            sleep_us(20000);
+        }
+        return 1;
+    }
+    for(int y=0;y<VIEW_H;y++) for(int x=0;x<VIEW_W;x++) {
+        uint32_t p=0x081424;
+        if(x>=LEFT && x<RIGHT && y>=TOP && y<BOTTOM)
+            p=bg[(y-TOP)*233/(BOTTOM-TOP)*278+(x-LEFT)*278/(RIGHT-LEFT)];
+        backdrop[y*VIEW_W+x]=p;
+    }
+    load_best();logf_("Loaded Peggleland: %d pegs, %d orange",g.n,g.orange);
+    uint64_t last=now_us(),acc=0,frame=0;
+    int dirty=1,exit=0;
+    while(!quit_asked() && !exit) {
+        int k,a,b,c;
+        while(next_event(&k,&a,&b,&c)) {
+            if(k=='k' && a && b==K_RETURN) {exit=1;break;}
+            if(k=='k' && a && b==K_PLAY && !g.outcome) {paused=!paused;dirty=1;continue;}
+            if(k=='k' && a && b==K_CENTRE) {
+                if(paused) paused=0;
+                else if(g.outcome) game_reset(&g);
+                else game_fire(&g);
+                dirty=1;
+            }
+            if(!paused && !g.flying && !g.outcome) {
+                if(k=='w') g.angle=clampf(g.angle-clampi(a,-200,200)*0.013f,-1.36f,1.36f);
+                if(k=='k' && a && b==K_PREV) g.angle=clampf(g.angle-0.035f,-1.36f,1.36f);
+                if(k=='k' && a && b==K_NEXT) g.angle=clampf(g.angle+0.035f,-1.36f,1.36f);
+                if(k=='t' && (a=='d'||a=='m') && c>60 && b>=LEFT && b<RIGHT && c<BOTTOM)
+                    g.angle=clampf(fatan2(b-SHOOT_X,c-SHOOT_Y),-1.36f,1.36f);
+            }
+        }
+        uint64_t now=now_us(),delta=now-last;last=now;
+        if(delta>100000) delta=100000;
+        if(!paused && !g.outcome) {
+            acc+=delta;
+            while(acc>=8333) {game_tick(&g,1.0f/120);acc-=8333;}
+            if(g.outcome) {save_best();dirty=1;}
+        } else acc=0;
+        if(dirty || (!paused && !g.outcome && now-frame>=33333)) {draw();frame=now;dirty=0;}
+        sleep_us(4000);
+    }
+    save_best();return 0;
+}

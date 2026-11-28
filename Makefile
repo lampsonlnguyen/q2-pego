@@ -1,0 +1,14 @@
+.PHONY: all check platform clean
+UPSTREAM := 7c1107880171d9d08d1e9891305a4192a1552a1b
+all: platform
+	sh build.sh
+platform:
+	mkdir -p build
+	test -d build/upstream/.git || git clone https://github.com/lampsonlnguyen/q2-zuma.git build/upstream
+	git -C build/upstream checkout --detach $(UPSTREAM)
+	python3 tools/platform.py build/upstream build/platform
+check: platform
+	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/engine_test.c src/engine.c build/platform/gfx.c build/platform/zip.c -lm -o build/engine-test
+	build/engine-test $(if $(IPG),"$(IPG)")
+clean:
+	rm -rf build dist

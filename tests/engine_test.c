@@ -1,0 +1,40 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#include "pego.h"
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+void logf_(const char *fmt,...) {(void)fmt;}
+static void putf(uint8_t *p,float f) {uint32_t v;memcpy(&v,&f,4);for(int i=0;i<4;i++)p[i]=(uint8_t)(v>>(8*i));}
+int main(int argc,char **argv) {
+    static uint8_t bytes[27+96*27],tex[20+278*233*2];
+    static uint32_t rgb[278*233];
+    static Game g;
+    for(int i=0;i<96;i++) {
+        uint8_t *p=bytes+27+i*27;
+        p[0]=1;p[4]=5;p[8]=0xe4;p[12]=i<25?2:1;p[14]=0x13;
+        putf(p+15,40+(i%12)*48);putf(p+19,100+(i/12)*45);putf(p+23,10);
+    }
+    assert(!parse_level(&g,bytes,40));
+    assert(parse_level(&g,bytes,sizeof bytes));assert(g.n==96 && g.orange==25 && g.balls==12);
+    assert(!decode_bg(rgb,tex,20));tex[20]=0;tex[21]=0xf8;
+    assert(decode_bg(rgb,tex,sizeof tex) && rgb[0]==0xff0000);
+    game_fire(&g);assert(g.flying && g.balls==11);
+    game_fire(&g);assert(g.balls==11);
+    for(int i=0;i<2400 && g.flying;i++)game_tick(&g,1.0f/120);
+    assert(!g.flying);
+    game_reset(&g);assert(g.balls==12 && g.orange==25 && !g.score);
+    g.balls=1;game_fire(&g);g.x=LEFT+5;g.y=BOTTOM;g.vx=0;g.vy=0;game_tick(&g,1.0f/120);
+    assert(g.outcome==-1);
+    game_reset(&g);g.balls=1;game_fire(&g);g.x=g.bucket;g.y=BOTTOM;g.vx=0;g.vy=0;game_tick(&g,1.0f/120);
+    assert(g.balls==1 && !g.outcome);
+    g.peg[0].x=187;g.peg[0].y=70;g.peg[0].r=5;
+    game_fire(&g);g.x=187;g.y=65;g.vx=0;g.vy=100;game_tick(&g,1.0f/120);
+    assert(g.peg[0].hit && g.orange==24 && g.vy<0);
+    if(argc>1) {
+        Zip *z=zip_open(argv[1]);assert(z);
+        unsigned n=0;uint8_t *p=zip_read(z,"level1.lev",&n);assert(parse_level(&g,p,n));free(p);
+        p=zip_read(z,"level1.tex",&n);assert(decode_bg(rgb,p,n));free(p);zip_close(z);
+    }
+    puts("Pego engine tests passed");return 0;
+}

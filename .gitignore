@@ -1,0 +1,7 @@
+build/
+dist/
+*.ipg
+*.IPG
+best.txt
+best.tmp
+*.log

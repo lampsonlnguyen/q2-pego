@@ -1,0 +1,16 @@
+name: Native Pego build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update && sudo apt-get install -y clang lld gcc make python3 zip
+      - run: make check && make
+      - run: readelf -h -A build/q2-pego && unzip -l dist/q2-pego.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: q2-pego
+          path: dist/q2-pego.zip
