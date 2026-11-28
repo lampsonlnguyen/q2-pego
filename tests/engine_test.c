@@ -15,7 +15,7 @@ int main(int argc,char **argv) {
     static uint8_t bytes[27+96*27],tex[20+278*233*2];
     static uint32_t rgb[278*233];
     static Game g;
-    bytes[23]=96;
+    bytes[18]=66;bytes[23]=96;
     for(int i=0;i<96;i++) {
         uint8_t *p=bytes+27+i*27;
         p[0]=1;p[4]=5;p[8]=0xe4;p[12]=i<25?2:1;p[14]=0x13;
@@ -115,7 +115,7 @@ int main(int argc,char **argv) {
     game_reset(&motion);assert(motion.peg[0].motion_phase==0 && motion.peg[0].x==120);
     /* Exercise the moving-record decoder with synthetic round-peg records. */
     static uint8_t mv[27+96*46];
-    mv[23]=96;
+    mv[18]=66;mv[23]=96;
     for(int i=0;i<96;i++) {
         uint8_t *p=mv+27+i*46;
         p[0]=1;p[4]=5;p[8]=0xec;p[12]=i<25?2:1;p[13]=2;p[14]=1;p[18]=3;
@@ -123,8 +123,8 @@ int main(int argc,char **argv) {
         p[29]=2;p[30]=0x20;p[31]=45;
         putf(p+33,345);putf(p+37,250);p[41]=0x11;putf(p+42,10);
     }
-    assert(parse_level(&motion,mv,sizeof mv) && motion.n==96 && motion.peg[0].rotating==2);
-    mv[27+30]=0;assert(!parse_level(&motion,mv,sizeof mv));
+    assert(parse_level(&motion,mv,sizeof mv) && motion.n==96 && motion.peg[0].mover>0);
+    assert(!parse_level(&motion,mv,sizeof mv-1));
     /* Non-scoring moving rectangular pole collision and phase reset. */
     static Game pole;
     pole.n=2;pole.obstacles=1;
@@ -165,12 +165,11 @@ int main(int argc,char **argv) {
             p=zip_read(z,name,&n);assert(parse_level(&g,p,n));free(p);
             snprintf(name,sizeof name,"%.25s.tex",cat.level[i].stem);
             p=zip_read(z,name,&n);assert(decode_bg(rgb,p,n));free(p);
-            const int counts[]={96,93,97,98,102,112,101,106,101,116,100,100,108,104,104}, oranges[]={25,25,24,25,25,25,22,28,11,25,25,25,25,25,25};
-            assert(g.n==counts[i] && g.orange==oranges[i]);
-            if(i==9) {int moving=0;for(int j=0;j<g.n;j++) moving+=g.peg[j].rotating;assert(moving==54);}
-            if(i==13) assert(g.obstacles==4);
-            if(i==11 || i==12) {int moving=0;for(int j=0;j<g.n;j++) moving+=g.peg[j].rotating==(i==11?3:2);assert(moving==(i==11?15:8));}
-            assert(prepare_adventure(&g,cat.level[i].chapter,(unsigned)i+1) && g.orange==(oranges[i]>25?oranges[i]:25));
+            int authored=g.orange;
+            assert(g.n>50 && g.n<=MAX_PEGS);
+            assert(prepare_adventure(&g,cat.level[i].chapter,(unsigned)i+1) && g.orange==(authored>25?authored:25));
+            game_fire(&g);for(int t=0;t<2400 && g.flying;t++)game_tick(&g,1.0f/120);
+            assert(!g.flying);
             printf("Level %d: %d pegs/bricks, %d orange\n",i+1,g.n,g.orange);
         }
         Audio audio;

@@ -19,6 +19,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 + "\n}" for c in range(11))
             z.writestr("stages_en.cfg", cfg)
             level = bytearray(27)
+            struct.pack_into("<I", level, 18, 66)
             struct.pack_into("<I", level, 23, 96)
             for i in range(96):
                 level.extend(struct.pack("<III BBB fff", 1,5,0xe4,2 if i<25 else 1,

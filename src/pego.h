@@ -2,6 +2,7 @@
 #ifndef PEGO_H
 #define PEGO_H
 #include "ps.h"
+#include "level_data.h"
 #define MAX_PEGS 160
 #define LEFT 43
 #define RIGHT 332
@@ -14,16 +15,24 @@ typedef struct { float x,y,vx,vy; int active; } ExtraBall;
 typedef struct { float x,y,r; int color,hit,alive; float half,angle,arc_radius,arc_sweep;
     float pivot_x,pivot_y,initial_x,initial_y,initial_angle,period;
     int rotating;
-    float motion_phase,initial_phase,motion_radius,motion_height; } Peg;
+    float motion_phase,initial_phase,motion_radius,motion_height;
+    int kind,mover,collidable,visible,count,dest,source_id,top;
+    LevelPoint points[LEVEL_POINTS];
+    char image[32];
+    float portal_w,portal_h,portal_vx,portal_vy,portal_delay;
+} Peg;
 typedef struct {
     Peg peg[MAX_PEGS];
     int n,orange,balls,score,shot_score,flying,outcome,guide,guide_next;
     float x,y,vx,vy,angle,bucket,clock,elapsed;
     ExtraBall extra[2];
     int master,primary_active,caught,bonus,pyramid,power_hits;
-    int obstacles;
+    int obstacles,mover_count,shot_base,shot_hits,spooky,fireball,blast,flower;
+    float portal_cooldown;
+    LevelMover movers[LEVEL_MOVERS];
 } Game;
 void pyramid_edge(float bucket,int side,float *x1,float *y1,float *x2,float *y2);
+void level_motion(Game *g,float time);
 void peg_path(const Peg *p,float t,float *x,float *y);
 int prepare_adventure(Game *g,int master,unsigned seed);
 int parse_level(Game *g,const uint8_t *data,unsigned len);

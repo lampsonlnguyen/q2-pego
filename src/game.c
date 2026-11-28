@@ -21,7 +21,7 @@ static Audio audio;
 static int sound_ok,unlocked,selection,selecting,music_enabled=1,wheel_acc;
 static void start_music(void) {
     char path[32];
-    snprintf(path,sizeof path,"music/%02d.pcm",stage+1);
+    snprintf(path,sizeof path,"music/%02d.pcm",stage%12+1);
     if(music_enabled) logf_("Music: %s",snd_music_start(path)?path:"unavailable");
     else snd_music_stop();
 }
@@ -142,9 +142,15 @@ static void draw(void) {
     ui_label(label,187,296,1,0xffffff);
     for(int i=0;i<g.n;i++) {
         Peg *p=&g.peg[i];
-        if(!p->alive) continue;
+        if(!p->alive || (p->kind && !p->visible)) continue;
         int x=(int)(p->x+0.5f),y=(int)(p->y+0.5f),r=(int)(p->r+0.5f);
-        if(p->color==0 && p->rotating==4) {
+        if(!p->color && !strcmp(p->image,"pole")) {
+            if(pole_ok)cell(pole_art,129,9,0,0,129,9,p->x,p->y,.85f,p->angle);
+        } else if(p->kind==2 || p->kind==3 || p->kind==8) {
+            /* Static obstacles are already painted into the source background.
+             * Additional named moving textures are pending. */
+            continue;
+        } else if(p->color==0 && p->rotating==4) {
             if(pole_ok) cell(pole_art,129,9,0,0,129,9,p->x,p->y,p->half*2/129,0);
             else rect((int)(p->x-p->half),(int)(p->y-p->r),(int)(p->half*2),(int)(p->r*2),0x9f8966,256);
         } else if(p->half>0) {

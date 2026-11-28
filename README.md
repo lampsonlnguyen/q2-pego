@@ -1,6 +1,6 @@
 # Pego for Q2 Pod
 
-Experimental native C recreation of iPod click-wheel Peggle for Shanling Q2. **0.12.0-alpha: first fifteen adventure boards, full original catalog.** Uses your own IPG at runtime. No original assets or executables are distributed or executed.
+Experimental native C recreation of iPod click-wheel Peggle for Shanling Q2. **0.13.0-alpha: all 55 original adventure layouts (alpha mechanics), full original catalog.** Uses your own IPG at runtime. No original assets or executables are distributed or executed.
 
 ## Porting principles — Challenger Deep architecture
 
@@ -31,9 +31,9 @@ Copy the generated music/ directory along with the card app. Tracks are converte
 
 ## Implementation
 
-- All 55 original adventure entries are parsed at runtime from stages_en.cfg, excluding commented-out alternatives. Original menu background is decoded from the RGB565 texture bank. Unsupported boards are displayed but cannot be launched.
+- All 55 original adventure entries are parsed at runtime from stages_en.cfg, excluding commented-out alternatives. Original menu background is decoded from the RGB565 texture bank. All original boards are enabled in sequence.
 
-- Original first fifteen backgrounds and variable-length round peg / brick records from the IPG. Original RGBA4444 board atlas, used for circular peg sprites, rotating launcher, ball and moving bucket. Original fever atlas renders the five bonus bins and a timed celebration.
+- Original 55 original backgrounds and variable-length round peg / brick records from the IPG. Original RGBA4444 board atlas, used for circular peg sprites, rotating launcher, ball and moving bucket. Original fever atlas renders the five bonus bins and a timed celebration.
 - 12 shots, fixed 120 Hz simulation with gravity and collisions, hit removal at shot end, moving free-ball bucket, score multiplier and reconstructed Super Guide and Jimmy Lightning Multiball (up to three simultaneous balls).
 - Seven original PCM sound effects decoded at runtime (shoot, hit, orange, free ball, guide, win and loss), using the Q2 ALSA mixer. Audio failure is nonfatal.
 - Local best score; rotated framebuffer and datagram controls adapted from [Q2-Zuma](https://github.com/lampsonlnguyen/q2-zuma) and Challenger Deep. GPL-3.0 and upstream MIT notice retained.
@@ -54,10 +54,12 @@ Copy the generated music/ directory along with the card app. Tracks are converte
 
 ## Limitations
 
-Alpha, not a complete remake. Physics, scoring, power, bucket timing and the reconstructed fever animation/bonus are approximations. The first fifteen boards are targeted; obstacle records are skipped, static bricks use decoded arc radius, sweep, thickness and orientation, with approximate rounded endcaps, and character menus and later stages are pending. Music uses desktop preparation; original track mapping and actual device playback remain unverified. Hardware compatibility and performance have not been verified. Report firmware version and pego.log with failures.
+Alpha, not a complete remake. Physics, scoring, power, bucket timing and the reconstructed fever animation/bonus are approximations. All 55 layouts are enabled in alpha. Generic collision and motion, polygon/line obstacles and linked portal destinations are supported; special logic, exact collision behavior, named moving artwork, Claude/Warren/Master Hu and final chapter character selection are incomplete. Splork, Renfield, Tula and Cinderbottom have initial reconstructed power behavior. Music uses desktop preparation; original track mapping and actual device playback remain unverified. Hardware compatibility and performance have not been verified. Report firmware version and pego.log with failures.
 
 Next: linked peg groups and Splork's Space Blast, original fonts and UI atlas, other powers and real Q2 testing.
 
 ### Full-catalog format reader
 
-The versioned C reader in `src/level_data.c` was verified against all 55 original adventure files. It is separate from the current gameplay loader until their integration is complete. See [level format notes](docs/LEVEL_FORMAT.md).
+The versioned C reader in `src/level_data.c` was verified against all 55 original adventure files. It now drives the gameplay loader and replaces the earlier heuristic record scanner. See [level format notes](docs/LEVEL_FORMAT.md).
+
+The source color enum is blue=1, orange=2, purple=3, green=4. The earlier heuristic incorrectly reported 28 orange pegs on Skate Park; the sequential reader confirms 25. Board layouts are original; motion interpolation, portals and scoring physics are reconstructed. The original music track assignment is unknown; prepared tracks are reused cyclically for the alpha.

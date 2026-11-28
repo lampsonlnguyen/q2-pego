@@ -3,135 +3,8 @@
 #include "geometry.h"
 #include <string.h>
 
-static float read_float(const uint8_t *p) {
-    uint32_t v=(uint32_t)p[0] | (uint32_t)p[1]<<8 | (uint32_t)p[2]<<16 | (uint32_t)p[3]<<24;
-    float f;
-    memcpy(&f,&v,4);
-    return f;
-}
-
-/* Record boundaries are validated against the archive's object count.
- * First nine adventure levels use round type 5, brick type 6 and scenery
- * types 2/3. Scenery is deliberately non-colliding in this alpha. */
 static unsigned le32(const uint8_t *p) {
     return (unsigned)p[0] | (unsigned)p[1]<<8 | (unsigned)p[2]<<16 | (unsigned)p[3]<<24;
-}
-static int boundary(const uint8_t *p) {
-    return le32(p)==1 && le32(p+4)>=2 && le32(p+4)<=8;
-}
-int parse_level(Game *g,const uint8_t *data,unsigned len) {
-    memset(g,0,sizeof *g);
-    if(!data || len<54 || len>65536 || !boundary(data+27)) return 0;
-    unsigned expected=le32(data+23), count=0, i=27;
-    if(!expected || expected>MAX_PEGS) return 0;
-    int orange=0;
-    while(i<len) {
-        if(len-i<12 || !boundary(data+i)) return 0;
-        unsigned j=i+12;
-        while(j+12<=len && !boundary(data+j)) j++;
-        if(j+12>len) j=len;
-        unsigned size=j-i;
-        const uint8_t *p=data+i;
-        unsigned type=le32(p+4);
-        float x=0,y=0,r=0,half=0,angle=0,arc_radius=0,arc_sweep=0;
-        int c=0,rotating=0;
-        float px=0,py=0,period=0,phase=0,motion_radius=0,motion_height=0;
-        if(type==5 && le32(p+8)==0xe4 && size>=27 && size<=29) {
-            c=p[12];x=read_float(p+size-12);y=read_float(p+size-8);r=read_float(p+size-4);
-        } else if(type==5 && le32(p+8)==0xec && size>=46 && size<=53) {
-            /* Round peg motion types 3 (circle) and 4 (figure eight).
-             * Position at the stored phase is also present in the record. */
-            unsigned a=p[13]==2?14:15;
-            if(le32(p+a)!=1 || (p[a+4]!=3 && p[a+4]!=4)) return 0;
-            unsigned mode=p[a+4],ms=p[a+13]|(unsigned)p[a+14]<<8;
-            unsigned flag=p[a+15],end=size-13;
-            if(ms<100 || ms>10000 || p[a+16]!=0x20 || p[size-5]!=0x11) return 0;
-            if(mode==3 && (flag==2 || flag==6)) {
-                if(end!=a+19+(flag==6?4:0)) return 0;
-            } else if(mode==4 && (flag==0x12 || flag==0x16)) {
-                if(end!=a+21+(flag==0x16?4:0)) return 0;
-                unsigned h=a+19+(flag==0x16?4:0);
-                motion_height=(p[h]|(unsigned)p[h+1]<<8)*.5f;
-            } else return 0;
-            c=p[12];px=read_float(p+a+5);py=read_float(p+a+9);
-            motion_radius=p[a+17]|(unsigned)p[a+18]<<8;
-            if(flag&4) phase=read_float(p+a+19);
-            if(!(px>=0 && px<=650 && py>=0 && py<=540 && motion_radius>=1 &&
-                 motion_radius<=400 && motion_height<=200 && phase>=0 && phase<=1)) return 0;
-            period=ms*.001f;x=read_float(p+end);y=read_float(p+end+4);
-            r=read_float(p+size-4);rotating=mode==3?2:3;
-        } else if(type==6 && p[8]==0xec && p[9]==24 && (size==86 || size==89 || size==90)) {
-            /* Owl circular motion records: source pivot, duration in ms,
-             * saved position and curve tail. Initial pose is retained.
-             * Direction/timing interpretation is provisional. */
-            unsigned a=p[21]==2?22:23;
-            if(p[20]<1 || p[20]>4 || le32(p+a)!=1 ||
-               (p[a+4]!=13 && p[a+4]!=243) ||
-               p[a+15]!=6 || (p[a+16]!=0x60 && p[a+16]!=0x68) ||
-               p[size-22]!=0x90 || p[size-28]!=4 || p[size-27]!=8) return 0;
-            c=p[20];px=read_float(p+a+5);py=read_float(p+a+9);
-            unsigned ms=p[a+13]|(unsigned)p[a+14]<<8;
-            if(ms<100 || ms>10000 || !(px>=0 && px<=650 && py>=0 && py<=540)) return 0;
-            period=ms*0.001f;
-            if(p[a+4]==243) period=-period;
-            x=read_float(p+size-36);y=read_float(p+size-32);
-            float sweep=read_float(p+size-20),thickness=read_float(p+size-16);
-            arc_radius=read_float(p+size-12);
-            angle=read_float(p+size-8)*(-PI/180.0f)+PI/2;
-            if(!(sweep>=1 && sweep<=90 && thickness>=2 && thickness<=32 &&
-                 arc_radius>=10 && arc_radius<=400 && angle>=-10 && angle<=10)) return 0;
-            r=thickness*0.5f;arc_sweep=sweep*(PI/360.0f);half=arc_radius*arc_sweep;
-            rotating=1;
-        } else if(type==6 && p[8]==0xe4 && !p[10] && !p[11]) {
-            BrickGeometry b;
-            if(!brick_geometry(&b,p,size)) return 0;
-            c=b.color;x=b.x;y=b.y;r=b.thickness*.5f;
-            angle=wrap_pi(PI/2-b.degrees*(PI/180.0f));
-            arc_radius=b.radius;arc_sweep=b.sweep*(PI/360.0f);
-            half=arc_radius>0?arc_radius*arc_sweep:b.length*.5f;
-        } else if(type==3 && (size==99 || size==107 || size==111) &&
-                  le32(p+8)==0x00101de8 && !memcmp(p+18,"pole",4)) {
-            /* FourDoors: named rectangle with closed vertex list and
-             * type-2 translation controller. Reject any other polygon. */
-            if(le32(p+30)!=1 || p[34]!=2 || p[45]!=6 ||
-               le32(p+size-44)!=5 || (p[46]!=0 && p[46]!=0x20)) return 0;
-            float hx=-read_float(p+size-40),hy=-read_float(p+size-36);
-            if(!(hx>0 && hx<=150 && hy>0 && hy<=20)) return 0;
-            for(int v=0;v<5;v++) {
-                static const int sx[]={-1,-1,1,1,-1},sy[]={-1,1,1,-1,-1};
-                if(read_float(p+size-40+v*8)!=sx[v]*hx ||
-                   read_float(p+size-36+v*8)!=sy[v]*hy) return 0;
-            }
-            px=read_float(p+35);py=read_float(p+39);
-            unsigned ms=p[43]|(unsigned)p[44]<<8;
-            motion_radius=p[47]|(unsigned)p[48]<<8;
-            phase=read_float(p+49);
-            if(!(px>=-150 && px<=800 && py>=0 && py<=540 &&
-                 ms>=100 && ms<=10000 && motion_radius>=1 && motion_radius<=400 &&
-                 phase>=0 && phase<1) || g->n>=MAX_PEGS) return 0;
-            Peg *pole=&g->peg[g->n++];
-            pole->color=0;pole->rotating=4;pole->r=hy*.444f;pole->half=hx*.444f;
-            pole->pivot_x=LEFT+px*.444f;pole->pivot_y=TOP+py*.444f;
-            pole->x=pole->initial_x=pole->pivot_x;
-            pole->y=pole->initial_y=pole->pivot_y;
-            pole->motion_radius=motion_radius*.444f;
-            pole->period=ms*.001f;pole->initial_phase=pole->motion_phase=phase;
-            g->obstacles++;count++;i=j;continue;
-        } else if((type==2 && size==29) || (type==3 && size>=30 && size<=256)) {
-            count++;i=j;continue;
-        } else return 0;
-        if(c<1 || c>4 || !(x>=0 && x<=650 && y>=0 && y<=540 && r>=2.5f && r<=24) || g->n>=MAX_PEGS) return 0;
-        Peg *peg=&g->peg[g->n++];
-        peg->x=LEFT+x*0.444f;peg->y=TOP+y*0.444f;
-        peg->r=r*0.444f;peg->color=c;peg->half=half*0.444f;peg->angle=angle;
-        peg->arc_radius=arc_radius*0.444f;peg->arc_sweep=arc_sweep;
-        peg->rotating=rotating;peg->pivot_x=LEFT+px*.444f;peg->pivot_y=TOP+py*.444f;
-        peg->initial_x=peg->x;peg->initial_y=peg->y;peg->initial_angle=angle;peg->period=period;
-        peg->initial_phase=peg->motion_phase=phase;peg->motion_radius=motion_radius*.444f;peg->motion_height=motion_height*.444f;
-        orange+=c==2;count++;i=j;
-    }
-    if(count!=expected || g->n<50 || orange<1 || orange>35) return 0;
-    game_reset(g);return 1;
 }
 /* Shared arc centerline for rendering and collision. Source orientation is
  * reconstructed from the saved tangent angle; endcaps are rounded. */
@@ -151,11 +24,11 @@ static unsigned next_seed(unsigned *s) {
  * preassign fewer colors. Retain all authored colors; fill from blue.
  * The precise original random selection algorithm is not known. */
 int prepare_adventure(Game *g,int master,unsigned seed) {
-    int orange=0,green=0;
-    for(int i=0;i<g->n;i++) {orange+=g->peg[i].color==2;green+=g->peg[i].color==3;}
+    int orange=0,green=0,purple=0;
+    for(int i=0;i<g->n;i++) {orange+=g->peg[i].color==2;green+=g->peg[i].color==3;purple+=g->peg[i].color==4;}
     /* Some authored boards specify more than 25; preserve those targets. */
-    for(int color=2;color<=3;color++) {
-        int need=color==2?25-orange:master==1||master==2?2-green:0;
+    for(int color=2;color<=4;color++) {
+        int need=color==2?25-orange:color==3?2-green:1-purple;
         while(need>0) {
             int blue[MAX_PEGS],n=0;
             for(int i=0;i<g->n;i++) if(g->peg[i].color==1) blue[n++]=i;
@@ -206,6 +79,7 @@ int decode_bg(uint32_t *out,const uint8_t *data,unsigned len) {
     return 1;
 }
 static void update_motion(Game *g,float dt) {
+    if(g->mover_count) {level_motion(g,g->clock);return;}
     for(int i=0;i<g->n;i++) {
         Peg *p=&g->peg[i];
         if(!p->rotating) continue;
@@ -231,12 +105,13 @@ void game_reset(Game *g) {
     }
     g->balls=12;g->score=0;g->shot_score=0;g->flying=0;g->outcome=0;
     g->primary_active=0;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);
-    g->pyramid=0;g->power_hits=0;
+    g->pyramid=0;g->power_hits=0;g->spooky=g->fireball=g->blast=g->flower=0;g->portal_cooldown=0;g->shot_base=g->shot_hits=0;
     g->guide=0;g->guide_next=0;g->angle=0;g->clock=0;g->elapsed=0;g->bucket=187.5f;
 }
 void game_fire(Game *g) {
     if(g->flying || g->outcome || !g->balls) return;
     g->balls--;g->flying=1;g->primary_active=1;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);g->shot_score=0;g->elapsed=0;g->guide_next=0;g->power_hits=0;
+    g->shot_base=g->shot_hits=0;g->portal_cooldown=0;
     g->x=SHOOT_X;g->y=SHOOT_Y;
     g->vx=fsin(g->angle)*155.0f;g->vy=fcos(g->angle)*155.0f;
 }
@@ -244,10 +119,10 @@ static void finish(Game *g) {
     if(!g->orange) {
         g->shot_score+=g->bonus+g->balls*10000;
     } else g->balls+=g->caught;
-    if(g->orange && g->shot_score>=25000) g->balls++;
+    if(g->orange)g->balls+=(g->shot_score>=25000)+(g->shot_score>=75000)+(g->shot_score>=125000);
     g->score+=g->shot_score;g->shot_score=0;
     for(int i=0;i<g->n;i++) if(g->peg[i].hit) {g->peg[i].alive=0;g->peg[i].hit=0;}
-    g->flying=0;
+    g->flying=0;g->spooky=g->fireball=0;
     if(g->pyramid>0) g->pyramid--;
     if(g->guide>0) g->guide--;
     if(g->guide_next) g->guide+=3*g->guide_next;
@@ -278,6 +153,29 @@ static void bounce_pyramid(Game *g) {
         break;
     }
 }
+static void score_peg(Game *g,Peg *p) {
+    if(!p->alive || !p->color || p->hit)return;
+    p->hit=1;
+    if(p->color==2)g->orange--;
+    int mult=g->orange<=3?10:g->orange<=6?5:g->orange<=10?3:g->orange<=15?2:1;
+    g->shot_base+=(p->color==4?500:p->color==2?100:10)*mult;
+    g->shot_hits++;g->shot_score=g->shot_base*g->shot_hits;
+}
+static int polygon_contact(const Peg *p,float x,float y,float *cx,float *cy) {
+    float co=fcos(p->angle),si=fsin(p->angle),best=BALL_R*BALL_R;
+    int hit=0;
+    for(int j=1;j<p->count;j++) {
+        LevelPoint a=p->points[j-1],b=p->points[j];
+        float ax=p->x+a.x*co-a.y*si,ay=p->y+a.x*si+a.y*co;
+        float bx=p->x+b.x*co-b.y*si,by=p->y+b.x*si+b.y*co;
+        float u=bx-ax,v=by-ay,d=u*u+v*v;
+        if(d<.0001f)continue;
+        float t=clampf(((x-ax)*u+(y-ay)*v)/d,0,1);
+        float px=ax+t*u,py=ay+t*v,dx=x-px,dy=y-py;
+        if(dx*dx+dy*dy<best){best=dx*dx+dy*dy;*cx=px;*cy=py;hit=1;}
+    }
+    return hit;
+}
 static int step_ball(Game *g,float dt) {
     g->vy+=210.0f*dt;
     g->x+=g->vx*dt;g->y+=g->vy*dt;
@@ -287,9 +185,22 @@ static int step_ball(Game *g,float dt) {
     for(int i=0;i<g->n;i++) {
         Peg *p=&g->peg[i];
         if(!p->alive) continue;
+        if(p->kind==8) {
+            if(p->top && p->dest && g->portal_cooldown<=0 && fabs_(g->x-p->x)<p->portal_w && fabs_(g->y-p->y)<p->portal_h) {
+                const Peg *target=&g->peg[p->dest-1];g->x=target->x;g->y=target->y;
+                if(p->portal_vx || p->portal_vy){g->vx=p->portal_vx;g->vy=p->portal_vy;}
+                else if(g->vy<60)g->vy=60;
+                g->portal_cooldown=p->portal_delay+.2f;
+            }
+            continue;
+        }
+        if(p->kind && !p->collidable)continue;
         float dx=g->x-p->x,dy=g->y-p->y,r=p->r+BALL_R;
         float cx=p->x,cy=p->y;
-        if(p->color==0 && p->rotating==4) {
+        if(p->kind==2 || p->kind==3) {
+            if(!polygon_contact(p,g->x,g->y,&cx,&cy))continue;
+            dx=g->x-cx;dy=g->y-cy;r=BALL_R;
+        } else if(p->color==0 && p->rotating==4) {
             /* Exact rectangle closest point; inside contacts resolve to
              * the nearest face, rather than treating poles as round pegs. */
             float u=clampf(dx,-p->half,p->half),v=clampf(dy,-p->r,p->r);
@@ -313,12 +224,13 @@ static int step_ball(Game *g,float dt) {
         float d2=dx*dx+dy*dy;
         if(d2>=r*r) continue;
         float d=fsqrt(d2),nx=d>0.01f?dx/d:0,ny=d>0.01f?dy/d:-1;
-        g->x=cx+nx*(r+0.1f);g->y=cy+ny*(r+0.1f);
-        float v=g->vx*nx+g->vy*ny;
-        if(v<0) {g->vx-=1.8f*v*nx;g->vy-=1.8f*v*ny;}
+        if(!(g->fireball && p->color)) {
+            g->x=cx+nx*(r+0.1f);g->y=cy+ny*(r+0.1f);
+            float v=g->vx*nx+g->vy*ny;
+            if(v<0) {g->vx-=1.8f*v*nx;g->vy-=1.8f*v*ny;}
+        }
         if(p->color && !p->hit) {
-            p->hit=1;
-            if(p->color==2) g->orange--;
+            score_peg(g,p);
             if(p->color==3) {
                 g->power_hits++;
                 if(g->master==1) {
@@ -328,16 +240,23 @@ static int step_ball(Game *g,float dt) {
                         break;
                     }
                 } else if(g->master==2) g->pyramid+=5;
-                else g->guide_next++;
+                else if(g->master==3) {
+                    for(int j=0;j<g->n;j++) {Peg *q=&g->peg[j];float u=q->x-p->x,v=q->y-p->y;
+                        if(u*u+v*v<45*45)score_peg(g,q);}
+                } else if(g->master==5) g->spooky++;
+                else if(g->master==6) {
+                    int n=(g->orange+4)/5;
+                    while(n-->0)for(int j=0;j<g->n;j++)if(g->peg[j].color==2 && g->peg[j].alive && !g->peg[j].hit){score_peg(g,&g->peg[j]);break;}
+                } else if(g->master==8)g->fireball=1;
+                else if(g->master==0)g->guide_next++;
             }
-            int mult=g->orange<=3?10:g->orange<=6?5:g->orange<=10?3:g->orange<=15?2:1;
-            g->shot_score+=(p->color==4?500:p->color==2?100:10)*mult;
         }
     }
     bounce_pyramid(g);
     float speed2=g->vx*g->vx+g->vy*g->vy;
     if(speed2>330.0f*330.0f) {float f=330.0f/fsqrt(speed2);g->vx*=f;g->vy*=f;}
     if(g->y>=BOTTOM-BALL_R || g->elapsed>=18.0f) {
+        if(g->spooky && g->orange && g->elapsed<18.0f && fabs_(g->x-g->bucket)>=25.0f) {g->spooky--;g->y=TOP+BALL_R;g->vy=fabs_(g->vy);return 1;}
         if(!g->orange) g->bonus+=fever_bonus(g->x);
         else if(g->y>=BOTTOM-BALL_R && fabs_(g->x-g->bucket)<25.0f) g->caught++;
         return 0;
@@ -351,7 +270,7 @@ void game_tick(Game *g,float dt) {
     if(g->pyramid) g->bucket=clampf(g->bucket,LEFT+49,RIGHT-49);
     update_motion(g,dt);
     if(!g->flying) return;
-    g->elapsed+=dt;
+    g->elapsed+=dt;g->portal_cooldown-=dt;
     if(g->primary_active) g->primary_active=step_ball(g,dt);
     float x=g->x,y=g->y,vx=g->vx,vy=g->vy;
     for(int i=0;i<2;i++) if(g->extra[i].active) {
