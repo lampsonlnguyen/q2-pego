@@ -7,6 +7,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <stdarg.h>
+void logf_(const char *fmt,...) {
+    va_list ap;va_start(ap,fmt);vfprintf(stderr,fmt,ap);va_end(ap);fputc('\n',stderr);
+}
 static Game initial,live;
 static AimSearch search;
 static double ms(clock_t t){return 1000.0*(clock()-t)/CLOCKS_PER_SEC;}
