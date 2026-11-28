@@ -18,6 +18,15 @@ int main(int argc,char **argv) {
     }
     assert(!parse_level(&g,bytes,40));
     assert(parse_level(&g,bytes,sizeof bytes));assert(g.n==96 && g.orange==25 && g.balls==12);
+    /* A synthetic 64-entry texture directory, with a single RGBA4444 board. */
+    static uint8_t bank[7040+256*512*2];
+    static uint32_t atlas_check[256*512];
+    memcpy(bank,"images/board.png",17);
+    const unsigned fields[]={256*512*2,6408,32819,256,512};
+    for(int i=0;i<5;i++) for(int j=0;j<4;j++) bank[90+4*i+j]=(uint8_t)(fields[i]>>(8*j));
+    bank[7040]=0x0f;bank[7041]=0xf0;
+    assert(decode_atlas(atlas_check,bank,sizeof bank) && atlas_check[0]==0xffff0000u);
+    assert(!decode_atlas(atlas_check,bank,sizeof bank-1));
     assert(!decode_bg(rgb,tex,20));tex[20]=0;tex[21]=0xf8;
     assert(decode_bg(rgb,tex,sizeof tex) && rgb[0]==0xff0000);
     game_fire(&g);assert(g.flying && g.balls==11);
@@ -42,6 +51,8 @@ int main(int argc,char **argv) {
             p=zip_read(z,name,&n);assert(parse_level(&g,p,n));free(p);
             snprintf(name,sizeof name,"level%d.tex",i);
             p=zip_read(z,name,&n);assert(decode_bg(rgb,p,n));free(p);
+            const int counts[]={96,93,97,98,102}, oranges[]={25,25,24,25,25};
+            assert(g.n==counts[i-1] && g.orange==oranges[i-1]);
             printf("Level %d: %d pegs/bricks, %d orange\n",i,g.n,g.orange);
         }
         zip_close(z);
