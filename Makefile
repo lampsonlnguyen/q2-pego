@@ -8,7 +8,7 @@ platform:
 	git -C build/upstream checkout --detach $(UPSTREAM)
 	python3 tools/platform.py build/upstream build/platform
 check: platform
-	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/engine_test.c src/engine.c build/platform/gfx.c build/platform/zip.c -lm -o build/engine-test
+	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/engine_test.c src/engine.c src/audio.c build/platform/gfx.c build/platform/zip.c -lm -o build/engine-test
 	build/engine-test $(if $(IPG),"$(IPG)")
 clean:
 	rm -rf build dist

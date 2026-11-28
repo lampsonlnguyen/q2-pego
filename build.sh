@@ -12,7 +12,7 @@ done
 for src in build/upstream/rt/*.c; do
     clang $COMMON -nostdlibinc -isystem build/upstream/sysroot/include -w -c "$src" -o "build/obj/rt_$(basename "$src" .c).o"
 done
-ld.lld -m elf32ltsmip -e __start --dynamic-linker /lib/ld-linux-mipsn8.so.1 --image-base=0x400000 -z noexecstack --gc-sections --hash-style=sysv --build-id=none -s --export-dynamic-symbol=_IO_stdin_used build/obj/*.o build/stubs/libc.so.6 -o build/q2-pego
+ld.lld -m elf32ltsmip -e __start --dynamic-linker /lib/ld-linux-mipsn8.so.1 --image-base=0x400000 -z noexecstack --gc-sections --hash-style=sysv --build-id=none -s --export-dynamic-symbol=_IO_stdin_used build/obj/*.o build/stubs/libpthread.so.0 build/stubs/libasound.so.2 build/stubs/libc.so.6 -o build/q2-pego
 rm -rf dist
 mkdir -p dist/.pego
 cp build/q2-pego dist/.pego/q2-pego

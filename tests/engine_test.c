@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "pego.h"
+#include "audio.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -41,6 +42,11 @@ int main(int argc,char **argv) {
     g.peg[0].x=187;g.peg[0].y=70;g.peg[0].r=5;
     game_fire(&g);g.x=187;g.y=65;g.vx=0;g.vy=100;game_tick(&g,1.0f/120);
     assert(g.peg[0].hit && g.orange==24 && g.vy<0);
+    Audio empty;
+    assert(!audio_decode(&empty,0,0));
+    static uint8_t bad_audio[7233];
+    bad_audio[0]='a';bad_audio[90]=2;
+    assert(!audio_decode(&empty,bad_audio,sizeof bad_audio));
     if(argc>1) {
         Zip *z=zip_open(argv[1]);assert(z);
         unsigned n=0;char name[32];uint8_t *p;
@@ -55,6 +61,10 @@ int main(int argc,char **argv) {
             assert(g.n==counts[i-1] && g.orange==oranges[i-1]);
             printf("Level %d: %d pegs/bricks, %d orange\n",i,g.n,g.orange);
         }
+        Audio audio;
+        p=zip_read(z,"soundbank.dat",&n);assert(audio_decode(&audio,p,n));
+        assert(audio.cue[CUE_SHOOT].len==10592 && audio.cue[CUE_SHOOT].rate==22050);
+        audio_free(&audio);assert(!audio_decode(&audio,p,n-1));free(p);
         zip_close(z);
     }
     puts("Pego engine tests passed");return 0;

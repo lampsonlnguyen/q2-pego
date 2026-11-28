@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "pego.h"
+#include "audio.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,6 +10,9 @@ static uint32_t bg[278*233],backdrop[VIEW_W*VIEW_H];
 static int paused,best,stage,atlas_ok;
 static uint32_t atlas[256*512];
 static Zip *archive;
+static Audio audio;
+static int sound_ok;
+static void cue(int id) {if(sound_ok) snd_play(&audio.cue[id],190,0,0);}
 static const char *titles[]={"Peggleland","Slip and Slide","Bjorn's Gazebo","Das Bucket","Snow Day"};
 static const uint32_t colors[]={0,0x2979e6,0xff8d24,0x36cc6e,0xd75ced};
 
@@ -119,6 +123,9 @@ int game_main(void) {
         }
         zip_close(archive);return 1;
     }
+    n=0;bank=zip_read(archive,"soundbank.dat",&n);
+    sound_ok=audio_decode(&audio,bank,n);free(bank);
+    logf_("Original effects: %s",sound_ok?"ready":"unavailable");
     load_best();
     uint64_t last=now_us(),acc=0,frame=0;
     int dirty=1,exit=0;
@@ -134,7 +141,7 @@ int game_main(void) {
                         if(!load_stage(stage+1)) {message("PEGO","Next level unsupported. Check pego.log.");sleep_us(2000000);exit=1;}
                     } else game_reset(&g);
                 }
-                else game_fire(&g);
+                else {game_fire(&g);if(g.flying && g.elapsed==0) cue(CUE_SHOOT);}
                 dirty=1;
             }
             if(!paused && !g.flying && !g.outcome) {
@@ -149,11 +156,19 @@ int game_main(void) {
         if(delta>100000) delta=100000;
         if(!paused && !g.outcome) {
             acc+=delta;
-            while(acc>=8333) {game_tick(&g,1.0f/120);acc-=8333;}
+            while(acc>=8333) {
+                int orange=g.orange,score=g.shot_score,balls=g.balls,flying=g.flying,power=g.guide_next;
+                game_tick(&g,1.0f/120);acc-=8333;
+                if(g.orange<orange) cue(CUE_ORANGE);
+                else if(g.shot_score>score) cue(CUE_HIT);
+                if(g.guide_next && !power) cue(CUE_POWER);
+                if(g.balls>balls) cue(CUE_FREE);
+                if(flying && !g.flying && g.outcome) cue(g.outcome>0?CUE_WIN:CUE_LOSE);
+            }
             if(g.outcome) {save_best();dirty=1;}
         } else acc=0;
         if(dirty || (!paused && !g.outcome && now-frame>=33333)) {draw();frame=now;dirty=0;}
         sleep_us(4000);
     }
-    save_best();zip_close(archive);return 0;
+    save_best();snd_shutdown();audio_free(&audio);zip_close(archive);return 0;
 }

@@ -1,6 +1,6 @@
 # Pego for Q2 Pod
 
-Experimental native C recreation of iPod click-wheel Peggle for Shanling Q2. **0.2.0-alpha: first five adventure boards.** Uses your own IPG at runtime. No original assets or executables are distributed or executed.
+Experimental native C recreation of iPod click-wheel Peggle for Shanling Q2. **0.3.0-alpha: first five adventure boards.** Uses your own IPG at runtime. No original assets or executables are distributed or executed.
 
 ## Build and install
 
@@ -12,12 +12,13 @@ Wheel aims; Previous/Next fine aim; touch aims; Centre shoots; Play pauses; Retu
 
 - Original first five backgrounds and variable-length round peg / brick records from the IPG. Original RGBA4444 board atlas, used for circular peg sprites.
 - 12 shots, fixed 120 Hz simulation with gravity and collisions, hit removal at shot end, moving free-ball bucket, score multiplier and simplified guide power.
+- Seven original PCM sound effects decoded at runtime (shoot, hit, orange, free ball, guide, win and loss), using the Q2 ALSA mixer. Audio failure is nonfatal.
 - Local best score; rotated framebuffer and datagram controls adapted from [Q2-Zuma](https://github.com/lampsonlnguyen/q2-zuma) and Challenger Deep. GPL-3.0 and upstream MIT notice retained.
 - 52/40 px list icons and 96 px white alpha pane for Q2 Pod 1.9.6.
 - Host engine tests, optional real archive test (`make check IPG="/path/to/Peggle (v1.1).ipg"`), MIPS packaging CI.
 
 ## Limitations
 
-Alpha, not a complete remake. Physics, scoring, power and bucket timing are approximations. The first five boards are supported; obstacle records are skipped, bricks use approximate capsule collisions, and original audio, character menus, fever bonus sequence and later stages are pending. Hardware compatibility and performance have not been verified. Report firmware version and pego.log with failures.
+Alpha, not a complete remake. Physics, scoring, power and bucket timing are approximations. The first five boards are supported; obstacle records are skipped, bricks use approximate capsule collisions, and original music, character menus, fever bonus sequence and later stages are pending. Hardware compatibility and performance have not been verified. Report firmware version and pego.log with failures.
 
-Next: decode soundbank.dat, implement scenery collision and remaining object formats, expand stage selection, character powers and scoring, validate on real Q2 hardware.
+Next: original launcher and bucket artwork, implement scenery collision and remaining object formats, expand stage selection, character powers and scoring, validate on real Q2 hardware.
