@@ -10,13 +10,14 @@
 #define SHOOT_X 187.5f
 #define SHOOT_Y 45.0f
 #define BALL_R 3.6f
-typedef struct { float x,y,r; int color,hit,alive; } Peg;
+typedef struct { float x,y,r; int color,hit,alive; float half,angle; } Peg;
 typedef struct {
     Peg peg[MAX_PEGS];
     int n,orange,balls,score,shot_score,flying,outcome,guide,guide_next;
     float x,y,vx,vy,angle,bucket,clock,elapsed;
 } Game;
 int parse_level(Game *g,const uint8_t *data,unsigned len);
+int decode_atlas(uint32_t *out,const uint8_t *data,unsigned len);
 int decode_bg(uint32_t *out,const uint8_t *data,unsigned len);
 void game_reset(Game *g);
 void game_fire(Game *g);

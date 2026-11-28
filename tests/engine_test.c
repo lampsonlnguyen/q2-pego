@@ -10,6 +10,7 @@ int main(int argc,char **argv) {
     static uint8_t bytes[27+96*27],tex[20+278*233*2];
     static uint32_t rgb[278*233];
     static Game g;
+    bytes[23]=96;
     for(int i=0;i<96;i++) {
         uint8_t *p=bytes+27+i*27;
         p[0]=1;p[4]=5;p[8]=0xe4;p[12]=i<25?2:1;p[14]=0x13;
@@ -33,8 +34,17 @@ int main(int argc,char **argv) {
     assert(g.peg[0].hit && g.orange==24 && g.vy<0);
     if(argc>1) {
         Zip *z=zip_open(argv[1]);assert(z);
-        unsigned n=0;uint8_t *p=zip_read(z,"level1.lev",&n);assert(parse_level(&g,p,n));free(p);
-        p=zip_read(z,"level1.tex",&n);assert(decode_bg(rgb,p,n));free(p);zip_close(z);
+        unsigned n=0;char name[32];uint8_t *p;
+        static uint32_t atlas[256*512];
+        p=zip_read(z,"texturebank_en.dat",&n);assert(decode_atlas(atlas,p,n));free(p);
+        for(int i=1;i<=5;i++) {
+            snprintf(name,sizeof name,"level%d.lev",i);
+            p=zip_read(z,name,&n);assert(parse_level(&g,p,n));free(p);
+            snprintf(name,sizeof name,"level%d.tex",i);
+            p=zip_read(z,name,&n);assert(decode_bg(rgb,p,n));free(p);
+            printf("Level %d: %d pegs/bricks, %d orange\n",i,g.n,g.orange);
+        }
+        zip_close(z);
     }
     puts("Pego engine tests passed");return 0;
 }

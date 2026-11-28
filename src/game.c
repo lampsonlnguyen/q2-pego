@@ -6,7 +6,10 @@
 #include <unistd.h>
 static Game g;
 static uint32_t bg[278*233],backdrop[VIEW_W*VIEW_H];
-static int paused,best;
+static int paused,best,stage,atlas_ok;
+static uint32_t atlas[256*512];
+static Zip *archive;
+static const char *titles[]={"Peggleland","Slip and Slide","Bjorn's Gazebo","Das Bucket","Snow Day"};
 static const uint32_t colors[]={0,0x2979e6,0xff8d24,0x36cc6e,0xd75ced};
 
 static void load_best(void) {
@@ -23,6 +26,32 @@ static void save_best(void) {
         if(ok) rename("best.tmp","best.txt");else unlink("best.tmp");
     }
 }
+static int load_stage(int s) {
+    char name[32];unsigned n=0;
+    snprintf(name,sizeof name,"level%d.lev",s+1);
+    uint8_t *p=zip_read(archive,name,&n);
+    int ok=parse_level(&g,p,n);free(p);
+    snprintf(name,sizeof name,"level%d.tex",s+1);n=0;
+    p=zip_read(archive,name,&n);ok=ok && decode_bg(bg,p,n);free(p);
+    if(!ok) return 0;
+    stage=s;
+    for(int y=0;y<VIEW_H;y++) for(int x=0;x<VIEW_W;x++) {
+        uint32_t c=0x081424;
+        if(x>=LEFT && x<RIGHT && y>=TOP && y<BOTTOM)
+            c=bg[(y-TOP)*233/(BOTTOM-TOP)*278+(x-LEFT)*278/(RIGHT-LEFT)];
+        backdrop[y*VIEW_W+x]=c;
+    }
+    logf_("Loaded stage %d: %d objects, %d orange",s+1,g.n,g.orange);
+    return 1;
+}
+static void peg_sprite(int x,int y,int color,int hit) {
+    static const int ys[]={0,223,234,310,299};
+    int sy=hit?210:ys[color],sx=242,size=hit?12:10;
+    for(int yy=0;yy<size;yy++) for(int xx=0;xx<size;xx++) {
+        uint32_t c=atlas[(sy+yy)*256+sx+xx];
+        if(c>>24) rect(x+xx-size/2,y+yy-size/2,1,1,c,(int)(c>>24)+1);
+    }
+}
 static void draw(void) {
     memcpy(fb,backdrop,sizeof backdrop);
     char label[80];
@@ -36,9 +65,16 @@ static void draw(void) {
         Peg *p=&g.peg[i];
         if(!p->alive) continue;
         int x=(int)(p->x+0.5f),y=(int)(p->y+0.5f),r=(int)(p->r+0.5f);
-        disc(x,y,r+1,0x102031,256);
-        disc(x,y,r,p->hit?0xffe6a1:colors[p->color],256);
-        disc(x-1,y-1,1,0xffffff,200);
+        if(p->half>0) {
+            float ux=fcos(p->angle),uy=fsin(p->angle);
+            for(int j=-(int)p->half;j<=(int)p->half;j++)
+                disc(x+(int)(ux*j),y+(int)(uy*j),r,p->hit?0xffe6a1:colors[p->color],256);
+        } else if(atlas_ok) peg_sprite(x,y,p->color,p->hit);
+        else {
+            disc(x,y,r+1,0x102031,256);
+            disc(x,y,r,p->hit?0xffe6a1:colors[p->color],256);
+            disc(x-1,y-1,1,0xffffff,200);
+        }
     }
     int bx=(int)g.bucket;
     rect(bx-26,BOTTOM-3,52,4,0x111b30,256);
@@ -61,19 +97,19 @@ static void draw(void) {
     if(paused || g.outcome) {
         darken(170);rect(63,107,249,105,0x142741,256);
         ui_label(paused?"PAUSED":g.outcome>0?"EXTREME FEVER!":"OUT OF BALLS",187,119,2,0xffd37c);
-        ui_label(paused?"CENTRE / PLAY TO RESUME":"CENTRE TO PLAY AGAIN",187,157,1,0xffffff);
+        ui_label(paused?"CENTRE / PLAY TO RESUME":g.outcome>0&&stage<4?"CENTRE FOR NEXT LEVEL":"CENTRE TO PLAY AGAIN",187,157,1,0xffffff);
         ui_label("RETURN TO EXIT",187,180,1,0xffffff);
+        ui_label(titles[stage],187,195,1,0xffd37c);
     }
     present(fb);
 }
 int game_main(void) {
-    Zip *z=zip_open("Peggle (v1.1).ipg");
-    if(!z) z=zip_open("Peggle.ipg");
+    archive=zip_open("Peggle (v1.1).ipg");
+    if(!archive) archive=zip_open("Peggle.ipg");
     unsigned n=0;
-    uint8_t *level=zip_read(z,"level1.lev",&n);
-    int ok=parse_level(&g,level,n);free(level);
-    n=0;uint8_t *tex=zip_read(z,"level1.tex",&n);
-    ok=ok && decode_bg(bg,tex,n);free(tex);zip_close(z);
+    uint8_t *bank=zip_read(archive,"texturebank_en.dat",&n);
+    atlas_ok=decode_atlas(atlas,bank,n);free(bank);
+    int ok=load_stage(0);
     if(!ok) {
         message("PEGO - IPG REQUIRED","Copy your own Peggle (v1.1).ipg into .pego on the SD card. Centre or Return to exit.");
         while(!quit_asked()) {
@@ -81,15 +117,9 @@ int game_main(void) {
             if(next_event(&k,&a,&b,&c) && k=='k' && a && (b==K_CENTRE || b==K_RETURN)) break;
             sleep_us(20000);
         }
-        return 1;
+        zip_close(archive);return 1;
     }
-    for(int y=0;y<VIEW_H;y++) for(int x=0;x<VIEW_W;x++) {
-        uint32_t p=0x081424;
-        if(x>=LEFT && x<RIGHT && y>=TOP && y<BOTTOM)
-            p=bg[(y-TOP)*233/(BOTTOM-TOP)*278+(x-LEFT)*278/(RIGHT-LEFT)];
-        backdrop[y*VIEW_W+x]=p;
-    }
-    load_best();logf_("Loaded Peggleland: %d pegs, %d orange",g.n,g.orange);
+    load_best();
     uint64_t last=now_us(),acc=0,frame=0;
     int dirty=1,exit=0;
     while(!quit_asked() && !exit) {
@@ -99,7 +129,11 @@ int game_main(void) {
             if(k=='k' && a && b==K_PLAY && !g.outcome) {paused=!paused;dirty=1;continue;}
             if(k=='k' && a && b==K_CENTRE) {
                 if(paused) paused=0;
-                else if(g.outcome) game_reset(&g);
+                else if(g.outcome) {
+                    if(g.outcome>0 && stage<4) {
+                        if(!load_stage(stage+1)) {message("PEGO","Next level unsupported. Check pego.log.");sleep_us(2000000);exit=1;}
+                    } else game_reset(&g);
+                }
                 else game_fire(&g);
                 dirty=1;
             }
@@ -121,5 +155,5 @@ int game_main(void) {
         if(dirty || (!paused && !g.outcome && now-frame>=33333)) {draw();frame=now;dirty=0;}
         sleep_us(4000);
     }
-    save_best();return 0;
+    save_best();zip_close(archive);return 0;
 }

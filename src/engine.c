@@ -9,27 +9,74 @@ static float read_float(const uint8_t *p) {
     return f;
 }
 
-/* Observed v1.1 level1 records: little endian, 27 bytes, E4 round object.
- * Color interpretation: 1 blue, 2 orange, 3 green, 4 purple.
- * Other object records remain unsupported. */
+/* Record boundaries are validated against the archive's object count.
+ * First five adventure levels use round type 5, brick type 6 and scenery
+ * types 2/3. Scenery is deliberately non-colliding in this alpha. */
+static unsigned le32(const uint8_t *p) {
+    return (unsigned)p[0] | (unsigned)p[1]<<8 | (unsigned)p[2]<<16 | (unsigned)p[3]<<24;
+}
+static int boundary(const uint8_t *p) {
+    return le32(p)==1 && le32(p+4)>=2 && le32(p+4)<=8;
+}
 int parse_level(Game *g,const uint8_t *data,unsigned len) {
-    static const uint8_t sig[]={1,0,0,0,5,0,0,0,0xe4,0,0,0};
     memset(g,0,sizeof *g);
-    if (!data || len<54 || len>65536) return 0;
-    for(unsigned i=27;i+27<=len;i++) {
-        if(memcmp(data+i,sig,sizeof sig) || data[i+14]!=0x13) continue;
-        int c=data[i+12];
-        float x=read_float(data+i+15),y=read_float(data+i+19),r=read_float(data+i+23);
-        if(c<1 || c>4 || !(x>=0 && x<=640 && y>=0 && y<=520 && r>=4 && r<=24) || g->n>=MAX_PEGS) return 0;
-        Peg *p=&g->peg[g->n++];
-        p->x=LEFT+x*0.45f;p->y=TOP+y*0.45f;p->r=r*0.45f;p->color=c;
-        i+=26;
-    }
-    if(g->n!=96) return 0;
+    if(!data || len<54 || len>65536 || !boundary(data+27)) return 0;
+    unsigned expected=le32(data+23), count=0, i=27;
+    if(!expected || expected>MAX_PEGS) return 0;
     int orange=0;
-    for(int i=0;i<g->n;i++) orange+=g->peg[i].color==2;
-    if(orange!=25) return 0;
-    game_reset(g);
+    while(i<len) {
+        if(len-i<12 || !boundary(data+i)) return 0;
+        unsigned j=i+12;
+        while(j+12<=len && !boundary(data+j)) j++;
+        if(j+12>len) j=len;
+        unsigned size=j-i;
+        const uint8_t *p=data+i;
+        unsigned type=le32(p+4);
+        float x=0,y=0,r=0,half=0,angle=0;
+        int c=0;
+        if(type==5 && le32(p+8)==0xe4 && size>=27 && size<=29) {
+            c=p[12];x=read_float(p+size-12);y=read_float(p+size-8);r=read_float(p+size-4);
+        } else if(type==6 && (size==51 || size==54 || size==55) && p[8]==0xe4) {
+            unsigned k=size==51?19:size==54?22:23;
+            if(p[k]!=0x10 || p[k+1]!=8 || p[k+10]!=0x93) return 0;
+            c=p[size==51?k-3:18];x=read_float(p+k+2);y=read_float(p+k+6);
+            r=read_float(p+k+12);half=15;
+            angle=read_float(p+size-8)*(-PI/180.0f)+PI/2;
+            if(!(r>=4 && r<=16 && angle>=-10 && angle<=10)) return 0;
+            r*=0.5f;
+        } else if((type==2 && size==29) || (type==3 && size>=30 && size<=256)) {
+            count++;i=j;continue;
+        } else return 0;
+        if(c<1 || c>4 || !(x>=0 && x<=650 && y>=0 && y<=540 && r>=3 && r<=24) || g->n>=MAX_PEGS) return 0;
+        Peg *peg=&g->peg[g->n++];
+        peg->x=LEFT+x*0.444f;peg->y=TOP+y*0.444f;
+        peg->r=r*0.444f;peg->color=c;peg->half=half*0.444f;peg->angle=angle;
+        orange+=c==2;count++;i=j;
+    }
+    if(count!=expected || g->n<50 || orange<20 || orange>35) return 0;
+    game_reset(g);return 1;
+}
+/* Fixed 64 x 110-byte directory. Payloads follow in entry order.
+ * The board entry is GL_RGBA / GL_UNSIGNED_SHORT_4_4_4_4. */
+int decode_atlas(uint32_t *out,const uint8_t *data,unsigned len) {
+    if(!out || !data || len<7040) return 0;
+    unsigned off=7040,board=0;
+    for(unsigned i=0;i<64;i++) {
+        const uint8_t *p=data+i*110;
+        unsigned n=le32(p+90);
+        if(!p[0]) {if(n) return 0;continue;}
+        if(!n || n>len-off) return 0;
+        if(!memcmp(p,"images/board.png",17) && p[17]==0) {
+            if(n!=256*512*2 || le32(p+94)!=6408 || le32(p+98)!=32819 || le32(p+102)!=256 || le32(p+106)!=512) return 0;
+            board=off;
+        }
+        off+=n;
+    }
+    if(off!=len || !board) return 0;
+    for(unsigned i=0;i<256*512;i++) {
+        unsigned v=data[board+i*2] | (unsigned)data[board+i*2+1]<<8;
+        out[i]=((v&15)*17)<<24 | ((v>>12)*17)<<16 | (((v>>8)&15)*17)<<8 | ((v>>4)&15)*17;
+    }
     return 1;
 }
 int decode_bg(uint32_t *out,const uint8_t *data,unsigned len) {
@@ -78,10 +125,17 @@ void game_tick(Game *g,float dt) {
     for(int i=0;i<g->n;i++) {
         Peg *p=&g->peg[i];
         if(!p->alive) continue;
-        float dx=g->x-p->x,dy=g->y-p->y,r=p->r+BALL_R,d2=dx*dx+dy*dy;
+        float dx=g->x-p->x,dy=g->y-p->y,r=p->r+BALL_R;
+        float cx=p->x,cy=p->y;
+        if(p->half>0) {
+            float ux=fcos(p->angle),uy=fsin(p->angle);
+            float t=clampf(dx*ux+dy*uy,-p->half,p->half);
+            cx+=t*ux;cy+=t*uy;dx=g->x-cx;dy=g->y-cy;
+        }
+        float d2=dx*dx+dy*dy;
         if(d2>=r*r) continue;
         float d=fsqrt(d2),nx=d>0.01f?dx/d:0,ny=d>0.01f?dy/d:-1;
-        g->x=p->x+nx*(r+0.1f);g->y=p->y+ny*(r+0.1f);
+        g->x=cx+nx*(r+0.1f);g->y=cy+ny*(r+0.1f);
         float v=g->vx*nx+g->vy*ny;
         if(v<0) {g->vx-=1.8f*v*nx;g->vy-=1.8f*v*ny;}
         if(!p->hit) {
