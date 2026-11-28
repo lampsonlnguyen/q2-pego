@@ -10,11 +10,11 @@ static uint64_t clock_us;
 static unsigned frames,changes,last_hash,event_i,errors,starts,stops,pauses;
 static uint32_t pixels[VIEW_W*VIEW_H];
 static const struct {unsigned ms;int kind,a,b,c;} events[]={
-    {8,'k',1,K_NEXT,0},{16,'k',1,K_CENTRE,0},{24,'k',1,K_PREV,0},
+    {4,'k',1,K_CENTRE,0},{8,'k',1,K_NEXT,0},{16,'k',1,K_CENTRE,0},{24,'k',1,K_PREV,0},
     {40,'k',1,K_CENTRE,0}, {70,'k',1,K_CENTRE,0}, {100,'w',-8,0,0},
     {200,'k',1,K_CENTRE,0},{800,'k',1,K_PLAY,0},
     {1000,'k',1,K_CENTRE,0},{1800,'k',1,K_RETURN,0},
-    {2000,'k',1,K_RETURN,0}};
+    {2000,'k',1,K_RETURN,0},{2200,'k',1,K_RETURN,0}};
 uint64_t now_us(void){return clock_us;}
 void sleep_us(unsigned us){clock_us+=us;}
 int quit_asked(void){return clock_us>4000000;}

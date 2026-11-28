@@ -4,6 +4,7 @@
 #include "music.h"
 #include "progress.h"
 #include "catalog.h"
+#include "challenge.h"
 #include "geometry.h"
 #include <assert.h>
 #include <stdio.h>
@@ -179,6 +180,17 @@ int main(int argc,char **argv) {
     assert(power.flip_lift>.9f);game_flip(&power,0);
     for(int i=0;i<10;i++)game_tick(&power,1.0f/120);
     assert(power.flip_lift<.1f);
+    static Challenges ch;
+    const char challenge_cfg[]="Page \"Original rules\"\n{\nDesc: \"A page\"\nTrophy \"Targets\"\n{\nId: 47\nLevels: A\nNumOrange: 35\n}\nTrophy \"Duel\"\n{\nId: 48\nLevels: B,Rand\nOpponents: \"Jimmy Lightning\",Rand\nOpponentDifficulty: 0,2\nScoreReset: false\n}\n}\n";
+    assert(challenge_parse(&ch,&cat,(const uint8_t *)challenge_cfg,sizeof challenge_cfg-1));
+    assert(ch.count==2 && ch.pages==1 && challenge_supported(&ch.entry[0]) && !challenge_supported(&ch.entry[1]));
+    assert(ch.entry[1].level[1]==-1 && ch.entry[1].difficulties==2 && ch.entry[1].difficulty[1]==2 && !ch.entry[1].score_reset);
+    assert(parse_level(&g,bytes,sizeof bytes) && prepare_targets(&g,0,123,55,2));
+    assert(g.orange==55 && g.balls==2);game_reset(&g);assert(g.orange==55 && g.balls==2);
+    char done[CHALLENGE_IDS+1],loaded[CHALLENGE_IDS+1];
+    challenge_load(done,"build/nonexistent-challenge");done[47]='1';
+    assert(challenge_save(done,"build/challenge-test","build/challenge-tmp"));
+    challenge_load(loaded,"build/challenge-test");assert(!strcmp(done,loaded));remove("build/challenge-test");
     Audio empty;
     assert(!audio_decode(&empty,0,0));
     static uint8_t bad_audio[7233];
@@ -197,6 +209,10 @@ int main(int argc,char **argv) {
         free(p);
         p=zip_read(z,"stages_en.cfg",&n);assert(catalog_parse(&cat,p,n));free(p);
         assert(cat.count==55 && cat.chapters==11 && !strcmp(cat.level[5].stem,"Plinko"));
+        p=zip_read(z,"trophy_en.cfg",&n);assert(challenge_parse(&ch,&cat,p,n));free(p);
+        assert(ch.count==75 && ch.pages==15);
+        int supported=0;for(int i=0;i<ch.count;i++)supported+=challenge_supported(&ch.entry[i]);
+        assert(supported==17);
         BoardDevices dev;
         p=zip_read(z,"_base.lev",&n);assert(decode_devices(&dev,p,n));free(p);
         assert(dev.ready && dev.flipper[0].count==13 && dev.flipper[1].count==11 && dev.fever_score[2]==100000);

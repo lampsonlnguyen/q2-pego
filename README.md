@@ -1,6 +1,6 @@
 # Q2 Pego
 
-Native, resource-based Peggle recreation for Q2 Pod. Supply your own original iPod `Peggle (v1.1).ipg`; the project does not include the original executable or proprietary artwork/audio. The current 0.16.0-alpha enables **all 55 original adventure layouts**, in their original order, with saved progression.
+Native, resource-based Peggle recreation for Q2 Pod. Supply your own original iPod `Peggle (v1.1).ipg`; the project does not include the original executable or proprietary artwork/audio. The current 0.16.1-alpha enables **all 55 original adventure layouts**, in their original order, with saved progression.
 
 ## Install
 
@@ -48,3 +48,5 @@ Common board devices now use `_base.lev` directly: original six-second bucket mo
 For a stronger private-corpus completion check, run `make solve IPG="/path/to/Peggle (v1.1).ipg" TRIES=2`. The host solver samples legal aim angles and release timing and drives the same engine to win/loss, without changing pegs or granting balls. It reports every completed board and any bounded-search failure. It is not a proof of impossibility when a level is unsolved. CI checks a synthetic completion fixture; the full private-IPG solver has not yet been executed for this revision.
 
 The 0.16 menu uses original 64x54 thumbnail cells (all 55 matched to their source level backgrounds), chapter illustrations, character portraits and lock art. The wheel/Previous/Next moves through the original catalog, touch selects a visible tile and Centre opens the unlocked board. The menu layout is adapted to the Q2, not a pixel-exact copy of the iPod interface. Rendering uses tight rotated sprite bounds to reduce per-frame pixel work. The smoke test exercises a locked board before starting level one. No proprietary assets are bundled.
+
+Quick Play replays unlocked boards with an unlocked Master and does not advance adventure progress. Challenge Mode reads all 75 original challenge definitions across 15 groups from `trophy_en.cfg`. The 15 single-board orange-target challenges and two single-board limited-ball challenges are enabled when their level is unlocked; completion is stored separately in `challenges.txt`. Score goals, all-clear goals, duels, random/picked boards and multilevel challenges remain unimplemented and cannot be launched. The unlock policy and adapted menu are provisional Q2 decisions rather than verified original behavior.

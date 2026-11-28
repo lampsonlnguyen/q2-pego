@@ -23,12 +23,13 @@ static unsigned next_seed(unsigned *s) {
 /* The original trophy config specifies normal 25 orange. Some boards
  * preassign fewer colors. Retain all authored colors; fill from blue.
  * The precise original random selection algorithm is not known. */
-int prepare_adventure(Game *g,int master,unsigned seed) {
+int prepare_targets(Game *g,int master,unsigned seed,int orange_target,int balls) {
+    if(orange_target<25 || orange_target>55 || balls<1 || balls>12)return 0;
     int orange=0,green=0,purple=0;
     for(int i=0;i<g->n;i++) {orange+=g->peg[i].color==2;green+=g->peg[i].color==3;purple+=g->peg[i].color==4;}
     /* Some authored boards specify more than 25; preserve those targets. */
     for(int color=2;color<=4;color++) {
-        int need=color==2?25-orange:color==3?2-green:1-purple;
+        int need=color==2?orange_target-orange:color==3?2-green:1-purple;
         while(need>0) {
             int blue[MAX_PEGS],n=0;
             for(int i=0;i<g->n;i++) if(g->peg[i].color==1) blue[n++]=i;
@@ -37,8 +38,9 @@ int prepare_adventure(Game *g,int master,unsigned seed) {
         }
     }
     for(int i=0;i<g->n;i++)g->peg[i].base_color=g->peg[i].color;
-    g->master=master>=0 && master<10?master:0;g->rng=seed;game_reset(g);return 1;
+    g->master=master>=0 && master<10?master:0;g->rng=seed;g->start_balls=balls;game_reset(g);return 1;
 }
+int prepare_adventure(Game *g,int master,unsigned seed) {return prepare_targets(g,master,seed,25,12);}
 /* Fixed 64 x 110-byte directory. Payloads follow in entry order.
  * The board entry is GL_RGBA / GL_UNSIGNED_SHORT_4_4_4_4. */
 int decode_sheet(uint32_t *out,const uint8_t *data,unsigned len,const char *name,unsigned w,unsigned h) {
@@ -126,7 +128,8 @@ void game_reset(Game *g) {
         g->peg[i].alive=1;g->peg[i].hit=0;g->orange+=g->peg[i].color==2;
         if(g->peg[i].rotating) {g->peg[i].x=g->peg[i].initial_x;g->peg[i].y=g->peg[i].initial_y;g->peg[i].angle=g->peg[i].initial_angle;g->peg[i].motion_phase=g->peg[i].initial_phase;}
     }
-    g->balls=12;g->score=0;g->shot_score=0;g->flying=0;g->outcome=0;
+    g->start_orange=g->orange;
+    g->balls=g->start_balls?g->start_balls:12;g->score=0;g->shot_score=0;g->flying=0;g->outcome=0;
     g->primary_active=0;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);
     g->pyramid=0;g->power_hits=0;g->spooky=g->fireball=g->blast=g->flower=0;g->portal_cooldown=0;g->shot_base=g->shot_hits=0;
     g->flippers=g->flip_down=g->zen=g->fire_next=g->fire_cap=g->triple=g->hat=g->spin_result=0;
