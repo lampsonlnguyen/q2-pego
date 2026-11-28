@@ -13,7 +13,8 @@ static uint32_t bg[278*233],backdrop[VIEW_W*VIEW_H];
 static int paused,best,stage,atlas_ok;
 static uint32_t atlas[256*512],fever[256*256];
 static int fever_ok,bumper_ok,portraits_ok,pole_ok;
-static uint32_t pole_art[129*9];
+static uint32_t pole_art[129*9],fish_art[96*23],spin_art[102*8],treat_art[112*22];
+static int fish_ok,spin_ok,treat_ok;
 static uint32_t bumper[150*10],portraits[500*50];
 static uint64_t won_at;
 static Zip *archive;
@@ -146,6 +147,12 @@ static void draw(void) {
         int x=(int)(p->x+0.5f),y=(int)(p->y+0.5f),r=(int)(p->r+0.5f);
         if(!p->color && !strcmp(p->image,"pole")) {
             if(pole_ok)cell(pole_art,129,9,0,0,129,9,p->x,p->y,.85f,p->angle);
+        } else if(!p->color && !strcmp(p->image,"fishbumper") && fish_ok) {
+            cell(fish_art,96,23,0,0,96,23,p->x,p->y,.85f,p->angle);
+        } else if(!p->color && !strcmp(p->image,"spinthing") && spin_ok) {
+            cell(spin_art,102,8,0,0,102,8,p->x,p->y,1.08f,p->angle+PI/2);
+        } else if(!p->color && !strcmp(p->image,"cobratreats") && treat_ok) {
+            cell(treat_art,112,22,0,0,112,22,p->x,p->y,1.1f,p->angle);
         } else if(p->kind==2 || p->kind==3 || p->kind==8) {
             /* Static obstacles are already painted into the source background.
              * Additional named moving textures are pending. */
@@ -234,7 +241,10 @@ int game_main(void) {
     menu_ok=decode_sheet(menu_bg,bank,n,"images/background.png",320,240);
     bumper_ok=decode_sheet(bumper,bank,n,"images\\BumperA.png",150,10);
     portraits_ok=decode_sheet(portraits,bank,n,"images\\CharacterSelect.png",500,50);
-    pole_ok=decode_sheet(pole_art,bank,n,"images\\pole.png",129,9);free(bank);
+    pole_ok=decode_sheet(pole_art,bank,n,"images\\pole.png",129,9);
+    fish_ok=decode_sheet(fish_art,bank,n,"images\\fishbumper.png",96,23);
+    spin_ok=decode_sheet(spin_art,bank,n,"images\\spinthing.png",102,8);
+    treat_ok=decode_sheet(treat_art,bank,n,"images\\cobratreats.png",112,22);free(bank);
     n=0;bank=zip_read(archive,"stages_en.cfg",&n);
     int ok=catalog_parse(&catalog,bank,n);free(bank);
     ok=ok && catalog.count==CATALOG_MAX && load_stage(0);

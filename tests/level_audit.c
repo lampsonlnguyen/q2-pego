@@ -12,7 +12,7 @@ int main(int argc,char **argv) {
     Catalog cat;unsigned n=0;uint8_t *p=zip_read(z,"stages_en.cfg",&n);
     int ok=catalog_parse(&cat,p,n);free(p);
     if(!ok || cat.count!=CATALOG_MAX) {zip_close(z);return 2;}
-    static Game g;static uint32_t bg[278*233];int parsed=0,enabled=0,failed=0;
+    static Game g;static uint32_t bg[278*233];int parsed=0,enabled=0,failed=0,shots=0;
     for(int i=0;i<cat.count;i++) {
         char path[48];
         snprintf(path,sizeof path,"%s.lev",cat.level[i].stem);
@@ -28,12 +28,27 @@ int main(int argc,char **argv) {
                !geometry?"GEOMETRY":!background?"BACKGROUND":!setup?"SETUP":"LOAD OK",
                i<STAGE_COUNT?"enabled":"not enabled");
         if(setup && background) {
-            game_fire(&g);
-            for(int t=0;t<2400 && g.flying;t++)game_tick(&g,1.0f/120);
-            if(g.flying) {fprintf(stderr,"shot timeout on %s\n",path);failed++;}
+            /* Twelve varied aim angles, checking termination, finite ball
+             * state and consistency of the remaining authored targets. */
+            for(int s=0;s<12 && !g.outcome;s++) {
+                g.angle=-1.2f+.21f*s;
+                game_fire(&g);
+                if(!g.flying){failed++;break;}
+                shots++;
+                for(int t=0;t<2400 && g.flying;t++) {
+                    game_tick(&g,1.0f/120);
+                    if(!(g.x>=-10000 && g.x<=10000 && g.y>=-10000 && g.y<=10000 &&
+                         g.vx>=-10000 && g.vx<=10000 && g.vy>=-10000 && g.vy<=10000)) {
+                        fprintf(stderr,"invalid ball state on %s\n",path);failed++;break;
+                    }
+                }
+                if(g.flying) {fprintf(stderr,"shot timeout on %s\n",path);failed++;break;}
+                int left=0;for(int j=0;j<g.n;j++)left+=g.peg[j].alive && g.peg[j].color==2;
+                if(left!=g.orange) {fprintf(stderr,"orange count mismatch on %s\n",path);failed++;break;}
+            }
         }
     }
-    printf("%d/%d load; %d/%d enabled boards load; %d failures\n",
-           parsed,cat.count,enabled,STAGE_COUNT,failed);
+    printf("%d/%d load; %d/%d enabled boards load; %d shots; %d failures\n",
+           parsed,cat.count,enabled,STAGE_COUNT,shots,failed);
     zip_close(z);return failed?1:0;
 }
