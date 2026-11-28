@@ -313,7 +313,7 @@ static void draw_select(void) {
         cell(portraits,500,50,chapter*50,0,50,50,187,119,1.65f,0);
     game_label(chapter<10?master_name[chapter]:"PEGGLE MASTER STAGES",187,177,2,0xffffff);
     for(int i=first;i<catalog.count && catalog.level[i].chapter==chapter && i<first+5;i++){
-        int x=43+(i-first)*72,y=219,locked=i>unlocked;
+        int x=43+(i-first)*72,y=219,locked=i>unlocked || (game_mode==3 && i>=unlocked);
         rect(x-33,y-28,66,56,i==selection?0xffd37c:0x142741,256);
         if(thumb_ok)
             cell(thumbnails,512,378,(i%8)*64,(i/8)*54,64,54,x,y,.94f,0);
@@ -328,7 +328,7 @@ static void draw_select(void) {
     }
     snprintf(label,sizeof label,"%d. %.55s",selection+1,entry->title);
     game_label(label,187,254,2,0xffffff);
-    game_label(selection>unlocked?"LOCKED - FINISH PREVIOUS LEVEL":completed?"ADVENTURE COMPLETE - REPLAY":"CENTRE: START    RETURN: EXIT",187,278,1,0xffffff);
+    game_label((selection>unlocked || (game_mode==3 && selection>=unlocked))?"LOCKED - FINISH ADVENTURE LEVEL":completed?"ADVENTURE COMPLETE - REPLAY":"CENTRE: START    RETURN: EXIT",187,278,1,0xffffff);
     game_label(music_enabled?"PLAY: MUSIC ON":"PLAY: MUSIC OFF",187,299,1,0xffd37c);
     present(fb);
 }
@@ -562,6 +562,7 @@ int game_main(void) {
                 if(k=='k' && a && b==K_CENTRE){
                     if(home && (mode_pick!=2 || challenge_ok) && (mode_pick!=3 || unlocked>=5)){
                         game_mode=mode_pick;selecting=game_mode==2?5:1;wheel_acc=0;
+                        if(game_mode==3)selection=clampi(selection,0,unlocked-1);
                     }else if(!home && challenge_available()){
                         if(challenges.entry[challenge_pick].level[0]==-3){picking=1;selecting=1;selection=clampi(unlocked,0,STAGE_COUNT-1);wheel_acc=0;}
                         else begin_challenge(-1);
@@ -665,7 +666,7 @@ int game_main(void) {
             if(duel_enabled && duel.active && !duel.local){
                 if(!g.flying && now>=cpu_at){
                     g.angle=duel_ai_angle(&g,duel.difficulty,duel.seed++);
-                    game_fire(&g);cue(CUE_SHOOT);dirty=1;
+                    game_fire(&g);cue(CUE_SHOOT);dirty=1;logf_("Duel CPU shot");
                 }
                 if(g.flying && g.flippers)game_flip(&g,((int)(g.elapsed*5)&1)==0);
             }
@@ -680,7 +681,7 @@ int game_main(void) {
                 if(g.balls>balls) cue(CUE_FREE);
                 if(flying && !g.flying && duel_enabled){
                     int finished=duel_after_shot(&duel,&g);
-                    cpu_at=now+650000;dirty=1;
+                    cpu_at=now+650000;dirty=1;logf_("Duel turn: %d, finished=%d",duel.active,finished);
                     if(!finished)continue;
                     if(game_mode==2){
                         const Challenge *c=&challenges.entry[challenge_pick];

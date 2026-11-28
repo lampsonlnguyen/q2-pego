@@ -44,3 +44,5 @@ with tempfile.TemporaryDirectory() as tmp:
     if len(sys.argv) == 1:
         subprocess.run([str(exe), "quick"], cwd=card, check=True)
         subprocess.run([str(exe), "challenge"], cwd=card, check=True)
+        (card / "progress.txt").write_text("PEGO1 5\n")
+        subprocess.run([str(exe), "duel"], cwd=card, check=True)
