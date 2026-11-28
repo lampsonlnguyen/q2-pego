@@ -48,8 +48,43 @@ static int list(Challenge *c,const Catalog *cat,char *s,int type){
     return n>0;
 }
 int challenge_supported(const Challenge *c){
-    return c->count==1 && c->level[0]>=0 && !c->opponents && !c->score && !c->clear &&
-           c->orange>=25 && c->orange<=55 && c->balls>=1 && c->balls<=12;
+    if(c->count<1 || c->count>CHALLENGE_STEPS || c->opponents || c->orange<25 ||
+       c->orange>55 || c->balls<1 || c->balls>12)return 0;
+    for(int i=0;i<c->count;i++)if(c->level[i]<-3 || c->level[i]>=CATALOG_MAX)return 0;
+    return 1;
+}
+int challenge_available_for(const Challenge *c,int unlocked){
+    if(!challenge_supported(c) || unlocked<0)return 0;
+    for(int i=0;i<c->count;i++)if(c->level[i]>unlocked)return 0;
+    return 1;
+}
+int challenge_plan(const Challenge *c,int unlocked,int picked,unsigned seed,int *levels){
+    if(!levels || !challenge_available_for(c,unlocked))return 0;
+    int max=unlocked<CATALOG_MAX?unlocked:CATALOG_MAX-1;
+    for(int i=0;i<c->count;i++){
+        int v=c->level[i];
+        if(v==-3){if(picked<0 || picked>max)return 0;v=picked;}
+        else if(v<0){
+            int pool[CATALOG_MAX],n=0;
+            for(int j=0;j<=max;j++){
+                int used=0;for(int k=0;k<i;k++)if(levels[k]==j)used=1;
+                if(!used)pool[n++]=j;
+            }
+            seed=seed*1664525u+1013904223u;
+            v=n?pool[(seed>>16)%(unsigned)n]:(int)((seed>>16)%(unsigned)(max+1));
+        }
+        levels[i]=v;
+    }
+    return 1;
+}
+int challenge_result(const Challenge *c,int step,int total,int board_score,int board_outcome){
+    if(step<0 || step>=c->count || !board_outcome || total<0 || board_score<0)return -1;
+    /* Score cups require total points rather than clearing every board.
+     * All-clear and sequential win challenges require a win on each board. */
+    if((!c->score || c->clear) && board_outcome<0)return -1;
+    if(step+1<c->count)return 1;
+    if(c->score && (long long)total+board_score<c->score)return -1;
+    return 2;
 }
 int challenge_parse(Challenges *out,const Catalog *cat,const uint8_t *data,unsigned len){
     memset(out,0,sizeof *out);if(!cat || !data || !len || len>65536)return 0;

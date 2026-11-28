@@ -118,14 +118,15 @@ static void update_motion(Game *g,float dt) {
         p->x=p->pivot_x+x*co-y*si;p->y=p->pivot_y+x*si+y*co;p->angle=a;
     }
 }
+int game_goal_left(const Game *g){return g->clear_all?g->remaining:g->orange;}
 void game_reset(Game *g) {
-    g->orange=0;
+    g->orange=0;g->remaining=0;
     for(int i=0;i<g->n;i++) {
         g->peg[i].toggle_stopped=g->peg[i].move_toggle;
         g->peg[i].toggle_at=g->peg[i].toggle_offset=g->peg[i].toggle_cooldown=0;
         g->peg[i].flipper_hidden=0;
         if(g->peg[i].base_color)g->peg[i].color=g->peg[i].base_color;
-        g->peg[i].alive=1;g->peg[i].hit=0;g->orange+=g->peg[i].color==2;
+        g->peg[i].alive=1;g->peg[i].hit=0;g->orange+=g->peg[i].color==2;g->remaining+=g->peg[i].color!=0;
         if(g->peg[i].rotating) {g->peg[i].x=g->peg[i].initial_x;g->peg[i].y=g->peg[i].initial_y;g->peg[i].angle=g->peg[i].initial_angle;g->peg[i].motion_phase=g->peg[i].initial_phase;}
     }
     g->start_orange=g->orange;
@@ -187,10 +188,10 @@ void flipper_edge(const Game *g,int side,float *x1,float *y1,float *x2,float *y2
     *x2=*x1-side*43*fcos(a);*y2=*y1+43*fsin(a);
 }
 static void finish(Game *g) {
-    if(!g->orange) {
+    if(!game_goal_left(g)) {
         g->shot_score+=g->bonus+g->balls*10000;
     } else g->balls+=g->caught;
-    if(g->orange)g->balls+=(g->shot_score>=25000)+(g->shot_score>=75000)+(g->shot_score>=125000);
+    if(game_goal_left(g))g->balls+=(g->shot_score>=25000)+(g->shot_score>=75000)+(g->shot_score>=125000);
     g->score+=g->shot_score;g->shot_score=0;
     for(int i=0;i<g->n;i++) if(g->peg[i].hit) {g->peg[i].alive=0;g->peg[i].hit=0;}
     g->flying=0;g->spooky=g->fireball=g->fire_cap=0;g->flip_down=0;
@@ -200,7 +201,7 @@ static void finish(Game *g) {
     if(g->pyramid>0) g->pyramid--;
     if(g->guide>0) g->guide--;
     if(g->guide_next) g->guide+=3*g->guide_next;
-    if(!g->orange) g->outcome=1;
+    if(!game_goal_left(g)) g->outcome=1;
     else if(!g->balls) g->outcome=-1;
     if(!g->outcome) {
         int blue[MAX_PEGS],n=0;
@@ -218,7 +219,7 @@ void pyramid_edge(float bucket,int side,float *x1,float *y1,float *x2,float *y2)
     *x2=bucket+side*49.0f;*y2=BOTTOM-2.0f;
 }
 static void bounce_pyramid(Game *g) {
-    if(!g->pyramid || !g->orange || g->y<BOTTOM-24 || g->vy<=0) return;
+    if(!g->pyramid || !game_goal_left(g) || g->y<BOTTOM-24 || g->vy<=0) return;
     for(int side=-1;side<=1;side+=2) {
         float x1,y1,x2,y2;pyramid_edge(g->bucket,side,&x1,&y1,&x2,&y2);
         float ux=x2-x1,uy=y2-y1;
@@ -239,6 +240,7 @@ static void score_peg(Game *g,Peg *p) {
     if(!p->alive || !p->color || p->hit)return;
     p->hit=1;
     if(p->color==2)g->orange--;
+    g->remaining--;
     int mult=g->orange<=3?10:g->orange<=6?5:g->orange<=10?3:g->orange<=15?2:1;
     g->shot_base+=(p->color==4?500:p->color==2?100:10)*mult;
     g->shot_hits++;g->shot_score=g->shot_base*g->shot_hits*(g->triple?3:1);
@@ -292,7 +294,7 @@ static void activate_power(Game *g,int power,Peg *p,float nx) {
     }
 }
 static void bounce_flippers(Game *g) {
-    if(!g->flippers || !g->orange || g->y<BOTTOM-85)return;
+    if(!g->flippers || !game_goal_left(g) || g->y<BOTTOM-85)return;
     for(int side=-1;side<=1;side+=2) {
         float x1,y1,x2,y2;flipper_edge(g,side,&x1,&y1,&x2,&y2);
         if(g->devices.ready) {
@@ -404,14 +406,14 @@ static int step_ball(Game *g,float dt) {
         }
     }
     bounce_pyramid(g);bounce_flippers(g);
-    if(g->fire_cap && g->orange && g->vy>0 && g->y>=BOTTOM-12 && g->y<BOTTOM && fabs_(g->x-g->bucket)<25) {
+    if(g->fire_cap && game_goal_left(g) && g->vy>0 && g->y>=BOTTOM-12 && g->y<BOTTOM && fabs_(g->x-g->bucket)<25) {
         g->y=BOTTOM-13;g->vy=-200;g->fire_cap=0;
     }
     float speed2=g->vx*g->vx+g->vy*g->vy;
     if(speed2>330.0f*330.0f) {float f=330.0f/fsqrt(speed2);g->vx*=f;g->vy*=f;}
     if(g->y>=BOTTOM-BALL_R || g->elapsed>=18.0f) {
-        if(g->spooky && g->orange && g->elapsed<18.0f) {g->spooky--;g->y=TOP+BALL_R;g->vy=fabs_(g->vy);return 1;}
-        if(!g->orange) g->bonus+=game_fever_bonus(g,g->x);
+        if(g->spooky && game_goal_left(g) && g->elapsed<18.0f) {g->spooky--;g->y=TOP+BALL_R;g->vy=fabs_(g->vy);return 1;}
+        if(!game_goal_left(g)) g->bonus+=game_fever_bonus(g,g->x);
         else if(g->y>=BOTTOM-BALL_R && fabs_(g->x-g->bucket)<(g->devices.ready?g->devices.bucket_half:25.0f)) g->caught++;
         return 0;
     }
