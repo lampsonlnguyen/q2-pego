@@ -19,8 +19,9 @@ typedef struct {
     int n,orange,balls,score,shot_score,flying,outcome,guide,guide_next;
     float x,y,vx,vy,angle,bucket,clock,elapsed;
     ExtraBall extra[2];
-    int master,primary_active,caught,bonus;
+    int master,primary_active,caught,bonus,pyramid,power_hits;
 } Game;
+void pyramid_edge(float bucket,int side,float *x1,float *y1,float *x2,float *y2);
 void peg_path(const Peg *p,float t,float *x,float *y);
 int prepare_adventure(Game *g,int master,unsigned seed);
 int parse_level(Game *g,const uint8_t *data,unsigned len);

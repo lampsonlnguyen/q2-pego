@@ -2,7 +2,7 @@
 #include "audio.h"
 #include <stdlib.h>
 #include <string.h>
-static const char *names[CUE_COUNT]={"audio/cannonshot.wav","audio/peghit.wav","audio/pegpop.wav","audio/freeball2.wav","audio/powerup_guide.wav","audio/extremefever2.wav","audio/aah.wav"};
+static const char *names[CUE_COUNT]={"audio/cannonshot.wav","audio/peghit.wav","audio/pegpop.wav","audio/freeball2.wav","audio/powerup_guide.wav","audio/extremefever2.wav","audio/aah.wav","audio/powerup_multiball.wav","audio/powerup_pyramid.wav"};
 static unsigned le32a(const uint8_t *p) {
     return (unsigned)p[0]|(unsigned)p[1]<<8|(unsigned)p[2]<<16|(unsigned)p[3]<<24;
 }

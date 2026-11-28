@@ -59,6 +59,19 @@ int parse_level(Game *g,const uint8_t *data,unsigned len) {
                  arc_radius>=10 && arc_radius<=400 && angle>=-10 && angle<=10)) return 0;
             r=thickness*0.5f;arc_sweep=sweep*(PI/360.0f);half=arc_radius*arc_sweep;
             rotating=1;
+        } else if(type==6 && p[8]==0xe4 && !p[9] && size>=43 && size<=48 &&
+                  (p[size-19]==0x84 || p[size-23]==0x94)) {
+            /* TotemPole compact straight brick: authored thickness, length,
+             * orientation. The 0x94 variant has an extra float before those
+             * dimensions; retained geometry does not interpret that field. */
+            unsigned k=p[13]==2?14:15;
+            if(p[k]!=0x10 || p[k+1]!=8 ||
+               !((size-k==29 && p[k+10]==0x84) || (size-k==33 && p[k+10]==0x94))) return 0;
+            c=p[12];x=read_float(p+k+2);y=read_float(p+k+6);
+            float thickness=read_float(p+size-16),length=read_float(p+size-12);
+            angle=PI/2-read_float(p+size-8)*(PI/180.0f);
+            if(!(thickness>=6 && thickness<=32 && length>=8 && length<=120 && angle>=-10 && angle<=10)) return 0;
+            r=thickness*.5f;half=length*.5f;
         } else if(type==6 && p[8]==0xe4 && size>=46 && size<=56) {
             /* Static curve: optional two float fields (flags 8/16), color
              * and variant bytes, then 10 08 position and tagged arc geometry.
@@ -121,7 +134,7 @@ int prepare_adventure(Game *g,int master,unsigned seed) {
     for(int i=0;i<g->n;i++) {orange+=g->peg[i].color==2;green+=g->peg[i].color==3;}
     if(orange>25) return 0;
     for(int color=2;color<=3;color++) {
-        int need=color==2?25-orange:master==1?2-green:0;
+        int need=color==2?25-orange:master==1||master==2?2-green:0;
         while(need>0) {
             int blue[MAX_PEGS],n=0;
             for(int i=0;i<g->n;i++) if(g->peg[i].color==1) blue[n++]=i;
@@ -189,11 +202,12 @@ void game_reset(Game *g) {
     }
     g->balls=12;g->score=0;g->shot_score=0;g->flying=0;g->outcome=0;
     g->primary_active=0;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);
+    g->pyramid=0;g->power_hits=0;
     g->guide=0;g->guide_next=0;g->angle=0;g->clock=0;g->elapsed=0;g->bucket=187.5f;
 }
 void game_fire(Game *g) {
     if(g->flying || g->outcome || !g->balls) return;
-    g->balls--;g->flying=1;g->primary_active=1;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);g->shot_score=0;g->elapsed=0;g->guide_next=0;
+    g->balls--;g->flying=1;g->primary_active=1;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);g->shot_score=0;g->elapsed=0;g->guide_next=0;g->power_hits=0;
     g->x=SHOOT_X;g->y=SHOOT_Y;
     g->vx=fsin(g->angle)*155.0f;g->vy=fcos(g->angle)*155.0f;
 }
@@ -205,10 +219,35 @@ static void finish(Game *g) {
     g->score+=g->shot_score;g->shot_score=0;
     for(int i=0;i<g->n;i++) if(g->peg[i].hit) {g->peg[i].alive=0;g->peg[i].hit=0;}
     g->flying=0;
+    if(g->pyramid>0) g->pyramid--;
     if(g->guide>0) g->guide--;
     if(g->guide_next) g->guide+=3*g->guide_next;
     if(!g->orange) g->outcome=1;
     else if(!g->balls) g->outcome=-1;
+}
+/* Reconstructed slope geometry; shared by rendering and physics.
+ * Central opening remains clear for free-ball catches. */
+void pyramid_edge(float bucket,int side,float *x1,float *y1,float *x2,float *y2) {
+    *x1=bucket+side*25.0f;*y1=BOTTOM-16.0f;
+    *x2=bucket+side*49.0f;*y2=BOTTOM-2.0f;
+}
+static void bounce_pyramid(Game *g) {
+    if(!g->pyramid || !g->orange || g->y<BOTTOM-24 || g->vy<=0) return;
+    for(int side=-1;side<=1;side+=2) {
+        float x1,y1,x2,y2;pyramid_edge(g->bucket,side,&x1,&y1,&x2,&y2);
+        float ux=x2-x1,uy=y2-y1;
+        float t=clampf(((g->x-x1)*ux+(g->y-y1)*uy)/(ux*ux+uy*uy),0,1);
+        float cx=x1+t*ux,cy=y1+t*uy,dx=g->x-cx,dy=g->y-cy;
+        float d2=dx*dx+dy*dy,r=BALL_R+1.5f;
+        if(d2>=r*r || dy>1.0f) continue;
+        float d=fsqrt(d2),nx=d>.01f?dx/d:0,ny=d>.01f?dy/d:-1;
+        float v=g->vx*nx+g->vy*ny;
+        if(v>=0) continue;
+        g->x=cx+nx*(r+.1f);g->y=cy+ny*(r+.1f);
+        g->vx-=2.0f*v*nx;g->vy-=2.0f*v*ny;
+        if(g->vy>-65) g->vy=-65;
+        break;
+    }
 }
 static int step_ball(Game *g,float dt) {
     g->vy+=210.0f*dt;
@@ -241,18 +280,21 @@ static int step_ball(Game *g,float dt) {
             p->hit=1;
             if(p->color==2) g->orange--;
             if(p->color==3) {
+                g->power_hits++;
                 if(g->master==1) {
                     for(int j=0;j<2;j++) if(!g->extra[j].active) {
                         float side=nx<0?1.0f:-1.0f;
                         g->extra[j]=(ExtraBall){clampf(p->x+side*(p->r+BALL_R+1),LEFT+BALL_R,RIGHT-BALL_R),p->y,side*135.0f,-35.0f,1};
                         break;
                     }
-                } else g->guide_next++;
+                } else if(g->master==2) g->pyramid+=5;
+                else g->guide_next++;
             }
             int mult=g->orange<=3?10:g->orange<=6?5:g->orange<=10?3:g->orange<=15?2:1;
             g->shot_score+=(p->color==4?500:p->color==2?100:10)*mult;
         }
     }
+    bounce_pyramid(g);
     float speed2=g->vx*g->vx+g->vy*g->vy;
     if(speed2>330.0f*330.0f) {float f=330.0f/fsqrt(speed2);g->vx*=f;g->vy*=f;}
     if(g->y>=BOTTOM-BALL_R || g->elapsed>=18.0f) {
@@ -266,6 +308,7 @@ void game_tick(Game *g,float dt) {
     if(!(dt>0 && dt<=0.02f) || g->outcome) return;
     g->clock+=dt;if(g->clock>1000.0f) g->clock-=1000.0f;
     g->bucket=187.5f+109.0f*fsin(g->clock*1.55f);
+    if(g->pyramid) g->bucket=clampf(g->bucket,LEFT+49,RIGHT-49);
     update_motion(g,dt);
     if(!g->flying) return;
     g->elapsed+=dt;

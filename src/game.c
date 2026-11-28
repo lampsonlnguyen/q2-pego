@@ -12,7 +12,8 @@ static Game g;
 static uint32_t bg[278*233],backdrop[VIEW_W*VIEW_H];
 static int paused,best,stage,atlas_ok;
 static uint32_t atlas[256*512],fever[256*256];
-static int fever_ok;
+static int fever_ok,bumper_ok,portraits_ok;
+static uint32_t bumper[150*10],portraits[500*50];
 static uint64_t won_at;
 static Zip *archive;
 static Audio audio;
@@ -165,6 +166,20 @@ static void draw(void) {
         rect(bx+22,BOTTOM-3,4,8,0xf8c555,256);
         rect(bx-26,BOTTOM+3,52,3,0xf8c555,256);
     }
+    if(g.orange && g.pyramid) {
+        if(bumper_ok) cell(bumper,150,10,0,0,150,10,bx,BOTTOM-7,.65f,0);
+        /* Source bumper sprite is retained; draw reconstructed collision
+         * edges explicitly until its exact original transformation is known. */
+        for(int side=-1;side<=1;side+=2) {
+            float x1,y1,x2,y2;pyramid_edge(g.bucket,side,&x1,&y1,&x2,&y2);
+            line((int)x1,(int)y1,(int)x2,(int)y2,0xffd37c,256);
+            line((int)x1,(int)y1+1,(int)x2,(int)y2+1,0xc68c38,256);
+        }
+        snprintf(label,sizeof label,"PYRAMID %d",g.pyramid);
+        ui_label(label,187,65,1,0xffd37c);
+    }
+    if(portraits_ok && g.master>=0 && g.master<10)
+        cell(portraits,500,50,g.master*50,0,50,50,20,15,.55f,0);
     float dx=fsin(g.angle),dy=fcos(g.angle);
     if(atlas_ok) board_cell(40,474,25,24,SHOOT_X,SHOOT_Y,1.25f,-g.angle);
     else {
@@ -206,7 +221,9 @@ int game_main(void) {
     uint8_t *bank=zip_read(archive,"texturebank_en.dat",&n);
     atlas_ok=decode_atlas(atlas,bank,n);
     fever_ok=decode_sheet(fever,bank,n,"images/fever_en.png",256,256);
-    menu_ok=decode_sheet(menu_bg,bank,n,"images/background.png",320,240);free(bank);
+    menu_ok=decode_sheet(menu_bg,bank,n,"images/background.png",320,240);
+    bumper_ok=decode_sheet(bumper,bank,n,"images\\BumperA.png",150,10);
+    portraits_ok=decode_sheet(portraits,bank,n,"images\\CharacterSelect.png",500,50);free(bank);
     n=0;bank=zip_read(archive,"stages_en.cfg",&n);
     int ok=catalog_parse(&catalog,bank,n);free(bank);
     ok=ok && catalog.count==CATALOG_MAX && load_stage(0);
@@ -271,11 +288,11 @@ int game_main(void) {
         if(!selecting && !paused && !g.outcome) {
             acc+=delta;
             while(acc>=8333) {
-                int orange=g.orange,score=g.shot_score,balls=g.balls,flying=g.flying,power=g.guide_next;
+                int orange=g.orange,score=g.shot_score,balls=g.balls,flying=g.flying,power=g.power_hits;
                 game_tick(&g,1.0f/120);acc-=8333;
                 if(g.orange<orange) cue(CUE_ORANGE);
                 else if(g.shot_score>score) cue(CUE_HIT);
-                if(g.guide_next>power) cue(CUE_POWER);
+                if(g.power_hits>power) cue(g.master==2?CUE_PYRAMID:g.master==1?CUE_MULTI:CUE_POWER);
                 if(g.balls>balls) cue(CUE_FREE);
                 if(flying && !g.flying && g.outcome) {
                     if(g.outcome>0) {
