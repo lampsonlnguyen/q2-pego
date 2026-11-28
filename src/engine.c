@@ -143,7 +143,8 @@ void game_reset(Game *g) {
 void game_fire_preview(Game *g) {
     if(g->flying || g->outcome || !g->balls) return;
     g->shot_orange_start=g->orange;
-    g->style_points=g->last_color_hit=g->last_peg_hit=g->slide_count=g->rim_hit=g->pyramid_hit=g->hot_hit=g->flip_pending=g->flip_hits=g->fever_after=g->fever_landings=0;
+    g->style_points=g->rim_hit=g->pyramid_hit=g->hot_hit=g->flip_pending=g->flip_hits=g->fever_after=g->fever_landings=g->ball_slot=0;
+    memset(g->contact,0,sizeof g->contact);memset(g->extra_portal,0,sizeof g->extra_portal);
     g->style_mask=0;g->style_last=-1;g->style_time=0;
     g->balls--;g->flying=1;g->primary_active=1;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);g->shot_score=0;g->elapsed=0;g->guide_next=0;g->power_hits=0;
     g->shot_base=g->shot_hits=0;g->portal_cooldown=0;g->spin_result=0;g->spin_timer=0;
@@ -294,20 +295,21 @@ static void score_peg(Game *g,Peg *p) {
  * Distances use the board width; slide uses close successive contact centers. */
 static void direct_style(Game *g,const Peg *p) {
     if(p->hit || !p->color)return;
-    if(g->last_peg_hit){
-        float dx=p->x-g->last_peg_x,dy=p->y-g->last_peg_y;
-        g->slide_count=dx*dx+dy*dy<=16*16?g->slide_count+1:1;
-        if(g->slide_count>=12)style(g,STYLE_SLIDE);
-    }else g->slide_count=1;
-    g->last_peg_hit=1;g->last_peg_x=p->x;g->last_peg_y=p->y;
+    StyleContact *c=&g->contact[g->ball_slot];
+    if(c->hits){
+        float dx=p->x-c->peg_x,dy=p->y-c->peg_y;
+        c->slide=dx*dx+dy*dy<=16*16?c->slide+1:1;
+        if(c->slide>=12)style(g,STYLE_SLIDE);
+    }else c->slide=1;
+    c->hits++;c->peg_x=p->x;c->peg_y=p->y;
     if(p->color!=1){
-        if(g->last_color_hit && g->shot_hits-g->last_color_hit<=2){
-            float dx=p->x-g->last_color_x,dy=p->y-g->last_color_y,d=dx*dx+dy*dy;
+        if(c->color_hit && c->hits-c->color_hit<=3){
+            float dx=p->x-c->color_x,dy=p->y-c->color_y,d=dx*dx+dy*dy;
             float span=(RIGHT-LEFT)/3.0f;
             if(d>=4*span*span)style(g,STYLE_SUPERLONG);
             else if(d>=span*span)style(g,STYLE_LONG);
         }
-        g->last_color_hit=g->shot_hits+1;g->last_color_x=p->x;g->last_color_y=p->y;
+        c->color_hit=c->hits;c->color_x=p->x;c->color_y=p->y;
     }
     if(g->flip_pending){g->flip_pending=0;if(++g->flip_hits>=4)style(g,STYLE_FLIPPER);}
 }
@@ -319,18 +321,28 @@ static void activate_power(Game *g,int power,Peg *p,float nx) {
         if(!g->orange)style(g,STYLE_MULTI);
         for(int j=0;j<2;j++) if(!g->extra[j].active) {
             float side=nx<0?1.0f:-1.0f;
-            g->extra[j]=(ExtraBall){clampf(p->x+side*(p->r+BALL_R+1),LEFT+BALL_R,RIGHT-BALL_R),p->y,side*135.0f,-35.0f,1};break;
+            g->extra[j]=(ExtraBall){clampf(p->x+side*(p->r+BALL_R+1),LEFT+BALL_R,RIGHT-BALL_R),p->y,side*135.0f,-35.0f,1};
+            g->contact[j+1]=(StyleContact){0};g->extra_portal[j]=0;break;
         }
         break;
     case 2:g->pyramid+=5;break;
-    case 3:
-        for(int j=0;j<g->n;j++) {
-            Peg *q=&g->peg[j];float u=q->x-p->x,v=q->y-p->y;
-            if(u*u+v*v<45*45 && q->alive && !q->hit && q->color){
-                score_peg(g,q);if(q->color==3)g->power_hits++;
+    case 3: {
+        /* Newly lit green pegs trigger a second blast. The hit flag is
+         * set before enqueuing, so a peg cannot enqueue twice. */
+        int queue[MAX_PEGS],head=0,tail=1;
+        queue[0]=(int)(p-g->peg);
+        while(head<tail){
+            Peg *center=&g->peg[queue[head++]];
+            for(int j=0;j<g->n;j++){
+                Peg *q=&g->peg[j];float u=q->x-center->x,v=q->y-center->y;
+                if(u*u+v*v<45*45 && q->alive && !q->hit && q->color){
+                    score_peg(g,q);
+                    if(q->color==3){g->power_hits++;if(tail<MAX_PEGS)queue[tail++]=j;}
+                }
             }
         }
         break;
+    }
     case 4:g->flippers+=3;break;
     case 5:g->spooky++;break;
     case 6: {
@@ -517,14 +529,15 @@ void game_tick(Game *g,float dt) {
     g->bucket_vx=clampf((g->bucket-old_bucket)/dt,-250,250);
     update_motion(g,dt);
     if(!g->flying) return;
-    g->elapsed+=dt;g->portal_cooldown-=dt;
+    g->elapsed+=dt;g->portal_cooldown-=dt;g->ball_slot=0;
     if(g->primary_active) g->primary_active=step_ball(g,dt);
-    float x=g->x,y=g->y,vx=g->vx,vy=g->vy;
+    float x=g->x,y=g->y,vx=g->vx,vy=g->vy,portal=g->portal_cooldown;
     for(int i=0;i<2;i++) if(g->extra[i].active) {
         ExtraBall *b=&g->extra[i];g->x=b->x;g->y=b->y;g->vx=b->vx;g->vy=b->vy;
-        int active=step_ball(g,dt);
+        g->ball_slot=i+1;g->portal_cooldown=g->extra_portal[i]-dt;
+        int active=step_ball(g,dt);g->extra_portal[i]=g->portal_cooldown;
         *b=(ExtraBall){g->x,g->y,g->vx,g->vy,active};
     }
-    g->x=x;g->y=y;g->vx=vx;g->vy=vy;
+    g->x=x;g->y=y;g->vx=vx;g->vy=vy;g->portal_cooldown=portal;g->ball_slot=0;
     if(!g->primary_active && !g->extra[0].active && !g->extra[1].active) finish(g);
 }

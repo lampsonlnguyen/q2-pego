@@ -256,6 +256,23 @@ int main(int argc,char **argv) {
     assert(styles.style_mask&(1u<<STYLE_LONG));
     assert(styles.style_points==25000 && styles.shot_score<25000);
     game_reset(&styles);assert(styles.style_last==-1 && !styles.style_mask && !styles.catch_streak);
+    /* Two distant hits made by different balls cannot create a long shot. */
+    game_reset(&styles);game_fire(&styles);
+    styles.x=100;styles.y=95;styles.vx=0;styles.vy=100;
+    styles.extra[0]=(ExtraBall){200,95,0,100,1};
+    game_tick(&styles,1.0f/120);
+    assert(styles.peg[0].hit && styles.peg[1].hit);
+    assert(!(styles.style_mask&(1u<<STYLE_LONG)));
+    /* A green peg hit by Space Blast propagates its own blast. */
+    static Game chain;
+    chain.master=3;chain.n=4;
+    chain.peg[0]=(Peg){.x=100,.y=100,.r=5,.color=3};
+    chain.peg[1]=(Peg){.x=140,.y=100,.r=5,.color=3};
+    chain.peg[2]=(Peg){.x=180,.y=100,.r=5,.color=2};
+    chain.peg[3]=(Peg){.x=290,.y=100,.r=5,.color=2};
+    game_reset(&chain);game_fire(&chain);chain.x=100;chain.y=95;chain.vx=0;chain.vy=100;
+    game_tick(&chain,1.0f/120);
+    assert(chain.power_hits==2 && chain.peg[2].hit && !chain.peg[3].hit && chain.orange==1);
     Audio empty;
     assert(!audio_decode(&empty,0,0));
     static uint8_t bad_audio[7233];
