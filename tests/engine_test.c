@@ -60,7 +60,8 @@ int main(int argc,char **argv) {
     const char *save="build/test-progress.txt",*temp="build/test-progress.tmp";
     remove(save);assert(progress_load(save)==0);
     assert(progress_save(save,temp,3) && progress_load(save)==3);
-    assert(!progress_save(save,temp,STAGE_COUNT) && progress_load(save)==3);
+    assert(progress_save(save,temp,STAGE_COUNT) && progress_load(save)==STAGE_COUNT);
+    assert(!progress_save(save,temp,STAGE_COUNT+1) && progress_load(save)==STAGE_COUNT);
     remove(save);
     Catalog cat;
     const char cfg[]="Stage\n{\nLevel: A, \"A title\"\n/* Level: ignored, Hidden */\nLevel: B\n}\nStage\n{\nLevel: C, Third\n}\n";
@@ -147,6 +148,36 @@ int main(int argc,char **argv) {
     assert(brick_geometry(&geom,brick,sizeof brick));
     assert(geom.color==2 && geom.x==100 && geom.y==200 && geom.length==40 && geom.thickness==20);
     brick[37]=9;assert(!brick_geometry(&geom,brick,sizeof brick));
+    /* Exercise all ten powers on isolated synthetic boards. */
+    static Game power;
+    for(int master=0;master<10;master++) {
+        memset(&power,0,sizeof power);power.master=master;power.n=3;
+        power.peg[0]=(Peg){.x=187,.y=70,.r=5,.color=3};
+        power.peg[1]=(Peg){.x=207,.y=70,.r=5,.color=2};
+        power.peg[2]=(Peg){.x=90,.y=160,.r=5,.color=2};
+        game_reset(&power);game_fire(&power);power.x=187;power.y=65;power.vx=0;power.vy=100;
+        game_tick(&power,1.0f/120);
+        assert(power.power_hits==1 && power.peg[0].hit);
+        switch(master){
+        case 0:assert(power.guide_next==1);break;
+        case 1:assert(power.extra[0].active);break;
+        case 2:assert(power.pyramid==5);break;
+        case 3:case 6:assert(power.peg[1].hit && !power.peg[2].hit);break;
+        case 4:assert(power.flippers==3);break;
+        case 5:assert(power.spooky==1);break;
+        case 7:assert(power.spin_result>=1 && power.spin_result<=4 && power.spin_timer>0);break;
+        case 8:assert(power.fire_next==1 && !power.fireball);break;
+        case 9:assert(power.zen==1);break;
+        }
+    }
+    power.flying=0;power.zen=1;power.angle=.1f;game_fire(&power);
+    assert(power.flying && power.zen==0 && fabs_(power.angle-.1f)<=.076f);
+    power.flying=0;power.fire_next=1;game_fire(&power);assert(power.fireball && power.fire_cap && !power.fire_next);
+    game_reset(&power);power.flippers=3;game_fire(&power);game_flip(&power,1);
+    for(int i=0;i<10;i++)game_tick(&power,1.0f/120);
+    assert(power.flip_lift>.9f);game_flip(&power,0);
+    for(int i=0;i<10;i++)game_tick(&power,1.0f/120);
+    assert(power.flip_lift<.1f);
     Audio empty;
     assert(!audio_decode(&empty,0,0));
     static uint8_t bad_audio[7233];

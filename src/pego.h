@@ -28,6 +28,9 @@ typedef struct {
     ExtraBall extra[2];
     int master,primary_active,caught,bonus,pyramid,power_hits;
     int obstacles,mover_count,shot_base,shot_hits,spooky,fireball,blast,flower;
+    int flippers,flip_down,zen,fire_next,fire_cap,triple,hat,spin_result,last_power;
+    float flip_lift,spin_timer,zen_shift;
+    unsigned rng;
     float portal_cooldown;
     LevelMover movers[LEVEL_MOVERS];
 } Game;
@@ -42,5 +45,8 @@ int decode_atlas(uint32_t *out,const uint8_t *data,unsigned len);
 int decode_bg(uint32_t *out,const uint8_t *data,unsigned len);
 void game_reset(Game *g);
 void game_fire(Game *g);
+void game_fire_preview(Game *g);
+void game_flip(Game *g,int down);
+void flipper_edge(const Game *g,int side,float *x1,float *y1,float *x2,float *y2);
 void game_tick(Game *g,float dt);
 #endif

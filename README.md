@@ -1,6 +1,6 @@
 # Q2 Pego
 
-Native, resource-based Peggle recreation for Q2 Pod. Supply your own original iPod `Peggle (v1.1).ipg`; the project does not include the original executable or proprietary artwork/audio. The current 0.13.0-alpha enables **all 55 original adventure layouts**, in their original order, with saved progression.
+Native, resource-based Peggle recreation for Q2 Pod. Supply your own original iPod `Peggle (v1.1).ipg`; the project does not include the original executable or proprietary artwork/audio. The current 0.14.0-alpha enables **all 55 original adventure layouts**, in their original order, with saved progression.
 
 ## Install
 
@@ -14,7 +14,7 @@ Wheel aims; Previous/Next fine-adjusts aim; Centre shoots; Play pauses; Return g
 - Version-aware parser for round pegs, curved/straight bricks, lines, polygons, nested portals and linked motion controllers. All 55 original level files decode; authored colors and positions are retained, with deterministic filling of missing target colors.
 - Generic collision and movement simulation using the decoded original geometry and motion parameters. Portal destinations are resolved by original object reference.
 - Original atlas art, background, character portraits, round pegs, launcher, ball, bucket, fever art and available named moving obstacles (pole, fishbumper, spinthing, cobratreats).
-- Reconstructed powers: Super Guide, Multiball, Pyramid, Space Blast, Spooky Ball, Flower Power and Fireball. Shot scoring multiplies hit values by the number of pegs hit; free-ball thresholds are 25,000, 75,000 and 125,000.
+- All ten reconstructed powers, including Claude's Centre-button flippers, Warren's four Lucky Spin outcomes with original wheel artwork, and a bounded Zen Ball next-shot search. Final chapter allows selection from the ten original portraits; completing the final board persists completion. Original activation cues for every Master and Ode to Joy on the last orange target. Shot scoring multiplies hit values by the number of pegs hit; free-ball thresholds are 25,000, 75,000 and 125,000.
 - Original PCM effects decoded at runtime. Optional prepared music is played through a bounded ALSA stream.
 - Q2 framebuffer and controls adapted from [Q2-Zuma](https://github.com/lampsonlnguyen/q2-zuma) and Challenger Deep; GPL-3.0 and upstream notices retained.
 
@@ -39,4 +39,4 @@ The format and gameplay loader were verified against all 55 original files (5,89
 
 ## Remaining fidelity work
 
-This is an alpha, not a complete original-engine port. Claude's Flippers, Warren's Lucky Spin, Master Hu's Zen Ball, final chapter character choice, original special logic, some named obstacle artwork, exact brick shape/physics, special bonus rules, UI and sound fidelity are unfinished. Physics, movement interpolation, portals and implemented powers are reconstructed; no encrypted iPod executable is run. Real Q2 hardware compatibility and performance still require testing. Report pego.log and firmware version with failures.
+This is an alpha, not a complete original-engine port. Original special logic, some named obstacle artwork, exact brick shape/physics, special bonus rules, UI and sound fidelity are unfinished. Physics, movement interpolation, portals and implemented powers are reconstructed; no encrypted iPod executable is run. The remaining mechanics and power timing are guided by the original IPG tutorials and the public [Peggle game specification](https://patents.google.com/patent/US8128476B1/en). Exact flipper shapes, Lucky Spin animation/probabilities, Magic Hat artwork and Zen search differ from the original. Real Q2 hardware compatibility and performance still require testing. Report pego.log and firmware version with failures.

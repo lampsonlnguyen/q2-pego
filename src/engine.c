@@ -36,7 +36,7 @@ int prepare_adventure(Game *g,int master,unsigned seed) {
             g->peg[blue[next_seed(&seed)%(unsigned)n]].color=color;need--;
         }
     }
-    g->master=master;game_reset(g);return 1;
+    g->master=master>=0 && master<10?master:0;g->rng=seed;game_reset(g);return 1;
 }
 /* Fixed 64 x 110-byte directory. Payloads follow in entry order.
  * The board entry is GL_RGBA / GL_UNSIGNED_SHORT_4_4_4_4. */
@@ -106,14 +106,48 @@ void game_reset(Game *g) {
     g->balls=12;g->score=0;g->shot_score=0;g->flying=0;g->outcome=0;
     g->primary_active=0;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);
     g->pyramid=0;g->power_hits=0;g->spooky=g->fireball=g->blast=g->flower=0;g->portal_cooldown=0;g->shot_base=g->shot_hits=0;
+    g->flippers=g->flip_down=g->zen=g->fire_next=g->fire_cap=g->triple=g->hat=g->spin_result=0;
+    g->flip_lift=g->spin_timer=g->zen_shift=0;g->last_power=-1;
+    if(!g->rng)g->rng=0x70656767u;
     g->guide=0;g->guide_next=0;g->angle=0;g->clock=0;g->elapsed=0;g->bucket=187.5f;
 }
-void game_fire(Game *g) {
+void game_fire_preview(Game *g) {
     if(g->flying || g->outcome || !g->balls) return;
     g->balls--;g->flying=1;g->primary_active=1;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);g->shot_score=0;g->elapsed=0;g->guide_next=0;g->power_hits=0;
-    g->shot_base=g->shot_hits=0;g->portal_cooldown=0;
+    g->shot_base=g->shot_hits=0;g->portal_cooldown=0;g->spin_result=0;g->spin_timer=0;
+    g->last_power=-1;g->fireball=g->fire_next>0;g->fire_cap=g->fireball;
+    if(g->fire_next>0)g->fire_next--;
     g->x=SHOOT_X;g->y=SHOOT_Y;
     g->vx=fsin(g->angle)*155.0f;g->vy=fcos(g->angle)*155.0f;
+}
+/* Bounded next-shot search. Preview uses the very same physics, but never
+ * recursively invokes Zen. Scratch storage is static (Q2 stack is limited).
+ * Search range and weights are reconstructed, not original binary code. */
+void game_fire(Game *g) {
+    if(g->flying || g->outcome || !g->balls)return;
+    g->zen_shift=0;
+    if(g->zen>0) {
+        static Game trial;
+        float original=g->angle,best=original;
+        int value=-1;
+        g->zen--;
+        static const float offset[]={0,-.025f,.025f,-.05f,.05f,-.075f,.075f};
+        for(unsigned i=0;i<sizeof offset/sizeof offset[0];i++) {
+            trial=*g;trial.angle=clampf(original+offset[i],-1.36f,1.36f);
+            game_fire_preview(&trial);
+            for(int t=0;t<720 && trial.flying;t++)game_tick(&trial,1.0f/120);
+            int score=trial.score-g->score+trial.shot_score+(g->orange-trial.orange)*3000+trial.caught*4000;
+            if(score>value){value=score;best=trial.angle;}
+        }
+        g->angle=best;g->zen_shift=best-original;
+    }
+    game_fire_preview(g);
+}
+void game_flip(Game *g,int down) {g->flip_down=!!down;}
+void flipper_edge(const Game *g,int side,float *x1,float *y1,float *x2,float *y2) {
+    *x1=side<0?LEFT+5:RIGHT-5;*y1=BOTTOM-12;
+    float a=.34f-1.05f*g->flip_lift;
+    *x2=*x1-side*43*fcos(a);*y2=*y1+43*fsin(a);
 }
 static void finish(Game *g) {
     if(!g->orange) {
@@ -122,7 +156,10 @@ static void finish(Game *g) {
     if(g->orange)g->balls+=(g->shot_score>=25000)+(g->shot_score>=75000)+(g->shot_score>=125000);
     g->score+=g->shot_score;g->shot_score=0;
     for(int i=0;i<g->n;i++) if(g->peg[i].hit) {g->peg[i].alive=0;g->peg[i].hit=0;}
-    g->flying=0;g->spooky=g->fireball=0;
+    g->flying=0;g->spooky=g->fireball=g->fire_cap=0;g->flip_down=0;
+    if(g->flippers>0)g->flippers--;
+    if(g->triple>0)g->triple--;
+    if(g->hat>0)g->hat--;
     if(g->pyramid>0) g->pyramid--;
     if(g->guide>0) g->guide--;
     if(g->guide_next) g->guide+=3*g->guide_next;
@@ -159,7 +196,66 @@ static void score_peg(Game *g,Peg *p) {
     if(p->color==2)g->orange--;
     int mult=g->orange<=3?10:g->orange<=6?5:g->orange<=10?3:g->orange<=15?2:1;
     g->shot_base+=(p->color==4?500:p->color==2?100:10)*mult;
-    g->shot_hits++;g->shot_score=g->shot_base*g->shot_hits;
+    g->shot_hits++;g->shot_score=g->shot_base*g->shot_hits*(g->triple?3:1);
+}
+static void activate_power(Game *g,int power,Peg *p,float nx) {
+    g->last_power=power;
+    switch(power) {
+    case 0:g->guide_next++;break;
+    case 1:
+        for(int j=0;j<2;j++) if(!g->extra[j].active) {
+            float side=nx<0?1.0f:-1.0f;
+            g->extra[j]=(ExtraBall){clampf(p->x+side*(p->r+BALL_R+1),LEFT+BALL_R,RIGHT-BALL_R),p->y,side*135.0f,-35.0f,1};break;
+        }break;
+    case 2:g->pyramid+=5;break;
+    case 3:
+        for(int j=0;j<g->n;j++) {
+            Peg *q=&g->peg[j];float u=q->x-p->x,v=q->y-p->y;
+            if(u*u+v*v<45*45)score_peg(g,q);
+        }break;
+    case 4:g->flippers+=3;break;
+    case 5:g->spooky++;break;
+    case 6: {
+        int n=(g->orange+4)/5;
+        while(n-->0) {
+            int best=-1;float dist=1e20f;
+            for(int j=0;j<g->n;j++) {
+                Peg *q=&g->peg[j];float dx=q->x-p->x,dy=q->y-p->y,d=dx*dx+dy*dy;
+                if(q->color==2 && q->alive && !q->hit && d<dist){dist=d;best=j;}
+            }
+            if(best>=0)score_peg(g,&g->peg[best]);
+        }break;
+    }
+    case 7: {
+        unsigned spin=next_seed(&g->rng)>>16;
+        g->spin_result=1+(int)(spin%4);g->spin_timer=.9f;
+        if(g->spin_result==1)g->balls++;
+        else if(g->spin_result==2){g->triple+=2;g->shot_score=g->shot_base*g->shot_hits*3;}
+        else if(g->spin_result==3)g->hat+=2;
+        else {
+            int other=(int)((next_seed(&g->rng)>>16)%9);if(other>=7)other++;
+            activate_power(g,other,p,nx);
+        }
+        break;
+    }
+    case 8:g->fire_next++;break;
+    case 9:g->zen++;break;
+    default:break;
+    }
+}
+static void bounce_flippers(Game *g) {
+    if(!g->flippers || !g->orange || g->y<BOTTOM-55)return;
+    for(int side=-1;side<=1;side+=2) {
+        float x1,y1,x2,y2;flipper_edge(g,side,&x1,&y1,&x2,&y2);
+        float ux=x2-x1,uy=y2-y1;
+        float t=clampf(((g->x-x1)*ux+(g->y-y1)*uy)/(ux*ux+uy*uy),0,1);
+        float cx=x1+t*ux,cy=y1+t*uy,dx=g->x-cx,dy=g->y-cy,r=BALL_R+3;
+        if(dx*dx+dy*dy>=r*r || dy>1 || g->vy<0)continue;
+        g->y=cy-r;
+        if(g->flip_down) {g->vy=-235;g->vx=-side*(70+80*t);}
+        else {g->vy=-fabs_(g->vy)*.65f;g->vx-=side*25;}
+        break;
+    }
 }
 static int polygon_contact(const Peg *p,float x,float y,float *cx,float *cy) {
     float co=fcos(p->angle),si=fsin(p->angle),best=BALL_R*BALL_R;
@@ -195,7 +291,10 @@ static int step_ball(Game *g,float dt) {
             continue;
         }
         if(p->kind && !p->collidable)continue;
-        float dx=g->x-p->x,dy=g->y-p->y,r=p->r+BALL_R;
+        float dx=g->x-p->x,dy=g->y-p->y,r=p->r+BALL_R*(g->fireball?1.3f:1);
+        if(g->hat && p->color && !p->hit && dx*dx+(dy-8)*(dy-8)<(p->r+7)*(p->r+7)) {
+            score_peg(g,p);if(p->color==3){g->power_hits++;activate_power(g,g->master,p,dx<0?-1:1);}
+        }
         float cx=p->x,cy=p->y;
         if(p->kind==2 || p->kind==3) {
             if(!polygon_contact(p,g->x,g->y,&cx,&cy))continue;
@@ -233,30 +332,18 @@ static int step_ball(Game *g,float dt) {
             score_peg(g,p);
             if(p->color==3) {
                 g->power_hits++;
-                if(g->master==1) {
-                    for(int j=0;j<2;j++) if(!g->extra[j].active) {
-                        float side=nx<0?1.0f:-1.0f;
-                        g->extra[j]=(ExtraBall){clampf(p->x+side*(p->r+BALL_R+1),LEFT+BALL_R,RIGHT-BALL_R),p->y,side*135.0f,-35.0f,1};
-                        break;
-                    }
-                } else if(g->master==2) g->pyramid+=5;
-                else if(g->master==3) {
-                    for(int j=0;j<g->n;j++) {Peg *q=&g->peg[j];float u=q->x-p->x,v=q->y-p->y;
-                        if(u*u+v*v<45*45)score_peg(g,q);}
-                } else if(g->master==5) g->spooky++;
-                else if(g->master==6) {
-                    int n=(g->orange+4)/5;
-                    while(n-->0)for(int j=0;j<g->n;j++)if(g->peg[j].color==2 && g->peg[j].alive && !g->peg[j].hit){score_peg(g,&g->peg[j]);break;}
-                } else if(g->master==8)g->fireball=1;
-                else if(g->master==0)g->guide_next++;
+                activate_power(g,g->master,p,nx);
             }
         }
     }
-    bounce_pyramid(g);
+    bounce_pyramid(g);bounce_flippers(g);
+    if(g->fire_cap && g->orange && g->vy>0 && g->y>=BOTTOM-12 && g->y<BOTTOM && fabs_(g->x-g->bucket)<25) {
+        g->y=BOTTOM-13;g->vy=-200;g->fire_cap=0;
+    }
     float speed2=g->vx*g->vx+g->vy*g->vy;
     if(speed2>330.0f*330.0f) {float f=330.0f/fsqrt(speed2);g->vx*=f;g->vy*=f;}
     if(g->y>=BOTTOM-BALL_R || g->elapsed>=18.0f) {
-        if(g->spooky && g->orange && g->elapsed<18.0f && fabs_(g->x-g->bucket)>=25.0f) {g->spooky--;g->y=TOP+BALL_R;g->vy=fabs_(g->vy);return 1;}
+        if(g->spooky && g->orange && g->elapsed<18.0f) {g->spooky--;g->y=TOP+BALL_R;g->vy=fabs_(g->vy);return 1;}
         if(!g->orange) g->bonus+=fever_bonus(g->x);
         else if(g->y>=BOTTOM-BALL_R && fabs_(g->x-g->bucket)<25.0f) g->caught++;
         return 0;
@@ -265,6 +352,8 @@ static int step_ball(Game *g,float dt) {
 }
 void game_tick(Game *g,float dt) {
     if(!(dt>0 && dt<=0.02f) || g->outcome) return;
+    if(g->spin_timer>0){g->spin_timer-=dt;return;}
+    g->flip_lift=clampf(g->flip_lift+(g->flip_down?1:-1)*dt*16,0,1);
     g->clock+=dt;if(g->clock>1000.0f) g->clock-=1000.0f;
     g->bucket=187.5f+109.0f*fsin(g->clock*1.55f);
     if(g->pyramid) g->bucket=clampf(g->bucket,LEFT+49,RIGHT-49);
