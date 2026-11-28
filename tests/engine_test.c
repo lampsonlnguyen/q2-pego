@@ -101,6 +101,29 @@ int main(int argc,char **argv) {
     pyramid.x=LEFT+5;pyramid.y=BOTTOM;pyramid.vy=100;game_tick(&pyramid,1.0f/120);
     assert(!pyramid.flying && pyramid.pyramid==4);
     game_reset(&pyramid);assert(!pyramid.pyramid);
+    /* Round motion uses phase from the file and resets to the saved pose. */
+    motion.peg[0]=(Peg){.x=120,.y=100,.initial_x=120,.initial_y=100,
+        .pivot_x=100,.pivot_y=100,.period=1,.rotating=2,.color=2,.motion_radius=20};
+    game_reset(&motion);
+    for(int i=0;i<30;i++) game_tick(&motion,1.0f/120);
+    assert(fabs_(motion.peg[0].x-100)<.5f && fabs_(motion.peg[0].y-80)<.5f);
+    motion.peg[0].rotating=3;motion.peg[0].motion_height=6;
+    game_reset(&motion);
+    for(int i=0;i<15;i++) game_tick(&motion,1.0f/120);
+    assert(fabs_(motion.peg[0].x-114.142f)<.5f && fabs_(motion.peg[0].y-94)<.5f);
+    game_reset(&motion);assert(motion.peg[0].motion_phase==0 && motion.peg[0].x==120);
+    /* Exercise the moving-record decoder with synthetic round-peg records. */
+    static uint8_t mv[27+96*46];
+    mv[23]=96;
+    for(int i=0;i<96;i++) {
+        uint8_t *p=mv+27+i*46;
+        p[0]=1;p[4]=5;p[8]=0xec;p[12]=i<25?2:1;p[13]=2;p[14]=1;p[18]=3;
+        putf(p+19,300);putf(p+23,250);p[27]=0xe8;p[28]=3;
+        p[29]=2;p[30]=0x20;p[31]=45;
+        putf(p+33,345);putf(p+37,250);p[41]=0x11;putf(p+42,10);
+    }
+    assert(parse_level(&motion,mv,sizeof mv) && motion.n==96 && motion.peg[0].rotating==2);
+    mv[27+30]=0;assert(!parse_level(&motion,mv,sizeof mv));
     Audio empty;
     assert(!audio_decode(&empty,0,0));
     static uint8_t bad_audio[7233];
@@ -119,10 +142,11 @@ int main(int argc,char **argv) {
             p=zip_read(z,name,&n);assert(parse_level(&g,p,n));free(p);
             snprintf(name,sizeof name,"%.25s.tex",cat.level[i].stem);
             p=zip_read(z,name,&n);assert(decode_bg(rgb,p,n));free(p);
-            const int counts[]={96,93,97,98,102,112,101,106,101,116,100}, oranges[]={25,25,24,25,25,25,22,25,11,25,25};
+            const int counts[]={96,93,97,98,102,112,101,106,101,116,100,100,108}, oranges[]={25,25,24,25,25,25,22,28,11,25,25,25,25};
             assert(g.n==counts[i] && g.orange==oranges[i]);
             if(i==9) {int moving=0;for(int j=0;j<g.n;j++) moving+=g.peg[j].rotating;assert(moving==54);}
-            assert(prepare_adventure(&g,cat.level[i].chapter,(unsigned)i+1) && g.orange==25);
+            if(i==11 || i==12) {int moving=0;for(int j=0;j<g.n;j++) moving+=g.peg[j].rotating==(i==11?3:2);assert(moving==(i==11?15:8));}
+            assert(prepare_adventure(&g,cat.level[i].chapter,(unsigned)i+1) && g.orange==(oranges[i]>25?oranges[i]:25));
             printf("Level %d: %d pegs/bricks, %d orange\n",i+1,g.n,g.orange);
         }
         Audio audio;

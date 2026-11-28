@@ -34,9 +34,31 @@ int parse_level(Game *g,const uint8_t *data,unsigned len) {
         unsigned type=le32(p+4);
         float x=0,y=0,r=0,half=0,angle=0,arc_radius=0,arc_sweep=0;
         int c=0,rotating=0;
-        float px=0,py=0,period=0;
+        float px=0,py=0,period=0,phase=0,motion_radius=0,motion_height=0;
         if(type==5 && le32(p+8)==0xe4 && size>=27 && size<=29) {
             c=p[12];x=read_float(p+size-12);y=read_float(p+size-8);r=read_float(p+size-4);
+        } else if(type==5 && le32(p+8)==0xec && size>=46 && size<=53) {
+            /* Round peg motion types 3 (circle) and 4 (figure eight).
+             * Position at the stored phase is also present in the record. */
+            unsigned a=p[13]==2?14:15;
+            if(le32(p+a)!=1 || (p[a+4]!=3 && p[a+4]!=4)) return 0;
+            unsigned mode=p[a+4],ms=p[a+13]|(unsigned)p[a+14]<<8;
+            unsigned flag=p[a+15],end=size-13;
+            if(ms<100 || ms>10000 || p[a+16]!=0x20 || p[size-5]!=0x11) return 0;
+            if(mode==3 && (flag==2 || flag==6)) {
+                if(end!=a+19+(flag==6?4:0)) return 0;
+            } else if(mode==4 && (flag==0x12 || flag==0x16)) {
+                if(end!=a+21+(flag==0x16?4:0)) return 0;
+                unsigned h=a+19+(flag==0x16?4:0);
+                motion_height=(p[h]|(unsigned)p[h+1]<<8)*.5f;
+            } else return 0;
+            c=p[12];px=read_float(p+a+5);py=read_float(p+a+9);
+            motion_radius=p[a+17]|(unsigned)p[a+18]<<8;
+            if(flag&4) phase=read_float(p+a+19);
+            if(!(px>=0 && px<=650 && py>=0 && py<=540 && motion_radius>=1 &&
+                 motion_radius<=400 && motion_height<=200 && phase>=0 && phase<=1)) return 0;
+            period=ms*.001f;x=read_float(p+end);y=read_float(p+end+4);
+            r=read_float(p+size-4);rotating=mode==3?2:3;
         } else if(type==6 && p[8]==0xec && p[9]==24 && (size==86 || size==89 || size==90)) {
             /* Owl circular motion records: source pivot, duration in ms,
              * saved position and curve tail. Initial pose is retained.
@@ -84,10 +106,8 @@ int parse_level(Game *g,const uint8_t *data,unsigned len) {
             unsigned tag=p[k+10],tail=size-k;
             if(!((tag==0x13 && tail==28) ||
                  ((tag==0x91 || tag==0x92 || tag==0x93) && tail==32) ||
-                 (tag==0x9a && tail==33))) return 0;
-            unsigned ci=k-2;
-            if(p[ci]==0x22 || p[ci]==0x2a || p[ci]==0x82) {if(ci<=start) return 0;ci--;}
-            c=p[ci];x=read_float(p+k+2);y=read_float(p+k+6);
+                 ((tag==0x9a || tag==0x9b) && tail==33))) return 0;
+            c=p[start];x=read_float(p+k+2);y=read_float(p+k+6);
             float sweep=read_float(p+size-(tag==0x13?16:20));
             float thickness=tag==0x13?20.0f:read_float(p+size-16);
             arc_radius=read_float(p+size-12);
@@ -107,6 +127,7 @@ int parse_level(Game *g,const uint8_t *data,unsigned len) {
         peg->arc_radius=arc_radius*0.444f;peg->arc_sweep=arc_sweep;
         peg->rotating=rotating;peg->pivot_x=LEFT+px*.444f;peg->pivot_y=TOP+py*.444f;
         peg->initial_x=peg->x;peg->initial_y=peg->y;peg->initial_angle=angle;peg->period=period;
+        peg->initial_phase=peg->motion_phase=phase;peg->motion_radius=motion_radius*.444f;peg->motion_height=motion_height*.444f;
         orange+=c==2;count++;i=j;
     }
     if(count!=expected || g->n<50 || orange<1 || orange>35) return 0;
@@ -132,7 +153,7 @@ static unsigned next_seed(unsigned *s) {
 int prepare_adventure(Game *g,int master,unsigned seed) {
     int orange=0,green=0;
     for(int i=0;i<g->n;i++) {orange+=g->peg[i].color==2;green+=g->peg[i].color==3;}
-    if(orange>25) return 0;
+    /* Some authored boards specify more than 25; preserve those targets. */
     for(int color=2;color<=3;color++) {
         int need=color==2?25-orange:master==1||master==2?2-green:0;
         while(need>0) {
@@ -188,6 +209,14 @@ static void update_motion(Game *g,float dt) {
     for(int i=0;i<g->n;i++) {
         Peg *p=&g->peg[i];
         if(!p->rotating) continue;
+        if(p->rotating>=2) {
+            p->motion_phase+=dt/p->period;
+            if(p->motion_phase>=1) p->motion_phase-=1;
+            float a=p->motion_phase*TAU;
+            p->x=p->pivot_x+p->motion_radius*fcos(a);
+            p->y=p->pivot_y-(p->rotating==3?p->motion_height*fsin(2*a):p->motion_radius*fsin(a));
+            continue;
+        }
         float a=wrap_pi(p->angle+TAU*dt/p->period);
         float phase=a-p->initial_angle,co=fcos(phase),si=fsin(phase);
         float x=p->initial_x-p->pivot_x,y=p->initial_y-p->pivot_y;
@@ -198,7 +227,7 @@ void game_reset(Game *g) {
     g->orange=0;
     for(int i=0;i<g->n;i++) {
         g->peg[i].alive=1;g->peg[i].hit=0;g->orange+=g->peg[i].color==2;
-        if(g->peg[i].rotating) {g->peg[i].x=g->peg[i].initial_x;g->peg[i].y=g->peg[i].initial_y;g->peg[i].angle=g->peg[i].initial_angle;}
+        if(g->peg[i].rotating) {g->peg[i].x=g->peg[i].initial_x;g->peg[i].y=g->peg[i].initial_y;g->peg[i].angle=g->peg[i].initial_angle;g->peg[i].motion_phase=g->peg[i].initial_phase;}
     }
     g->balls=12;g->score=0;g->shot_score=0;g->flying=0;g->outcome=0;
     g->primary_active=0;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);
