@@ -346,7 +346,7 @@ int game_main(void) {
     archive=zip_open("Peggle (v1.1).ipg");
     if(!archive) archive=zip_open("Peggle.ipg");
     unsigned n=0;
-    uint8_t *bank=zip_read(archive,"texturebank_en.dat",&n);
+    uint8_t *bank=archive?zip_read(archive,"texturebank_en.dat",&n):0;
     atlas_ok=decode_atlas(atlas,bank,n);
     fever_ok=decode_sheet(fever,bank,n,"images/fever_en.png",256,256);
     menu_ok=decode_sheet(menu_bg,bank,n,"images/background.png",320,240);
@@ -362,9 +362,9 @@ int game_main(void) {
     font_ok=decode_sheet(small_font,bank,n,"images/SmallFont_en.png",145,220);
     score_ok=decode_sheet(score_font,bank,n,"images\\scorefont.png",198,28);
     ui_ok=decode_sheet(ui_art,bank,n,"images/ui_en.png",512,128);free(bank);
-    n=0;bank=zip_read(archive,"_base.lev",&n);
+    n=0;bank=archive?zip_read(archive,"_base.lev",&n):0;
     int dev_ok=decode_devices(&devices,bank,n);free(bank);logf_("Original base devices: %s",dev_ok?"ready":"fallback");
-    n=0;bank=zip_read(archive,"stages_en.cfg",&n);
+    n=0;bank=archive?zip_read(archive,"stages_en.cfg",&n):0;
     int ok=catalog_parse(&catalog,bank,n);free(bank);
     ok=ok && catalog.count==CATALOG_MAX && load_stage(0);
     if(!ok) {
@@ -436,7 +436,7 @@ int game_main(void) {
                         else if(catalog.level[stage].tip[0]){selecting=3;snd_music_stop();}
                         else start_music();
                     } else if(g.outcome>0){selecting=1;selection=stage;snd_music_stop();}
-                    else game_reset(&g);
+                    else {game_reset(&g);snd_music_pause(0);}
                 }
                 else if(g.spin_timer>0)g.spin_timer=0;
                 else if(g.flying){if(g.flippers && !g.flip_down)cue(CUE_FLIP);game_flip(&g,1);}

@@ -1,4 +1,4 @@
-.PHONY: all check platform clean audit
+.PHONY: all check platform clean audit solve
 UPSTREAM := 7c1107880171d9d08d1e9891305a4192a1552a1b
 all: platform
 	sh build.sh
@@ -14,9 +14,15 @@ check: platform
 	build/format-test $(if $(IPG),"$(IPG)")
 	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/smoke.c src/*.c build/platform/gfx.c build/platform/zip.c -lm -o build/smoke-test
 	python3 tests/smoke.py $(if $(IPG),"$(IPG)")
+	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/solve.c src/engine.c src/level_runtime.c src/level_data.c src/geometry.c src/catalog.c build/platform/gfx.c build/platform/zip.c -lm -o build/solve-test
+	build/solve-test
 audit: platform
 	test -n "$(IPG)"
 	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/level_audit.c src/engine.c src/level_runtime.c src/level_data.c src/geometry.c src/catalog.c build/platform/gfx.c build/platform/zip.c -lm -o build/level-audit
 	build/level-audit "$(IPG)"
+solve: platform
+	test -n "$(IPG)"
+	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/solve.c src/engine.c src/level_runtime.c src/level_data.c src/geometry.c src/catalog.c build/platform/gfx.c build/platform/zip.c -lm -o build/solve-test
+	build/solve-test "$(IPG)" $(if $(TRIES),$(TRIES),2)
 clean:
 	rm -rf build dist
