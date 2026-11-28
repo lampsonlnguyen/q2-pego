@@ -347,7 +347,7 @@ static void draw(void) {
         int q=duel.active==1&&!duel.finished?g.score+g.shot_score:duel.player[1].score;
         snprintf(label,sizeof label,"P1 %d   %s %d",p+(game_mode==2?challenge_total:0),duel.local?"P2":"CPU",q+(game_mode==2?duel_cpu_total:0));
         game_label(label,187,295,1,0xffffff);
-    }else draw_score(g.score+g.shot_score+(game_mode==2?challenge_total:0),187,301);
+    }else draw_score(g.score+g.shot_score+g.style_points+(game_mode==2?challenge_total:0),187,301);
     if(game_mode==2){
         const Challenge *rule=&challenges.entry[challenge_pick];
         if(rule->count>1 || rule->score){
@@ -460,6 +460,9 @@ static void draw(void) {
             if(sim.shot_score>0 && !g.guide) break;
         }
         if(g.guide) game_label("SUPER GUIDE",187,65,1,0x69ff96);
+    }
+    if(g.style_time>0 && g.style_last>=0 && !g.outcome){
+        rect(94,250,187,20,0x142741,210);game_label(game_style_name(&g),187,255,1,0xffd37c);
     }
     if(g.spin_timer>0 && !g.outcome) {
         darken(128);

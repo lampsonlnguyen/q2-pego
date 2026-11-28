@@ -3,7 +3,7 @@
 #define PEGO_DUEL_H
 #include "pego.h"
 typedef struct {
-    int master,balls,score,guide,pyramid,flippers,zen,fire_next,triple,hat;
+    int master,balls,score,guide,pyramid,flippers,zen,fire_next,triple,hat,catch_streak;
 } DuelPlayer;
 typedef struct {
     DuelPlayer player[2];

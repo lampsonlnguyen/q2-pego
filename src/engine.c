@@ -118,6 +118,7 @@ static void update_motion(Game *g,float dt) {
         p->x=p->pivot_x+x*co-y*si;p->y=p->pivot_y+x*si+y*co;p->angle=a;
     }
 }
+int game_multiplier(const Game *g){return g->orange<=3?10:g->orange<=6?5:g->orange<=10?3:g->orange<=15?2:1;}
 int game_goal_left(const Game *g){return g->clear_all?g->remaining:g->orange;}
 void game_reset(Game *g) {
     g->orange=0;g->remaining=0;
@@ -129,6 +130,7 @@ void game_reset(Game *g) {
         g->peg[i].alive=1;g->peg[i].hit=0;g->orange+=g->peg[i].color==2;g->remaining+=g->peg[i].color!=0;
         if(g->peg[i].rotating) {g->peg[i].x=g->peg[i].initial_x;g->peg[i].y=g->peg[i].initial_y;g->peg[i].angle=g->peg[i].initial_angle;g->peg[i].motion_phase=g->peg[i].initial_phase;}
     }
+    g->style_points=g->catch_streak=g->fever_landings=0;g->style_last=-1;g->style_time=0;g->style_mask=0;
     g->start_orange=g->orange;
     g->balls=g->start_balls?g->start_balls:12;g->score=0;g->shot_score=0;g->flying=0;g->outcome=0;
     g->primary_active=0;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);
@@ -141,6 +143,8 @@ void game_reset(Game *g) {
 void game_fire_preview(Game *g) {
     if(g->flying || g->outcome || !g->balls) return;
     g->shot_orange_start=g->orange;
+    g->style_points=g->last_color_hit=g->last_peg_hit=g->slide_count=g->rim_hit=g->pyramid_hit=g->hot_hit=g->flip_pending=g->flip_hits=g->fever_after=g->fever_landings=0;
+    g->style_mask=0;g->style_last=-1;g->style_time=0;
     g->balls--;g->flying=1;g->primary_active=1;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);g->shot_score=0;g->elapsed=0;g->guide_next=0;g->power_hits=0;
     g->shot_base=g->shot_hits=0;g->portal_cooldown=0;g->spin_result=0;g->spin_timer=0;
     g->last_power=-1;g->fireball=g->fire_next>0;g->fire_cap=g->fireball;
@@ -188,8 +192,37 @@ void flipper_edge(const Game *g,int side,float *x1,float *y1,float *x2,float *y2
     float a=.34f-1.05f*g->flip_lift;
     *x2=*x1-side*43*fcos(a);*y2=*y1+43*fsin(a);
 }
+/* Style awards are a separate ledger: never use them for free-ball thresholds. */
+static void style(Game *g,int id) {
+    static const int normal[STYLE_COUNT]={5000,25000,50000,25000,25000,25000,100000,50000,50000,50000,25000,100000,10000,25000,10000,25000,25000};
+    static const int duel[STYLE_COUNT]={2500,5000,10000,5000,5000,5000,10000,5000,5000,0,5000,10000,5000,5000,2500,5000,0};
+    if(id<0 || id>=STYLE_COUNT || (g->style_mask&(1u<<id)))return;
+    int points=g->duel?duel[id]:normal[id];if(!points)return;
+    g->style_mask|=1u<<id;g->style_points+=points;g->style_last=id;g->style_time=1.8f;
+}
+const char *game_style_name(const Game *g) {
+    static const char *names[STYLE_COUNT]={"FREE BALL SKILLZ","LONG SHOT","SUPER LONG SHOT","KICK THE BUCKET","LUCKY BOUNCE","MAD SKILLZ","CRAZY MAD SKILLZ","EXTREME SLIDE","ORANGE ATTACK","COOL CLEAR","MULTIBALL MADNESS","FREE BALL FRENZY","PYRAMID PICKUP","FLIPPER MANIAC","HAT TRICK","HOT STUFF","DOUBLE POWER"};
+    static const char *double_name[]={"DOUBLE GUIDE","TRIPLE PLAY","PYRAMID PILEUP","BIG BANG","FLIP OUT","SPOOKTACULAR","PETAL TO THE METAL","SPIN AGAIN","GREAT BALLS OF FIRE","ZEN MANIAC"};
+    if(g->style_last==STYLE_DOUBLE && g->master>=0 && g->master<10)return double_name[g->master];
+    return g->style_last>=0 && g->style_last<STYLE_COUNT?names[g->style_last]:"";
+}
 static void finish(Game *g) {
+    if(g->caught && g->shot_hits==1)style(g,STYLE_FREEBALL);
+    if(g->caught && g->shot_hits){
+        if(g->caught>1)style(g,STYLE_FRENZY);
+        if(g->rim_hit && g->elapsed-g->rim_time>.35f)style(g,STYLE_LUCKY);
+        if(g->pyramid_hit)style(g,STYLE_PYRAMID);
+        if(g->hot_hit)style(g,STYLE_HOT);
+        if(g->hat)style(g,STYLE_HAT);
+    }
+    if(g->caught){g->catch_streak++;if(g->catch_streak==5 && g->shot_hits)style(g,STYLE_MAD);
+        if(g->catch_streak==10 && g->shot_hits)style(g,STYLE_CRAZY);
+    }else g->catch_streak=0;
+    if(g->shot_orange_start>=5 && g->shot_orange_start-g->orange>=(g->shot_orange_start*4+4)/5)style(g,STYLE_ORANGE);
+    if(g->power_hits>=2)style(g,STYLE_DOUBLE);
+    if(!g->remaining && g->fever_after && g->shot_hits>1)style(g,STYLE_CLEAR);
     if(!game_goal_left(g)) {
+        if(!g->duel && !g->remaining)g->bonus=g->fever_landings*100000;
         g->shot_score+=g->bonus+g->balls*(g->duel?5000:10000);
     } else if(g->duel){
         int thresholds=(g->shot_score>=25000)+(g->shot_score>=75000)+(g->shot_score>=125000);
@@ -199,7 +232,8 @@ static void finish(Game *g) {
         g->balls+=g->caught;
         g->balls+=(g->shot_score>=25000)+(g->shot_score>=75000)+(g->shot_score>=125000);
     }
-    g->score+=g->shot_score;
+    g->score+=g->shot_score+g->style_points;
+    g->style_points=0;
     if(g->duel && g->orange==g->shot_orange_start)g->score-=g->score/4;
     g->shot_score=0;
     for(int i=0;i<g->n;i++) if(g->peg[i].hit) {g->peg[i].alive=0;g->peg[i].hit=0;}
@@ -240,7 +274,7 @@ static void bounce_pyramid(Game *g) {
         float v=g->vx*nx+g->vy*ny;
         if(v>=0) continue;
         g->x=cx+nx*(r+.1f);g->y=cy+ny*(r+.1f);
-        g->vx-=2.0f*v*nx;g->vy-=2.0f*v*ny;
+        g->vx-=2.0f*v*nx;g->vy-=2.0f*v*ny;g->pyramid_hit=1;
         if(g->vy>-65) g->vy=-65;
         break;
     }
@@ -248,17 +282,41 @@ static void bounce_pyramid(Game *g) {
 static void score_peg(Game *g,Peg *p) {
     if(!p->alive || !p->color || p->hit)return;
     p->hit=1;
-    if(p->color==2)g->orange--;
+    int was_fever=!game_goal_left(g);
+    if(p->color==2){g->orange--;if(!g->orange && g->rim_hit)style(g,STYLE_KICK);}
     g->remaining--;
-    int mult=g->orange<=3?10:g->orange<=6?5:g->orange<=10?3:g->orange<=15?2:1;
-    g->shot_base+=(p->color==4?500:p->color==2?100:10)*mult;
+    if(was_fever)g->fever_after=1;
+    int mult=game_multiplier(g);
+    g->shot_base+=was_fever?(p->color==4?10000:1000):(p->color==4?500:p->color==2?100:10)*mult;
     g->shot_hits++;g->shot_score=g->shot_base*g->shot_hits*(g->triple?3:1);
+}
+/* Direct contacts only: area powers must not manufacture travel-based style shots.
+ * Distances use the board width; slide uses close successive contact centers. */
+static void direct_style(Game *g,const Peg *p) {
+    if(p->hit || !p->color)return;
+    if(g->last_peg_hit){
+        float dx=p->x-g->last_peg_x,dy=p->y-g->last_peg_y;
+        g->slide_count=dx*dx+dy*dy<=16*16?g->slide_count+1:1;
+        if(g->slide_count>=12)style(g,STYLE_SLIDE);
+    }else g->slide_count=1;
+    g->last_peg_hit=1;g->last_peg_x=p->x;g->last_peg_y=p->y;
+    if(p->color!=1){
+        if(g->last_color_hit && g->shot_hits-g->last_color_hit<=2){
+            float dx=p->x-g->last_color_x,dy=p->y-g->last_color_y,d=dx*dx+dy*dy;
+            float span=(RIGHT-LEFT)/3.0f;
+            if(d>=4*span*span)style(g,STYLE_SUPERLONG);
+            else if(d>=span*span)style(g,STYLE_LONG);
+        }
+        g->last_color_hit=g->shot_hits+1;g->last_color_x=p->x;g->last_color_y=p->y;
+    }
+    if(g->flip_pending){g->flip_pending=0;if(++g->flip_hits>=4)style(g,STYLE_FLIPPER);}
 }
 static void activate_power(Game *g,int power,Peg *p,float nx) {
     g->last_power=power;
     switch(power) {
     case 0:g->guide_next++;break;
     case 1:
+        if(!g->orange)style(g,STYLE_MULTI);
         for(int j=0;j<2;j++) if(!g->extra[j].active) {
             float side=nx<0?1.0f:-1.0f;
             g->extra[j]=(ExtraBall){clampf(p->x+side*(p->r+BALL_R+1),LEFT+BALL_R,RIGHT-BALL_R),p->y,side*135.0f,-35.0f,1};break;
@@ -268,7 +326,9 @@ static void activate_power(Game *g,int power,Peg *p,float nx) {
     case 3:
         for(int j=0;j<g->n;j++) {
             Peg *q=&g->peg[j];float u=q->x-p->x,v=q->y-p->y;
-            if(u*u+v*v<45*45)score_peg(g,q);
+            if(u*u+v*v<45*45 && q->alive && !q->hit && q->color){
+                score_peg(g,q);if(q->color==3)g->power_hits++;
+            }
         }
         break;
     case 4:g->flippers+=3;break;
@@ -316,14 +376,14 @@ static void bounce_flippers(Game *g) {
                 float qx=ax+t*ux,qy=ay+t*uy,dx=g->x-qx,dy=g->y-qy;
                 if(dx*dx+dy*dy<best && dy<=1){best=dx*dx+dy*dy;bx=qx;by=qy;found=1;}
             }
-            if(found && g->vy>=0){g->x=bx;g->y=by-BALL_R-.1f;g->vy=g->flip_down?-235:-fabs_(g->vy)*.65f;g->vx-=side*(g->flip_down?120:25);return;}
+            if(found && g->vy>=0){g->x=bx;g->y=by-BALL_R-.1f;g->vy=g->flip_down?-235:-fabs_(g->vy)*.65f;g->vx-=side*(g->flip_down?120:25);g->flip_pending=1;return;}
             continue;
         }
         float ux=x2-x1,uy=y2-y1;
         float t=clampf(((g->x-x1)*ux+(g->y-y1)*uy)/(ux*ux+uy*uy),0,1);
         float cx=x1+t*ux,cy=y1+t*uy,dx=g->x-cx,dy=g->y-cy,r=BALL_R+3;
         if(dx*dx+dy*dy>=r*r || dy>1 || g->vy<0)continue;
-        g->y=cy-r;
+        g->y=cy-r;g->flip_pending=1;
         if(g->flip_down) {g->vy=-235;g->vx=-side*(70+80*t);}
         else {g->vy=-fabs_(g->vy)*.65f;g->vx-=side*25;}
         break;
@@ -407,7 +467,7 @@ static int step_ball(Game *g,float dt) {
             if(v<0) {g->vx-=1.8f*v*nx;g->vy-=1.8f*v*ny;}
         }
         if(p->color && !p->hit) {
-            score_peg(g,p);
+            direct_style(g,p);score_peg(g,p);
             if(p->color==3) {
                 g->power_hits++;
                 activate_power(g,g->master,p,nx);
@@ -415,14 +475,30 @@ static int step_ball(Game *g,float dt) {
         }
     }
     bounce_pyramid(g);bounce_flippers(g);
+    /* Bucket rim has two solid edges, leaving the original catch width open.
+     * Resolve against a moving surface rather than a stationary wall. */
+    if(game_goal_left(g) && g->vy>0 && g->y>BOTTOM-18 && g->y<BOTTOM-3){
+        float half=g->devices.ready?g->devices.bucket_half:25.0f;
+        for(int side=-1;side<=1;side+=2){
+            float cx=g->bucket+side*half,cy=BOTTOM-7;
+            float dx=g->x-cx,dy=g->y-cy,rr=BALL_R+2,d2=dx*dx+dy*dy;
+            if(d2>=rr*rr || dy>0)continue;
+            float d=fsqrt(d2),nx=d>.01f?dx/d:0,ny=d>.01f?dy/d:-1;
+            float v=(g->vx-g->bucket_vx)*nx+g->vy*ny;
+            if(v>=0)continue;
+            g->x=cx+nx*(rr+.1f);g->y=cy+ny*(rr+.1f);
+            g->vx-=1.8f*v*nx;g->vy-=1.8f*v*ny;
+            g->rim_hit=1;g->rim_time=g->elapsed;break;
+        }
+    }
     if(g->fire_cap && game_goal_left(g) && g->vy>0 && g->y>=BOTTOM-12 && g->y<BOTTOM && fabs_(g->x-g->bucket)<25) {
-        g->y=BOTTOM-13;g->vy=-200;g->fire_cap=0;
+        g->y=BOTTOM-13;g->vy=-200;g->fire_cap=0;g->hot_hit=1;
     }
     float speed2=g->vx*g->vx+g->vy*g->vy;
     if(speed2>330.0f*330.0f) {float f=330.0f/fsqrt(speed2);g->vx*=f;g->vy*=f;}
     if(g->y>=BOTTOM-BALL_R || g->elapsed>=18.0f) {
         if(g->spooky && game_goal_left(g) && g->elapsed<18.0f) {g->spooky--;g->y=TOP+BALL_R;g->vy=fabs_(g->vy);return 1;}
-        if(!game_goal_left(g)) g->bonus+=game_fever_bonus(g,g->x)/(g->duel?2:1);
+        if(!game_goal_left(g)) {g->fever_landings++;g->bonus+=game_fever_bonus(g,g->x)/(g->duel?2:1);}
         else if(g->y>=BOTTOM-BALL_R && fabs_(g->x-g->bucket)<(g->devices.ready?g->devices.bucket_half:25.0f)) g->caught++;
         return 0;
     }
@@ -432,10 +508,13 @@ void game_tick(Game *g,float dt) {
     if(!(dt>0 && dt<=0.02f) || g->outcome) return;
     if(g->spin_timer>0){g->spin_timer-=dt;return;}
     g->flip_lift=clampf(g->flip_lift+(g->flip_down?1:-1)*dt*16,0,1);
+    if(g->style_time>0)g->style_time-=dt;
+    float old_bucket=g->bucket;
     g->clock+=dt;if(g->clock>1000.0f) g->clock-=1000.0f;
     if(g->devices.ready)g->bucket=g->devices.bucket_x+g->devices.bucket_radius*fcos(TAU*(g->devices.bucket_phase+g->clock/g->devices.bucket_period));
     else g->bucket=187.5f+109.0f*fsin(g->clock*1.55f);
     if(g->pyramid) g->bucket=clampf(g->bucket,LEFT+49,RIGHT-49);
+    g->bucket_vx=clampf((g->bucket-old_bucket)/dt,-250,250);
     update_motion(g,dt);
     if(!g->flying) return;
     g->elapsed+=dt;g->portal_cooldown-=dt;

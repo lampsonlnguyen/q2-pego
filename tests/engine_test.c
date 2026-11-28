@@ -241,6 +241,21 @@ int main(int argc,char **argv) {
     assert(duel_series_result(0,3,1,0,0,100,200)==1);
     assert(duel_series_result(2,3,1,300,400,201,100)==2);
     assert(duel_series_result(2,3,1,300,400,200,100)==-1);
+    /* Style points never contribute toward extra-ball thresholds. */
+    static Game styles;
+    styles.n=2;styles.peg[0]=(Peg){.x=100,.y=100,.r=5,.color=2};
+    styles.peg[1]=(Peg){.x=200,.y=100,.r=5,.color=2};
+    game_reset(&styles);game_fire(&styles);
+    styles.shot_hits=1;styles.shot_score=21000;styles.caught=1;
+    styles.primary_active=0;game_tick(&styles,1.0f/120);
+    assert(!styles.flying && styles.balls==12 && styles.score==26000);
+    assert(styles.style_last==STYLE_FREEBALL && !styles.style_points);
+    game_reset(&styles);game_fire(&styles);
+    styles.x=100;styles.y=95;styles.vx=0;styles.vy=100;game_tick(&styles,1.0f/120);
+    styles.x=200;styles.y=95;styles.vx=0;styles.vy=100;game_tick(&styles,1.0f/120);
+    assert(styles.style_mask&(1u<<STYLE_LONG));
+    assert(styles.style_points==25000 && styles.shot_score<25000);
+    game_reset(&styles);assert(styles.style_last==-1 && !styles.style_mask && !styles.catch_streak);
     Audio empty;
     assert(!audio_decode(&empty,0,0));
     static uint8_t bad_audio[7233];

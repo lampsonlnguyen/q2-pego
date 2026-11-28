@@ -5,12 +5,12 @@ static unsigned roll(unsigned *s){*s=*s*1664525u+1013904223u;return *s>>16;}
 static void store(DuelPlayer *p,const Game *g){
     p->master=g->master;p->balls=g->balls;p->score=g->score;
     p->guide=g->guide;p->pyramid=g->pyramid;p->flippers=g->flippers;
-    p->zen=g->zen;p->fire_next=g->fire_next;p->triple=g->triple;p->hat=g->hat;
+    p->zen=g->zen;p->fire_next=g->fire_next;p->triple=g->triple;p->hat=g->hat;p->catch_streak=g->catch_streak;
 }
 static void restore(Game *g,const DuelPlayer *p){
     g->master=p->master;g->balls=p->balls;g->score=p->score;
     g->guide=p->guide;g->pyramid=p->pyramid;g->flippers=p->flippers;
-    g->zen=p->zen;g->fire_next=p->fire_next;g->triple=p->triple;g->hat=p->hat;
+    g->zen=p->zen;g->fire_next=p->fire_next;g->triple=p->triple;g->hat=p->hat;g->catch_streak=p->catch_streak;
     g->outcome=0;g->angle=0;g->flip_down=0;g->flip_lift=0;
 }
 void duel_init(Duel *d,Game *g,int first,int second,int difficulty,int local,unsigned seed){

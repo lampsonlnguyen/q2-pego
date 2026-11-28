@@ -12,6 +12,9 @@
 #define SHOOT_Y 45.0f
 #define BALL_R 3.6f
 typedef struct { float x,y,vx,vy; int active; } ExtraBall;
+enum {STYLE_FREEBALL,STYLE_LONG,STYLE_SUPERLONG,STYLE_KICK,STYLE_LUCKY,
+    STYLE_MAD,STYLE_CRAZY,STYLE_SLIDE,STYLE_ORANGE,STYLE_CLEAR,STYLE_MULTI,
+    STYLE_FRENZY,STYLE_PYRAMID,STYLE_FLIPPER,STYLE_HAT,STYLE_HOT,STYLE_DOUBLE,STYLE_COUNT};
 typedef struct { float x,y,angle,lift; int count; LevelPoint point[LEVEL_POINTS]; } FlipperDef;
 typedef struct { int ready; float bucket_x,bucket_radius,bucket_period,bucket_phase,bucket_half;
     float fever_x[5]; int fever_score[5]; FlipperDef flipper[2]; } BoardDevices;
@@ -36,6 +39,11 @@ typedef struct {
     int obstacles,mover_count,shot_base,shot_hits,spooky,fireball,blast,flower;
     int start_balls,start_orange,clear_all,remaining;
     int duel,duel_bucket,shot_orange_start;
+    int style_points,style_last,catch_streak,fever_landings;
+    unsigned style_mask;
+    float style_time,last_color_x,last_color_y,last_peg_x,last_peg_y,rim_time;
+    int last_color_hit,last_peg_hit,slide_count,rim_hit,pyramid_hit,hot_hit,flip_pending,flip_hits,fever_after;
+    float bucket_vx;
     int flippers,flip_down,zen,fire_next,fire_cap,triple,hat,spin_result,last_power;
     float flip_lift,spin_timer,zen_shift;
     unsigned rng;
@@ -63,4 +71,6 @@ void game_flip(Game *g,int down);
 void flipper_edge(const Game *g,int side,float *x1,float *y1,float *x2,float *y2);
 void game_tick(Game *g,float dt);
 int game_goal_left(const Game *g);
+const char *game_style_name(const Game *g);
+int game_multiplier(const Game *g);
 #endif

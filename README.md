@@ -1,6 +1,6 @@
 # Q2 Pego
 
-Native, resource-based Peggle recreation for Q2 Pod. Supply your own original iPod `Peggle (v1.1).ipg`; the project does not include the original executable or proprietary artwork/audio. The current 0.18.0-alpha enables **all 55 original adventure layouts**, in their original order, with saved progression.
+Native, resource-based Peggle recreation for Q2 Pod. Supply your own original iPod `Peggle (v1.1).ipg`; the project does not include the original executable or proprietary artwork/audio. The current 0.19.0-alpha enables **all 55 original adventure layouts**, in their original order, with saved progression.
 
 ## Install
 
@@ -56,3 +56,6 @@ Host game-loop CI now checks Adventure, Quick Play and a synthetic 35-orange cha
 Duel Mode supports CPU (Easy, Normal, Hard, Master) or local pass-and-play, unlocked after the first five Adventure boards. Each player has five balls and independent power state; both use the same pegs. Missing orange costs 25% of the active player's score. Bucket catches and thresholds give points rather than normal free balls. Fever bins and unused-ball bonuses are halved. CPU aims through bounded sampling of the same physics, with more candidates at higher difficulty. Named and random opponents and cumulative three-board duel results use original trophy definitions. Bucket escalation (+5,000 each catch), threshold awards (+2,500 each), AI search/aim timing and ties are reconstructed choices. See the public [game specification](https://patents.google.com/patent/US8128476B1/en), Duel Mode and Scoring. Real-device performance and full private-IPG challenge playthroughs remain unverified.
 
 Duel smoke coverage drives the standalone menu, first player shot, pause/resume, automatic CPU turn, and exit using a synthetic board. Adventure progress must remain unchanged.
+
+### Gameplay fidelity pass (0.19)
+Style awards now use a separate ledger, with normal/duel values based on the published Peggle specification. Implemented catch, distance, consecutive catch, slide, orange attack, clear and power-dependent detectors, HUD recognition, and independent duel catch streaks. Ultra Extreme Fever uses 100,000 per landed ball outside Duel. The original bucket has moving rim collisions, and Space Blast counts a second green peg caught in the area. Distances, slide proximity, orange-attack fraction, rim geometry and timing are reconstructed heuristics; multi-ball contact sequences still share a shot tracker. This is not a byte-exact physics or style-shot implementation. Regression tests verify that style points cannot earn extra balls and that direct long shots award style separately.
