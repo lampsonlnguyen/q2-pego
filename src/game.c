@@ -3,6 +3,7 @@
 #include "audio.h"
 #include "music.h"
 #include "progress.h"
+#include "catalog.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,7 +24,9 @@ static void start_music(void) {
     else snd_music_stop();
 }
 static void cue(int id) {if(sound_ok) snd_play(&audio.cue[id],190,0,0);}
-static const char *titles[]={"Peggleland","Slip and Slide","Bjorn's Gazebo","Das Bucket","Snow Day"};
+static Catalog catalog;
+static uint32_t menu_bg[320*240];
+static int menu_ok;
 static const uint32_t colors[]={0,0x2979e6,0xff8d24,0x36cc6e,0xd75ced};
 
 static void load_best(void) {
@@ -41,14 +44,15 @@ static void save_best(void) {
     }
 }
 static int load_stage(int s) {
-    char name[32];unsigned n=0;
-    snprintf(name,sizeof name,"level%d.lev",s+1);
+    char name[48];unsigned n=0;
+    if(s<0 || s>=STAGE_COUNT || s>=catalog.count) return 0;
+    snprintf(name,sizeof name,"%s.lev",catalog.level[s].stem);
     uint8_t *p=zip_read(archive,name,&n);
     int ok=parse_level(&g,p,n);free(p);
-    snprintf(name,sizeof name,"level%d.tex",s+1);n=0;
+    snprintf(name,sizeof name,"%s.tex",catalog.level[s].stem);n=0;
     p=zip_read(archive,name,&n);ok=ok && decode_bg(bg,p,n);free(p);
     if(!ok) return 0;
-    stage=s;
+    stage=s;g.master=catalog.level[s].chapter;
     for(int y=0;y<VIEW_H;y++) for(int x=0;x<VIEW_W;x++) {
         uint32_t c=0x081424;
         if(x>=LEFT && x<RIGHT && y>=TOP && y<BOTTOM)
@@ -106,14 +110,18 @@ static void draw_fever(void) {
     }
 }
 static void draw_select(void) {
-    fill(0x081424);
+    if(menu_ok) {
+        for(int y=0;y<VIEW_H;y++) for(int x=0;x<VIEW_W;x++) fb[y*VIEW_W+x]=menu_bg[(y*240/VIEW_H)*320+x*320/VIEW_W];
+        darken(96);
+    } else fill(0x081424);
     ui_label("PEGO - ADVENTURE",187,32,2,0xffd37c);
     ui_label("SELECT LEVEL",187,58,1,0xffffff);
-    for(int i=0;i<STAGE_COUNT;i++) {
-        int y=81+i*34;
+    int first=clampi(selection-2,0,catalog.count-5);
+    for(int i=first;i<catalog.count && i<first+5;i++) {
+        int y=81+(i-first)*34;
         if(i==selection) rect(51,y-5,273,28,0x305276,256);
         char label[64];
-        snprintf(label,sizeof label,"%d. %s%s",i+1,titles[i],i>unlocked?" - LOCKED":"");
+        snprintf(label,sizeof label,"%d. %.32s%s",i+1,catalog.level[i].title,i>=STAGE_COUNT?" - TBD":i>unlocked?" - LOCKED":"");
         ui_label(label,187,y+3,1,i>unlocked?0x8495aa:0xffffff);
     }
     ui_label(music_enabled?"PLAY: MUSIC ON":"PLAY: MUSIC OFF",187,263,1,0xffd37c);
@@ -160,8 +168,14 @@ static void draw(void) {
         disc((int)SHOOT_X,(int)SHOOT_Y,6,0x253a57,256);
     }
     if(g.flying) {
-        if(atlas_ok) board_cell(224,347,10,10,g.x,g.y,0.9f,0);
-        else disc((int)g.x,(int)g.y,4,0xf9fafb,256);
+        if(g.primary_active) {
+            if(atlas_ok) board_cell(224,347,10,10,g.x,g.y,0.9f,0);
+            else disc((int)g.x,(int)g.y,4,0xf9fafb,256);
+        }
+        for(int i=0;i<2;i++) if(g.extra[i].active) {
+            if(atlas_ok) board_cell(224,347,10,10,g.extra[i].x,g.extra[i].y,0.9f,0);
+            else disc((int)g.extra[i].x,(int)g.extra[i].y,4,0xf9fafb,256);
+        }
     }
     else if(!g.outcome) {
         Game sim=g;game_fire(&sim);
@@ -175,9 +189,9 @@ static void draw(void) {
     if(paused || g.outcome<0 || (g.outcome>0 && now_us()-won_at>=1800000)) {
         darken(170);rect(63,107,249,105,0x142741,256);
         ui_label(paused?"PAUSED":g.outcome>0?"EXTREME FEVER!":"OUT OF BALLS",187,119,2,0xffd37c);
-        ui_label(paused?"CENTRE / PLAY TO RESUME":g.outcome>0&&stage<4?"CENTRE FOR NEXT LEVEL":"CENTRE TO PLAY AGAIN",187,157,1,0xffffff);
+        ui_label(paused?"CENTRE / PLAY TO RESUME":g.outcome>0&&stage+1<STAGE_COUNT?"CENTRE FOR NEXT LEVEL":"CENTRE TO PLAY AGAIN",187,157,1,0xffffff);
         ui_label("RETURN TO LEVEL SELECT",187,180,1,0xffffff);
-        ui_label(titles[stage],187,195,1,0xffd37c);
+        ui_label(catalog.level[stage].title,187,195,1,0xffd37c);
     }
     present(fb);
 }
@@ -187,8 +201,11 @@ int game_main(void) {
     unsigned n=0;
     uint8_t *bank=zip_read(archive,"texturebank_en.dat",&n);
     atlas_ok=decode_atlas(atlas,bank,n);
-    fever_ok=decode_sheet(fever,bank,n,"images/fever_en.png",256,256);free(bank);
-    int ok=load_stage(0);
+    fever_ok=decode_sheet(fever,bank,n,"images/fever_en.png",256,256);
+    menu_ok=decode_sheet(menu_bg,bank,n,"images/background.png",320,240);free(bank);
+    n=0;bank=zip_read(archive,"stages_en.cfg",&n);
+    int ok=catalog_parse(&catalog,bank,n);free(bank);
+    ok=ok && catalog.count==CATALOG_MAX && load_stage(0);
     if(!ok) {
         message("PEGO - IPG REQUIRED","Copy your own Peggle (v1.1).ipg into .pego on the SD card. Centre or Return to exit.");
         while(!quit_asked()) {
@@ -211,13 +228,13 @@ int game_main(void) {
                 if(k=='k' && a && b==K_RETURN) {exit=1;break;}
                 if(k=='w') {
                     wheel_acc+=clampi(a,-200,200);
-                    while(wheel_acc>=12) {selection=clampi(selection-1,0,unlocked);wheel_acc-=12;}
-                    while(wheel_acc<=-12) {selection=clampi(selection+1,0,unlocked);wheel_acc+=12;}
+                    while(wheel_acc>=12) {selection=clampi(selection-1,0,catalog.count-1);wheel_acc-=12;}
+                    while(wheel_acc<=-12) {selection=clampi(selection+1,0,catalog.count-1);wheel_acc+=12;}
                 }
-                if(k=='k' && a && b==K_PREV) selection=clampi(selection-1,0,unlocked);
-                if(k=='k' && a && b==K_NEXT) selection=clampi(selection+1,0,unlocked);
+                if(k=='k' && a && b==K_PREV) selection=clampi(selection-1,0,catalog.count-1);
+                if(k=='k' && a && b==K_NEXT) selection=clampi(selection+1,0,catalog.count-1);
                 if(k=='k' && a && b==K_PLAY) music_enabled=!music_enabled;
-                if(k=='k' && a && b==K_CENTRE) {
+                if(k=='k' && a && b==K_CENTRE && selection<=unlocked && selection<STAGE_COUNT) {
                     if(!load_stage(selection)) {unlocked=selection=0; if(!load_stage(0)) {exit=1;break;}}
                     selecting=0;paused=0;start_music();acc=0;
                 }
@@ -229,7 +246,7 @@ int game_main(void) {
                 if(paused) {paused=0;snd_music_pause(0);}
                 else if(g.outcome>0 && now_us()-won_at<1800000) {continue;}
                 else if(g.outcome) {
-                    if(g.outcome>0 && stage<4) {
+                    if(g.outcome>0 && stage+1<STAGE_COUNT) {
                         if(!load_stage(stage+1)) {message("PEGO","Next level unsupported. Check pego.log.");sleep_us(2000000);exit=1;}
                         else start_music();
                     } else game_reset(&g);
@@ -254,7 +271,7 @@ int game_main(void) {
                 game_tick(&g,1.0f/120);acc-=8333;
                 if(g.orange<orange) cue(CUE_ORANGE);
                 else if(g.shot_score>score) cue(CUE_HIT);
-                if(g.guide_next && !power) cue(CUE_POWER);
+                if(g.guide_next>power) cue(CUE_POWER);
                 if(g.balls>balls) cue(CUE_FREE);
                 if(flying && !g.flying && g.outcome) {
                     if(g.outcome>0) {

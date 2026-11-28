@@ -1,6 +1,6 @@
 # Pego for Q2 Pod
 
-Experimental native C recreation of iPod click-wheel Peggle for Shanling Q2. **0.5.0-alpha: first five adventure boards.** Uses your own IPG at runtime. No original assets or executables are distributed or executed.
+Experimental native C recreation of iPod click-wheel Peggle for Shanling Q2. **0.6.0-alpha: first six adventure boards, full original catalog.** Uses your own IPG at runtime. No original assets or executables are distributed or executed.
 
 ## Porting principles — Challenger Deep architecture
 
@@ -31,8 +31,10 @@ Copy the generated music/ directory along with the card app. Tracks are converte
 
 ## Implementation
 
-- Original first five backgrounds and variable-length round peg / brick records from the IPG. Original RGBA4444 board atlas, used for circular peg sprites, rotating launcher, ball and moving bucket. Original fever atlas renders the five bonus bins and a timed celebration.
-- 12 shots, fixed 120 Hz simulation with gravity and collisions, hit removal at shot end, moving free-ball bucket, score multiplier and simplified guide power.
+- All 55 original adventure entries are parsed at runtime from stages_en.cfg, excluding commented-out alternatives. Original menu background is decoded from the RGB565 texture bank. Unsupported boards are displayed but cannot be launched.
+
+- Original first six backgrounds and variable-length round peg / brick records from the IPG. Original RGBA4444 board atlas, used for circular peg sprites, rotating launcher, ball and moving bucket. Original fever atlas renders the five bonus bins and a timed celebration.
+- 12 shots, fixed 120 Hz simulation with gravity and collisions, hit removal at shot end, moving free-ball bucket, score multiplier and reconstructed Super Guide and Jimmy Lightning Multiball (up to three simultaneous balls).
 - Seven original PCM sound effects decoded at runtime (shoot, hit, orange, free ball, guide, win and loss), using the Q2 ALSA mixer. Audio failure is nonfatal.
 - Local best score; rotated framebuffer and datagram controls adapted from [Q2-Zuma](https://github.com/lampsonlnguyen/q2-zuma) and Challenger Deep. GPL-3.0 and upstream MIT notice retained.
 - 52/40 px list icons and 96 px white alpha pane for Q2 Pod 1.9.6.
@@ -40,6 +42,6 @@ Copy the generated music/ directory along with the card app. Tracks are converte
 
 ## Limitations
 
-Alpha, not a complete remake. Physics, scoring, power, bucket timing and the reconstructed fever animation/bonus are approximations. The first five boards are supported; obstacle records are skipped, bricks use approximate capsule collisions, and character menus and later stages are pending. Music uses desktop preparation; original track mapping and actual device playback remain unverified. Hardware compatibility and performance have not been verified. Report firmware version and pego.log with failures.
+Alpha, not a complete remake. Physics, scoring, power, bucket timing and the reconstructed fever animation/bonus are approximations. The first six boards are targeted; obstacle records are skipped, bricks use approximate capsule collisions, and character menus and later stages are pending. Music uses desktop preparation; original track mapping and actual device playback remain unverified. Hardware compatibility and performance have not been verified. Report firmware version and pego.log with failures.
 
-Next: remaining board UI, scenery collision and additional object formats, expand the catalog, character powers and scoring, validate on real Q2 hardware.
+Next: original fonts and UI atlas, remaining brick and moving object formats, remaining Jimmy Lightning boards and other character powers; validate on real Q2 hardware.

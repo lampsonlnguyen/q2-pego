@@ -60,22 +60,23 @@ int parse_level(Game *g,const uint8_t *data,unsigned len) {
  * The board entry is GL_RGBA / GL_UNSIGNED_SHORT_4_4_4_4. */
 int decode_sheet(uint32_t *out,const uint8_t *data,unsigned len,const char *name,unsigned w,unsigned h) {
     if(!out || !data || !name || len<7040 || !w || !h || w>1024 || h>1024) return 0;
-    unsigned off=7040,board=0;
+    unsigned off=7040,board=0,rgb565=0;
     for(unsigned i=0;i<64;i++) {
         const uint8_t *p=data+i*110;
         unsigned n=le32(p+90);
         if(!p[0]) {if(n) return 0;continue;}
         if(!n || n>len-off) return 0;
         if(memchr(p,0,90) && !strcmp((const char *)p,name)) {
-            if(board || n!=w*h*2 || le32(p+94)!=6408 || le32(p+98)!=32819 || le32(p+102)!=w || le32(p+106)!=h) return 0;
-            board=off;
+            unsigned fmt=le32(p+94),type=le32(p+98);
+            if(board || n!=w*h*2 || !((fmt==6408 && type==32819)||(fmt==6407 && type==33635)) || le32(p+102)!=w || le32(p+106)!=h) return 0;
+            board=off;rgb565=type==33635;
         }
         off+=n;
     }
     if(off!=len || !board) return 0;
     for(unsigned i=0;i<w*h;i++) {
         unsigned v=data[board+i*2] | (unsigned)data[board+i*2+1]<<8;
-        out[i]=((v&15)*17)<<24 | ((v>>12)*17)<<16 | (((v>>8)&15)*17)<<8 | ((v>>4)&15)*17;
+        out[i]=rgb565?(0xff000000u | ((v>>11)*255/31)<<16 | (((v>>5)&63)*255/63)<<8 | (v&31)*255/31):((v&15)*17)<<24 | ((v>>12)*17)<<16 | (((v>>8)&15)*17)<<8 | ((v>>4)&15)*17;
     }
     return 1;
 }
@@ -101,33 +102,30 @@ void game_reset(Game *g) {
         g->peg[i].alive=1;g->peg[i].hit=0;g->orange+=g->peg[i].color==2;
     }
     g->balls=12;g->score=0;g->shot_score=0;g->flying=0;g->outcome=0;
+    g->primary_active=0;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);
     g->guide=0;g->guide_next=0;g->angle=0;g->clock=0;g->elapsed=0;g->bucket=187.5f;
 }
 void game_fire(Game *g) {
     if(g->flying || g->outcome || !g->balls) return;
-    g->balls--;g->flying=1;g->shot_score=0;g->elapsed=0;g->guide_next=0;
+    g->balls--;g->flying=1;g->primary_active=1;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);g->shot_score=0;g->elapsed=0;g->guide_next=0;
     g->x=SHOOT_X;g->y=SHOOT_Y;
     g->vx=fsin(g->angle)*155.0f;g->vy=fcos(g->angle)*155.0f;
 }
-static void finish(Game *g,int caught) {
+static void finish(Game *g) {
     if(!g->orange) {
-        g->shot_score+=fever_bonus(g->x)+g->balls*10000;
-    } else if(caught) g->balls++;
+        g->shot_score+=g->bonus+g->balls*10000;
+    } else g->balls+=g->caught;
     if(g->orange && g->shot_score>=25000) g->balls++;
     g->score+=g->shot_score;g->shot_score=0;
     for(int i=0;i<g->n;i++) if(g->peg[i].hit) {g->peg[i].alive=0;g->peg[i].hit=0;}
     g->flying=0;
     if(g->guide>0) g->guide--;
-    if(g->guide_next) g->guide=3;
+    if(g->guide_next) g->guide+=3*g->guide_next;
     if(!g->orange) g->outcome=1;
     else if(!g->balls) g->outcome=-1;
 }
-void game_tick(Game *g,float dt) {
-    if(!(dt>0 && dt<=0.02f) || g->outcome) return;
-    g->clock+=dt;if(g->clock>1000.0f) g->clock-=1000.0f;
-    g->bucket=187.5f+109.0f*fsin(g->clock*1.55f);
-    if(!g->flying) return;
-    g->elapsed+=dt;g->vy+=210.0f*dt;
+static int step_ball(Game *g,float dt) {
+    g->vy+=210.0f*dt;
     g->x+=g->vx*dt;g->y+=g->vy*dt;
     if(g->x<LEFT+BALL_R) {g->x=LEFT+BALL_R;g->vx=fabs_(g->vx)*0.9f;}
     if(g->x>RIGHT-BALL_R) {g->x=RIGHT-BALL_R;g->vx=-fabs_(g->vx)*0.9f;}
@@ -151,13 +149,41 @@ void game_tick(Game *g,float dt) {
         if(!p->hit) {
             p->hit=1;
             if(p->color==2) g->orange--;
-            if(p->color==3) g->guide_next=1;
+            if(p->color==3) {
+                if(g->master==1) {
+                    for(int j=0;j<2;j++) if(!g->extra[j].active) {
+                        float side=nx<0?1.0f:-1.0f;
+                        g->extra[j]=(ExtraBall){clampf(p->x+side*(p->r+BALL_R+1),LEFT+BALL_R,RIGHT-BALL_R),p->y,side*135.0f,-35.0f,1};
+                        break;
+                    }
+                } else g->guide_next++;
+            }
             int mult=g->orange<=3?10:g->orange<=6?5:g->orange<=10?3:g->orange<=15?2:1;
             g->shot_score+=(p->color==4?500:p->color==2?100:10)*mult;
         }
     }
     float speed2=g->vx*g->vx+g->vy*g->vy;
     if(speed2>330.0f*330.0f) {float f=330.0f/fsqrt(speed2);g->vx*=f;g->vy*=f;}
-    if(g->y>=BOTTOM-BALL_R || g->elapsed>=18.0f)
-        finish(g,g->y>=BOTTOM-BALL_R && fabs_(g->x-g->bucket)<25.0f);
+    if(g->y>=BOTTOM-BALL_R || g->elapsed>=18.0f) {
+        if(!g->orange) g->bonus+=fever_bonus(g->x);
+        else if(g->y>=BOTTOM-BALL_R && fabs_(g->x-g->bucket)<25.0f) g->caught++;
+        return 0;
+    }
+    return 1;
+}
+void game_tick(Game *g,float dt) {
+    if(!(dt>0 && dt<=0.02f) || g->outcome) return;
+    g->clock+=dt;if(g->clock>1000.0f) g->clock-=1000.0f;
+    g->bucket=187.5f+109.0f*fsin(g->clock*1.55f);
+    if(!g->flying) return;
+    g->elapsed+=dt;
+    if(g->primary_active) g->primary_active=step_ball(g,dt);
+    float x=g->x,y=g->y,vx=g->vx,vy=g->vy;
+    for(int i=0;i<2;i++) if(g->extra[i].active) {
+        ExtraBall *b=&g->extra[i];g->x=b->x;g->y=b->y;g->vx=b->vx;g->vy=b->vy;
+        int active=step_ball(g,dt);
+        *b=(ExtraBall){g->x,g->y,g->vx,g->vy,active};
+    }
+    g->x=x;g->y=y;g->vx=vx;g->vy=vy;
+    if(!g->primary_active && !g->extra[0].active && !g->extra[1].active) finish(g);
 }

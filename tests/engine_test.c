@@ -3,6 +3,7 @@
 #include "audio.h"
 #include "music.h"
 #include "progress.h"
+#include "catalog.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -58,8 +59,18 @@ int main(int argc,char **argv) {
     const char *save="build/test-progress.txt",*temp="build/test-progress.tmp";
     remove(save);assert(progress_load(save)==0);
     assert(progress_save(save,temp,3) && progress_load(save)==3);
-    assert(!progress_save(save,temp,5) && progress_load(save)==3);
+    assert(!progress_save(save,temp,STAGE_COUNT) && progress_load(save)==3);
     remove(save);
+    Catalog cat;
+    const char cfg[]="Stage\n{\nLevel: A, \"A title\"\n/* Level: ignored, Hidden */\nLevel: B\n}\nStage\n{\nLevel: C, Third\n}\n";
+    assert(catalog_parse(&cat,(const uint8_t *)cfg,sizeof cfg-1));
+    assert(cat.count==3 && cat.chapters==2 && !strcmp(cat.level[1].title,"B") && cat.level[2].chapter==1);
+    game_reset(&g);g.master=1;g.peg[0].color=3;g.peg[0].x=187;g.peg[0].y=70;g.peg[0].r=5;
+    game_fire(&g);g.x=187;g.y=65;g.vx=0;g.vy=100;game_tick(&g,1.0f/120);
+    assert(g.extra[0].active && g.peg[0].hit);
+    g.y=BOTTOM;game_tick(&g,1.0f/120);assert(g.flying && !g.primary_active);
+    for(int i=0;i<2400 && g.flying;i++)game_tick(&g,1.0f/120);
+    assert(!g.flying);
     Audio empty;
     assert(!audio_decode(&empty,0,0));
     static uint8_t bad_audio[7233];
@@ -71,14 +82,16 @@ int main(int argc,char **argv) {
         static uint32_t atlas[256*512];
         p=zip_read(z,"texturebank_en.dat",&n);assert(decode_atlas(atlas,p,n));
         assert(decode_sheet(atlas,p,n,"images/fever_en.png",256,256));free(p);
-        for(int i=1;i<=5;i++) {
-            snprintf(name,sizeof name,"level%d.lev",i);
+        p=zip_read(z,"stages_en.cfg",&n);assert(catalog_parse(&cat,p,n));free(p);
+        assert(cat.count==55 && cat.chapters==11 && !strcmp(cat.level[5].stem,"Plinko"));
+        for(int i=0;i<STAGE_COUNT;i++) {
+            snprintf(name,sizeof name,"%.25s.lev",cat.level[i].stem);
             p=zip_read(z,name,&n);assert(parse_level(&g,p,n));free(p);
-            snprintf(name,sizeof name,"level%d.tex",i);
+            snprintf(name,sizeof name,"%.25s.tex",cat.level[i].stem);
             p=zip_read(z,name,&n);assert(decode_bg(rgb,p,n));free(p);
-            const int counts[]={96,93,97,98,102}, oranges[]={25,25,24,25,25};
-            assert(g.n==counts[i-1] && g.orange==oranges[i-1]);
-            printf("Level %d: %d pegs/bricks, %d orange\n",i,g.n,g.orange);
+            const int counts[]={96,93,97,98,102,112}, oranges[]={25,25,24,25,25,25};
+            assert(g.n==counts[i] && g.orange==oranges[i]);
+            printf("Level %d: %d pegs/bricks, %d orange\n",i+1,g.n,g.orange);
         }
         Audio audio;
         p=zip_read(z,"soundbank.dat",&n);assert(audio_decode(&audio,p,n));
