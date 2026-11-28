@@ -10,7 +10,7 @@ static float read_float(const uint8_t *p) {
 }
 
 /* Record boundaries are validated against the archive's object count.
- * First five adventure levels use round type 5, brick type 6 and scenery
+ * First nine adventure levels use round type 5, brick type 6 and scenery
  * types 2/3. Scenery is deliberately non-colliding in this alpha. */
 static unsigned le32(const uint8_t *p) {
     return (unsigned)p[0] | (unsigned)p[1]<<8 | (unsigned)p[2]<<16 | (unsigned)p[3]<<24;
@@ -32,18 +32,35 @@ int parse_level(Game *g,const uint8_t *data,unsigned len) {
         unsigned size=j-i;
         const uint8_t *p=data+i;
         unsigned type=le32(p+4);
-        float x=0,y=0,r=0,half=0,angle=0;
+        float x=0,y=0,r=0,half=0,angle=0,arc_radius=0,arc_sweep=0;
         int c=0;
         if(type==5 && le32(p+8)==0xe4 && size>=27 && size<=29) {
             c=p[12];x=read_float(p+size-12);y=read_float(p+size-8);r=read_float(p+size-4);
-        } else if(type==6 && (size==51 || size==54 || size==55) && p[8]==0xe4) {
-            unsigned k=size==51?19:size==54?22:23;
-            if(p[k]!=0x10 || p[k+1]!=8 || (p[k+10]<0x91 || p[k+10]>0x93)) return 0;
-            c=p[size==51?16:20];x=read_float(p+k+2);y=read_float(p+k+6);
-            r=read_float(p+k+12);half=15;
+        } else if(type==6 && p[8]==0xe4 && size>=46 && size<=56) {
+            /* Static curve: optional two float fields (flags 8/16), color
+             * and variant bytes, then 10 08 position and tagged arc geometry.
+             * Decode dimensions from the tail rather than record length. */
+            unsigned flags=p[9];
+            if(flags&~24u || p[10] || p[11]) return 0;
+            unsigned start=12+4*((flags&8)!=0)+4*((flags&16)!=0),k=start+2;
+            while(k<=start+5 && k+11<size && (p[k]!=0x10 || p[k+1]!=8)) k++;
+            if(k>start+5 || k+11>=size || p[k]!=0x10 || p[k+1]!=8) return 0;
+            unsigned tag=p[k+10],tail=size-k;
+            if(!((tag==0x13 && tail==28) ||
+                 ((tag==0x91 || tag==0x92 || tag==0x93) && tail==32) ||
+                 (tag==0x9a && tail==33))) return 0;
+            unsigned ci=k-2;
+            if(p[ci]==0x22 || p[ci]==0x2a || p[ci]==0x82) {if(ci<=start) return 0;ci--;}
+            c=p[ci];x=read_float(p+k+2);y=read_float(p+k+6);
+            float sweep=read_float(p+size-(tag==0x13?16:20));
+            float thickness=tag==0x13?20.0f:read_float(p+size-16);
+            arc_radius=read_float(p+size-12);
             angle=read_float(p+size-8)*(-PI/180.0f)+PI/2;
-            if(!(r>=4 && r<=16 && angle>=-10 && angle<=10)) return 0;
-            r*=0.5f;
+            if(!(sweep>=1 && sweep<=90 && thickness>=2 && thickness<=32 &&
+                 arc_radius>=10 && arc_radius<=400 && angle>=-10 && angle<=10)) return 0;
+            r=thickness*0.5f;
+            arc_sweep=sweep*(PI/360.0f);
+            half=arc_radius*arc_sweep;
         } else if((type==2 && size==29) || (type==3 && size>=30 && size<=256)) {
             count++;i=j;continue;
         } else return 0;
@@ -51,10 +68,43 @@ int parse_level(Game *g,const uint8_t *data,unsigned len) {
         Peg *peg=&g->peg[g->n++];
         peg->x=LEFT+x*0.444f;peg->y=TOP+y*0.444f;
         peg->r=r*0.444f;peg->color=c;peg->half=half*0.444f;peg->angle=angle;
+        peg->arc_radius=arc_radius*0.444f;peg->arc_sweep=arc_sweep;
         orange+=c==2;count++;i=j;
     }
-    if(count!=expected || g->n<50 || orange<20 || orange>35) return 0;
+    if(count!=expected || g->n<50 || orange<1 || orange>35) return 0;
     game_reset(g);return 1;
+}
+/* Shared arc centerline for rendering and collision. Source orientation is
+ * reconstructed from the saved tangent angle; endcaps are rounded. */
+void peg_path(const Peg *p,float t,float *x,float *y) {
+    float u=p->half*t,v=0;
+    if(p->arc_radius>0) {
+        float a=t*p->arc_sweep;
+        u=p->arc_radius*fsin(a);v=p->arc_radius*(1-fcos(a));
+    }
+    float co=fcos(p->angle),si=fsin(p->angle);
+    *x=p->x+u*co-v*si;*y=p->y+u*si+v*co;
+}
+static unsigned next_seed(unsigned *s) {
+    *s=*s*1664525u+1013904223u;return *s;
+}
+/* The original trophy config specifies normal 25 orange. Some boards
+ * preassign fewer colors. Retain all authored colors; fill from blue.
+ * The precise original random selection algorithm is not known. */
+int prepare_adventure(Game *g,int master,unsigned seed) {
+    int orange=0,green=0;
+    for(int i=0;i<g->n;i++) {orange+=g->peg[i].color==2;green+=g->peg[i].color==3;}
+    if(orange>25) return 0;
+    for(int color=2;color<=3;color++) {
+        int need=color==2?25-orange:master==1?2-green:0;
+        while(need>0) {
+            int blue[MAX_PEGS],n=0;
+            for(int i=0;i<g->n;i++) if(g->peg[i].color==1) blue[n++]=i;
+            if(!n) return 0;
+            g->peg[blue[next_seed(&seed)%(unsigned)n]].color=color;need--;
+        }
+    }
+    g->master=master;game_reset(g);return 1;
 }
 /* Fixed 64 x 110-byte directory. Payloads follow in entry order.
  * The board entry is GL_RGBA / GL_UNSIGNED_SHORT_4_4_4_4. */
@@ -136,9 +186,14 @@ static int step_ball(Game *g,float dt) {
         float dx=g->x-p->x,dy=g->y-p->y,r=p->r+BALL_R;
         float cx=p->x,cy=p->y;
         if(p->half>0) {
-            float ux=fcos(p->angle),uy=fsin(p->angle);
-            float t=clampf(dx*ux+dy*uy,-p->half,p->half);
-            cx+=t*ux;cy+=t*uy;dx=g->x-cx;dy=g->y-cy;
+            /* Bound expensive trig to nearby arcs. */
+            float reach=p->half+r;
+            if(dx*dx+dy*dy>reach*reach) continue;
+            float co=fcos(p->angle),si=fsin(p->angle);
+            float u=dx*co+dy*si,v=-dx*si+dy*co;
+            float t=p->arc_radius>0?clampf(fatan2(u,p->arc_radius-v)/p->arc_sweep,-1,1):
+                    clampf(u/p->half,-1,1);
+            peg_path(p,t,&cx,&cy);dx=g->x-cx;dy=g->y-cy;
         }
         float d2=dx*dx+dy*dy;
         if(d2>=r*r) continue;

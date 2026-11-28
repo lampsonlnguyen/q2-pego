@@ -71,6 +71,15 @@ int main(int argc,char **argv) {
     g.y=BOTTOM;game_tick(&g,1.0f/120);assert(g.flying && !g.primary_active);
     for(int i=0;i<2400 && g.flying;i++)game_tick(&g,1.0f/120);
     assert(!g.flying);
+    /* Synthetic arc geometry (not an original game asset). */
+    Peg arc={.x=100,.y=100,.r=4,.half=10,.angle=0,.arc_radius=40,.arc_sweep=.25f};
+    float ax,ay;peg_path(&arc,0,&ax,&ay);assert(fabs_(ax-100)<.01f && fabs_(ay-100)<.01f);
+    peg_path(&arc,1,&ax,&ay);assert(ax>109 && ay>101);
+    peg_path(&arc,-1,&ax,&ay);assert(ax<91 && ay>101);
+    game_reset(&g);g.peg[0].color=1;g.peg[1].color=1;
+    assert(prepare_adventure(&g,1,123) && g.orange==25);
+    int green=0;for(int i=0;i<g.n;i++) green+=g.peg[i].color==3;
+    assert(green==2);
     Audio empty;
     assert(!audio_decode(&empty,0,0));
     static uint8_t bad_audio[7233];
@@ -89,8 +98,9 @@ int main(int argc,char **argv) {
             p=zip_read(z,name,&n);assert(parse_level(&g,p,n));free(p);
             snprintf(name,sizeof name,"%.25s.tex",cat.level[i].stem);
             p=zip_read(z,name,&n);assert(decode_bg(rgb,p,n));free(p);
-            const int counts[]={96,93,97,98,102,112}, oranges[]={25,25,24,25,25,25};
+            const int counts[]={96,93,97,98,102,112,101,106,101}, oranges[]={25,25,24,25,25,25,22,25,11};
             assert(g.n==counts[i] && g.orange==oranges[i]);
+            assert(prepare_adventure(&g,cat.level[i].chapter,(unsigned)i+1) && g.orange==25);
             printf("Level %d: %d pegs/bricks, %d orange\n",i+1,g.n,g.orange);
         }
         Audio audio;

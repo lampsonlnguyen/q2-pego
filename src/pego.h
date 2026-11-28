@@ -11,7 +11,7 @@
 #define SHOOT_Y 45.0f
 #define BALL_R 3.6f
 typedef struct { float x,y,vx,vy; int active; } ExtraBall;
-typedef struct { float x,y,r; int color,hit,alive; float half,angle; } Peg;
+typedef struct { float x,y,r; int color,hit,alive; float half,angle,arc_radius,arc_sweep; } Peg;
 typedef struct {
     Peg peg[MAX_PEGS];
     int n,orange,balls,score,shot_score,flying,outcome,guide,guide_next;
@@ -19,6 +19,8 @@ typedef struct {
     ExtraBall extra[2];
     int master,primary_active,caught,bonus;
 } Game;
+void peg_path(const Peg *p,float t,float *x,float *y);
+int prepare_adventure(Game *g,int master,unsigned seed);
 int parse_level(Game *g,const uint8_t *data,unsigned len);
 int decode_sheet(uint32_t *out,const uint8_t *data,unsigned len,const char *name,unsigned w,unsigned h);
 int fever_bonus(float x);

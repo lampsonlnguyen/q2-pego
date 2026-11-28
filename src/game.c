@@ -52,7 +52,8 @@ static int load_stage(int s) {
     snprintf(name,sizeof name,"%s.tex",catalog.level[s].stem);n=0;
     p=zip_read(archive,name,&n);ok=ok && decode_bg(bg,p,n);free(p);
     if(!ok) return 0;
-    stage=s;g.master=catalog.level[s].chapter;
+    if(!prepare_adventure(&g,catalog.level[s].chapter,(unsigned)(s+1)*2654435761u)) return 0;
+    stage=s;
     for(int y=0;y<VIEW_H;y++) for(int x=0;x<VIEW_W;x++) {
         uint32_t c=0x081424;
         if(x>=LEFT && x<RIGHT && y>=TOP && y<BOTTOM)
@@ -142,9 +143,12 @@ static void draw(void) {
         if(!p->alive) continue;
         int x=(int)(p->x+0.5f),y=(int)(p->y+0.5f),r=(int)(p->r+0.5f);
         if(p->half>0) {
-            float ux=fcos(p->angle),uy=fsin(p->angle);
-            for(int j=-(int)p->half;j<=(int)p->half;j++)
-                disc(x+(int)(ux*j),y+(int)(uy*j),r,p->hit?0xffe6a1:colors[p->color],256);
+            /* Same source-derived arc used for the collision path. */
+            int steps=clampi((int)(2*p->half)+1,2,64);
+            for(int j=0;j<=steps;j++) {
+                float bx,by;peg_path(p,2.0f*j/steps-1.0f,&bx,&by);
+                disc((int)(bx+0.5f),(int)(by+0.5f),r,p->hit?0xffe6a1:colors[p->color],256);
+            }
         } else if(atlas_ok) peg_sprite(x,y,p->color,p->hit);
         else {
             disc(x,y,r+1,0x102031,256);
