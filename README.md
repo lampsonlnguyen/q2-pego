@@ -2,6 +2,17 @@
 
 Experimental native C recreation of iPod click-wheel Peggle for Shanling Q2. **0.5.0-alpha: first five adventure boards.** Uses your own IPG at runtime. No original assets or executables are distributed or executed.
 
+## Porting principles — Challenger Deep architecture
+
+Follow [Q2-ChallengerDeep](https://github.com/Carbon-66/Q2-ChallengerDeep): compile a native Q2 C engine, read authentic assets directly from the player's IPG, and adapt only the platform and unavailable game code. Do not execute the encrypted iPod binary or distribute original game files.
+
+- Decode original textures, sprites, fonts, animation tables, level geometry, stage configuration, menu assets, sound cues and music before introducing any substitute.
+- Reconstruct original physics, scoring, character powers, menus and progression from observed behavior and configuration; explicitly label approximations.
+- Keep Q2-specific framebuffer, input, audio, filesystem and memory handling separate from game logic.
+- Prefer original data-driven level and UI definitions to hard-coded replacement content. Temporary placeholders must remain identifiable and replaceable.
+- Validate with the owner's original IPG and a host framebuffer/input test harness, then on Q2 hardware. CI compilation alone does not establish fidelity.
+- Prioritize original resource coverage and behavior over additional clone features. Optional desktop music preparation is a Q2 compatibility workaround, not a replacement soundtrack.
+
 ## Build and install
 
 Ubuntu / WSL: install git, clang, lld, gcc, make, python3 and zip; run `make check && make`. The build fetches the pinned Q2-Zuma platform and its licenses. Extract `dist/q2-pego.zip` to the SD card root (including the hidden .pego directory). Place your own `Peggle (v1.1).ipg` or `Peggle.ipg` in .pego. Open Library > Games > Pego.
