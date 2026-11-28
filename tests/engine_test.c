@@ -189,7 +189,12 @@ int main(int argc,char **argv) {
         unsigned n=0;char name[32];uint8_t *p;
         static uint32_t atlas[256*512];
         p=zip_read(z,"texturebank_en.dat",&n);assert(decode_atlas(atlas,p,n));
-        assert(decode_sheet(atlas,p,n,"images/fever_en.png",256,256));free(p);
+        assert(decode_sheet(atlas,p,n,"images/fever_en.png",256,256));
+        static uint32_t thumbs[512*378];
+        assert(decode_sheet(thumbs,p,n,"images\\thumbnails_565.png",512,378));
+        assert(decode_sheet(atlas,p,n,"images\\Locked_en.png",50,50));
+        assert(decode_sheet(atlas,p,n,"images\\masterstage_565_en.png",142,110));
+        free(p);
         p=zip_read(z,"stages_en.cfg",&n);assert(catalog_parse(&cat,p,n));free(p);
         assert(cat.count==55 && cat.chapters==11 && !strcmp(cat.level[5].stem,"Plinko"));
         BoardDevices dev;

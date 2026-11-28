@@ -18,6 +18,13 @@ with tempfile.TemporaryDirectory() as tmp:
                 f"Level: level{c*5+i+1}, Test board {c*5+i+1}" for i in range(5))
                 + '\nDialog: 1,"Test tip","Instructions"\n}' for c in range(11))
             z.writestr("stages_en.cfg", cfg)
+            # Original texture directory format with synthetic, non-game pixels.
+            bank=bytearray(7040)
+            name=b"images\\\\thumbnails_565.png"
+            bank[:len(name)]=name
+            struct.pack_into("<5I",bank,90,512*378*2,6407,33635,512,378)
+            bank.extend(bytes([0x1f,0x00])*(512*378))
+            z.writestr("texturebank_en.dat",bank)
             level = bytearray(27)
             struct.pack_into("<I", level, 18, 66)
             struct.pack_into("<I", level, 23, 96)
