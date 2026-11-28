@@ -57,3 +57,7 @@ Copy the generated music/ directory along with the card app. Tracks are converte
 Alpha, not a complete remake. Physics, scoring, power, bucket timing and the reconstructed fever animation/bonus are approximations. The first fifteen boards are targeted; obstacle records are skipped, static bricks use decoded arc radius, sweep, thickness and orientation, with approximate rounded endcaps, and character menus and later stages are pending. Music uses desktop preparation; original track mapping and actual device playback remain unverified. Hardware compatibility and performance have not been verified. Report firmware version and pego.log with failures.
 
 Next: linked peg groups and Splork's Space Blast, original fonts and UI atlas, other powers and real Q2 testing.
+
+### Full-catalog format reader
+
+The versioned C reader in `src/level_data.c` was verified against all 55 original adventure files. It is separate from the current gameplay loader until their integration is complete. See [level format notes](docs/LEVEL_FORMAT.md).
