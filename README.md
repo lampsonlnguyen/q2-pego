@@ -1,6 +1,6 @@
 # Pego for Q2 Pod
 
-Experimental native C recreation of iPod click-wheel Peggle for Shanling Q2. **0.7.0-alpha: first nine adventure boards, full original catalog.** Uses your own IPG at runtime. No original assets or executables are distributed or executed.
+Experimental native C recreation of iPod click-wheel Peggle for Shanling Q2. **0.8.0-alpha: first ten adventure boards, full original catalog.** Uses your own IPG at runtime. No original assets or executables are distributed or executed.
 
 ## Porting principles — Challenger Deep architecture
 
@@ -33,7 +33,7 @@ Copy the generated music/ directory along with the card app. Tracks are converte
 
 - All 55 original adventure entries are parsed at runtime from stages_en.cfg, excluding commented-out alternatives. Original menu background is decoded from the RGB565 texture bank. Unsupported boards are displayed but cannot be launched.
 
-- Original first nine backgrounds and variable-length round peg / brick records from the IPG. Original RGBA4444 board atlas, used for circular peg sprites, rotating launcher, ball and moving bucket. Original fever atlas renders the five bonus bins and a timed celebration.
+- Original first ten backgrounds and variable-length round peg / brick records from the IPG. Original RGBA4444 board atlas, used for circular peg sprites, rotating launcher, ball and moving bucket. Original fever atlas renders the five bonus bins and a timed celebration.
 - 12 shots, fixed 120 Hz simulation with gravity and collisions, hit removal at shot end, moving free-ball bucket, score multiplier and reconstructed Super Guide and Jimmy Lightning Multiball (up to three simultaneous balls).
 - Seven original PCM sound effects decoded at runtime (shoot, hit, orange, free ball, guide, win and loss), using the Q2 ALSA mixer. Audio failure is nonfatal.
 - Local best score; rotated framebuffer and datagram controls adapted from [Q2-Zuma](https://github.com/lampsonlnguyen/q2-zuma) and Challenger Deep. GPL-3.0 and upstream MIT notice retained.
@@ -42,8 +42,10 @@ Copy the generated music/ directory along with the card app. Tracks are converte
 
 - Original level 7–9 static arc variants decoded from Ram, ThreeValleys and Spiral. Adventure setup preserves authored colors and fills absent orange targets to the normal 25 specified by trophy_en.cfg; for Jimmy it fills to two green pegs. The original random assignment algorithm is unknown; the current selection is deterministic per stage.
 
+- Owl (Mr. Peepers): original circular motion records, with 54 moving bricks; motion direction, phase and timing interpretation are provisional. Host game-loop smoke harness uses real gfx and ZIP with deterministic fake input/time/audio, and supports an optional private IPG.
+
 ## Limitations
 
-Alpha, not a complete remake. Physics, scoring, power, bucket timing and the reconstructed fever animation/bonus are approximations. The first nine boards are targeted; obstacle records are skipped, static bricks use decoded arc radius, sweep, thickness and orientation, with approximate rounded endcaps, and character menus and later stages are pending. Music uses desktop preparation; original track mapping and actual device playback remain unverified. Hardware compatibility and performance have not been verified. Report firmware version and pego.log with failures.
+Alpha, not a complete remake. Physics, scoring, power, bucket timing and the reconstructed fever animation/bonus are approximations. The first ten boards are targeted; obstacle records are skipped, static bricks use decoded arc radius, sweep, thickness and orientation, with approximate rounded endcaps, and character menus and later stages are pending. Music uses desktop preparation; original track mapping and actual device playback remain unverified. Hardware compatibility and performance have not been verified. Report firmware version and pego.log with failures.
 
-Next: original fonts and UI atlas, moving object formats (Owl / Mr. Peepers), Kat Tut and other character powers; validate on real Q2 hardware.
+Next: original fonts and UI atlas, additional motion and brick formats, Kat Tut and other character powers; validate on real Q2 hardware.

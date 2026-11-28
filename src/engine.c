@@ -33,9 +33,32 @@ int parse_level(Game *g,const uint8_t *data,unsigned len) {
         const uint8_t *p=data+i;
         unsigned type=le32(p+4);
         float x=0,y=0,r=0,half=0,angle=0,arc_radius=0,arc_sweep=0;
-        int c=0;
+        int c=0,rotating=0;
+        float px=0,py=0,period=0;
         if(type==5 && le32(p+8)==0xe4 && size>=27 && size<=29) {
             c=p[12];x=read_float(p+size-12);y=read_float(p+size-8);r=read_float(p+size-4);
+        } else if(type==6 && p[8]==0xec && p[9]==24 && (size==86 || size==89 || size==90)) {
+            /* Owl circular motion records: source pivot, duration in ms,
+             * saved position and curve tail. Initial pose is retained.
+             * Direction/timing interpretation is provisional. */
+            unsigned a=p[21]==2?22:23;
+            if(p[20]<1 || p[20]>4 || le32(p+a)!=1 ||
+               (p[a+4]!=13 && p[a+4]!=243) ||
+               p[a+15]!=6 || (p[a+16]!=0x60 && p[a+16]!=0x68) ||
+               p[size-22]!=0x90 || p[size-28]!=4 || p[size-27]!=8) return 0;
+            c=p[20];px=read_float(p+a+5);py=read_float(p+a+9);
+            unsigned ms=p[a+13]|(unsigned)p[a+14]<<8;
+            if(ms<100 || ms>10000 || !(px>=0 && px<=650 && py>=0 && py<=540)) return 0;
+            period=ms*0.001f;
+            if(p[a+4]==243) period=-period;
+            x=read_float(p+size-36);y=read_float(p+size-32);
+            float sweep=read_float(p+size-20),thickness=read_float(p+size-16);
+            arc_radius=read_float(p+size-12);
+            angle=read_float(p+size-8)*(-PI/180.0f)+PI/2;
+            if(!(sweep>=1 && sweep<=90 && thickness>=2 && thickness<=32 &&
+                 arc_radius>=10 && arc_radius<=400 && angle>=-10 && angle<=10)) return 0;
+            r=thickness*0.5f;arc_sweep=sweep*(PI/360.0f);half=arc_radius*arc_sweep;
+            rotating=1;
         } else if(type==6 && p[8]==0xe4 && size>=46 && size<=56) {
             /* Static curve: optional two float fields (flags 8/16), color
              * and variant bytes, then 10 08 position and tagged arc geometry.
@@ -69,6 +92,8 @@ int parse_level(Game *g,const uint8_t *data,unsigned len) {
         peg->x=LEFT+x*0.444f;peg->y=TOP+y*0.444f;
         peg->r=r*0.444f;peg->color=c;peg->half=half*0.444f;peg->angle=angle;
         peg->arc_radius=arc_radius*0.444f;peg->arc_sweep=arc_sweep;
+        peg->rotating=rotating;peg->pivot_x=LEFT+px*.444f;peg->pivot_y=TOP+py*.444f;
+        peg->initial_x=peg->x;peg->initial_y=peg->y;peg->initial_angle=angle;peg->period=period;
         orange+=c==2;count++;i=j;
     }
     if(count!=expected || g->n<50 || orange<1 || orange>35) return 0;
@@ -146,10 +171,21 @@ int decode_bg(uint32_t *out,const uint8_t *data,unsigned len) {
     }
     return 1;
 }
+static void update_motion(Game *g,float dt) {
+    for(int i=0;i<g->n;i++) {
+        Peg *p=&g->peg[i];
+        if(!p->rotating) continue;
+        float a=wrap_pi(p->angle+TAU*dt/p->period);
+        float phase=a-p->initial_angle,co=fcos(phase),si=fsin(phase);
+        float x=p->initial_x-p->pivot_x,y=p->initial_y-p->pivot_y;
+        p->x=p->pivot_x+x*co-y*si;p->y=p->pivot_y+x*si+y*co;p->angle=a;
+    }
+}
 void game_reset(Game *g) {
     g->orange=0;
     for(int i=0;i<g->n;i++) {
         g->peg[i].alive=1;g->peg[i].hit=0;g->orange+=g->peg[i].color==2;
+        if(g->peg[i].rotating) {g->peg[i].x=g->peg[i].initial_x;g->peg[i].y=g->peg[i].initial_y;g->peg[i].angle=g->peg[i].initial_angle;}
     }
     g->balls=12;g->score=0;g->shot_score=0;g->flying=0;g->outcome=0;
     g->primary_active=0;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);
@@ -230,6 +266,7 @@ void game_tick(Game *g,float dt) {
     if(!(dt>0 && dt<=0.02f) || g->outcome) return;
     g->clock+=dt;if(g->clock>1000.0f) g->clock-=1000.0f;
     g->bucket=187.5f+109.0f*fsin(g->clock*1.55f);
+    update_motion(g,dt);
     if(!g->flying) return;
     g->elapsed+=dt;
     if(g->primary_active) g->primary_active=step_ball(g,dt);

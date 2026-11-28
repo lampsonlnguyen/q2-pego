@@ -80,6 +80,13 @@ int main(int argc,char **argv) {
     assert(prepare_adventure(&g,1,123) && g.orange==25);
     int green=0;for(int i=0;i<g.n;i++) green+=g.peg[i].color==3;
     assert(green==2);
+    static Game motion;
+    motion.n=1;motion.peg[0]=(Peg){.x=120,.y=100,.initial_x=120,.initial_y=100,
+        .pivot_x=100,.pivot_y=100,.period=1,.rotating=1,.color=2};
+    game_reset(&motion);
+    for(int i=0;i<30;i++) game_tick(&motion,1.0f/120);
+    assert(fabs_(motion.peg[0].x-100)<.5f && fabs_(motion.peg[0].y-120)<.5f);
+    game_reset(&motion);assert(motion.peg[0].x==120 && motion.peg[0].y==100);
     Audio empty;
     assert(!audio_decode(&empty,0,0));
     static uint8_t bad_audio[7233];
@@ -98,8 +105,9 @@ int main(int argc,char **argv) {
             p=zip_read(z,name,&n);assert(parse_level(&g,p,n));free(p);
             snprintf(name,sizeof name,"%.25s.tex",cat.level[i].stem);
             p=zip_read(z,name,&n);assert(decode_bg(rgb,p,n));free(p);
-            const int counts[]={96,93,97,98,102,112,101,106,101}, oranges[]={25,25,24,25,25,25,22,25,11};
+            const int counts[]={96,93,97,98,102,112,101,106,101,116}, oranges[]={25,25,24,25,25,25,22,25,11,25};
             assert(g.n==counts[i] && g.orange==oranges[i]);
+            if(i==9) {int moving=0;for(int j=0;j<g.n;j++) moving+=g.peg[j].rotating;assert(moving==54);}
             assert(prepare_adventure(&g,cat.level[i].chapter,(unsigned)i+1) && g.orange==25);
             printf("Level %d: %d pegs/bricks, %d orange\n",i+1,g.n,g.orange);
         }
