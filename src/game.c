@@ -8,7 +8,9 @@
 static Game g;
 static uint32_t bg[278*233],backdrop[VIEW_W*VIEW_H];
 static int paused,best,stage,atlas_ok;
-static uint32_t atlas[256*512];
+static uint32_t atlas[256*512],fever[256*256];
+static int fever_ok;
+static uint64_t won_at;
 static Zip *archive;
 static Audio audio;
 static int sound_ok;
@@ -56,6 +58,44 @@ static void peg_sprite(int x,int y,int color,int hit) {
         if(c>>24) rect(x+xx-size/2,y+yy-size/2,1,1,c,(int)(c>>24)+1);
     }
 }
+/* Draw a clipped RGBA atlas cell, scaled and rotated about its center.
+ * Coordinates use source pixels; no proprietary art is compiled in. */
+static void cell(const uint32_t *sheet,int sw,int sh,int sx,int sy,int w,int h,
+                 float cx,float cy,float scale,float angle) {
+    if(sx<0 || sy<0 || sx+w>sw || sy+h>sh || scale<=0) return;
+    float co=fcos(angle),si=fsin(angle);
+    int radius=(int)((w+h)*scale*0.5f)+1;
+    for(int y=clampi((int)cy-radius,0,VIEW_H-1);y<=clampi((int)cy+radius,0,VIEW_H-1);y++)
+        for(int x=clampi((int)cx-radius,0,VIEW_W-1);x<=clampi((int)cx+radius,0,VIEW_W-1);x++) {
+            float dx=(x-cx)/scale,dy=(y-cy)/scale;
+            float u=dx*co+dy*si+w*0.5f,v=-dx*si+dy*co+h*0.5f;
+            if(u<0 || v<0 || u>=w || v>=h) continue;
+            uint32_t c=sheet[(sy+(int)v)*sw+sx+(int)u];
+            if(c>>24) rect(x,y,1,1,c,(int)(c>>24)+1);
+        }
+}
+static void board_cell(int sx,int sy,int w,int h,float x,float y,float scale,float angle) {
+    cell(atlas,256,512,sx,sy,w,h,x,y,scale,angle);
+}
+static void draw_fever(void) {
+    int width=RIGHT-LEFT;
+    const int vals[]={10000,50000,100000,50000,10000};
+    for(int i=0;i<5;i++) {
+        int l=LEFT+i*width/5,r=LEFT+(i+1)*width/5;
+        int c=(l+r)/2;
+        rect(l,BOTTOM-15,r-l-1,20,i==2?0xa45d12:0x264a72,240);
+        if(fever_ok) cell(fever,256,256,i==2?175:i==1||i==3?215:215,i==2?56:i==1||i==3?56:76,37,16,c,BOTTOM-6,0.9f,0);
+        else {
+            char txt[16];snprintf(txt,sizeof txt,"%d",vals[i]);
+            ui_label(txt,c,BOTTOM-9,1,0xffffff);
+        }
+    }
+    if(fever_ok) {
+        float t=(float)((now_us()/20000)%100)/100.0f;
+        cell(fever,256,256,0,109,250,25,187,BOTTOM-22,1.15f,0);
+        if(t<0.65f) cell(fever,256,256,0,0,173,54,187,82,1.0f,0);
+    }
+}
 static void draw(void) {
     memcpy(fb,backdrop,sizeof backdrop);
     char label[80];
@@ -81,14 +121,24 @@ static void draw(void) {
         }
     }
     int bx=(int)g.bucket;
-    rect(bx-26,BOTTOM-3,52,4,0x111b30,256);
-    rect(bx-26,BOTTOM-3,4,8,0xf8c555,256);
-    rect(bx+22,BOTTOM-3,4,8,0xf8c555,256);
-    rect(bx-26,BOTTOM+3,52,3,0xf8c555,256);
+    if(!g.orange) draw_fever();
+    else if(atlas_ok) board_cell(170,395,69,18,bx,BOTTOM,0.77f,0);
+    else {
+        rect(bx-26,BOTTOM-3,52,4,0x111b30,256);
+        rect(bx-26,BOTTOM-3,4,8,0xf8c555,256);
+        rect(bx+22,BOTTOM-3,4,8,0xf8c555,256);
+        rect(bx-26,BOTTOM+3,52,3,0xf8c555,256);
+    }
     float dx=fsin(g.angle),dy=fcos(g.angle);
-    line((int)SHOOT_X,(int)SHOOT_Y,(int)(SHOOT_X+dx*18),(int)(SHOOT_Y+dy*18),0xf9db7b,256);
-    disc((int)SHOOT_X,(int)SHOOT_Y,6,0x253a57,256);
-    if(g.flying) disc((int)g.x,(int)g.y,4,0xf9fafb,256);
+    if(atlas_ok) board_cell(40,474,25,24,SHOOT_X,SHOOT_Y,1.25f,-g.angle);
+    else {
+        line((int)SHOOT_X,(int)SHOOT_Y,(int)(SHOOT_X+dx*18),(int)(SHOOT_Y+dy*18),0xf9db7b,256);
+        disc((int)SHOOT_X,(int)SHOOT_Y,6,0x253a57,256);
+    }
+    if(g.flying) {
+        if(atlas_ok) board_cell(224,347,10,10,g.x,g.y,0.9f,0);
+        else disc((int)g.x,(int)g.y,4,0xf9fafb,256);
+    }
     else if(!g.outcome) {
         Game sim=g;game_fire(&sim);
         for(int t=0;t<(g.guide?110:36) && sim.flying;t++) {
@@ -98,7 +148,7 @@ static void draw(void) {
         }
         if(g.guide) ui_label("SUPER GUIDE",187,65,1,0x69ff96);
     }
-    if(paused || g.outcome) {
+    if(paused || g.outcome<0 || (g.outcome>0 && now_us()-won_at>=1800000)) {
         darken(170);rect(63,107,249,105,0x142741,256);
         ui_label(paused?"PAUSED":g.outcome>0?"EXTREME FEVER!":"OUT OF BALLS",187,119,2,0xffd37c);
         ui_label(paused?"CENTRE / PLAY TO RESUME":g.outcome>0&&stage<4?"CENTRE FOR NEXT LEVEL":"CENTRE TO PLAY AGAIN",187,157,1,0xffffff);
@@ -112,7 +162,8 @@ int game_main(void) {
     if(!archive) archive=zip_open("Peggle.ipg");
     unsigned n=0;
     uint8_t *bank=zip_read(archive,"texturebank_en.dat",&n);
-    atlas_ok=decode_atlas(atlas,bank,n);free(bank);
+    atlas_ok=decode_atlas(atlas,bank,n);
+    fever_ok=decode_sheet(fever,bank,n,"images/fever_en.png",256,256);free(bank);
     int ok=load_stage(0);
     if(!ok) {
         message("PEGO - IPG REQUIRED","Copy your own Peggle (v1.1).ipg into .pego on the SD card. Centre or Return to exit.");
@@ -136,6 +187,7 @@ int game_main(void) {
             if(k=='k' && a && b==K_PLAY && !g.outcome) {paused=!paused;dirty=1;continue;}
             if(k=='k' && a && b==K_CENTRE) {
                 if(paused) paused=0;
+                else if(g.outcome>0 && now_us()-won_at<1800000) {continue;}
                 else if(g.outcome) {
                     if(g.outcome>0 && stage<4) {
                         if(!load_stage(stage+1)) {message("PEGO","Next level unsupported. Check pego.log.");sleep_us(2000000);exit=1;}
@@ -163,11 +215,14 @@ int game_main(void) {
                 else if(g.shot_score>score) cue(CUE_HIT);
                 if(g.guide_next && !power) cue(CUE_POWER);
                 if(g.balls>balls) cue(CUE_FREE);
-                if(flying && !g.flying && g.outcome) cue(g.outcome>0?CUE_WIN:CUE_LOSE);
+                if(flying && !g.flying && g.outcome) {
+                    if(g.outcome>0) won_at=now_us();
+                    cue(g.outcome>0?CUE_WIN:CUE_LOSE);
+                }
             }
             if(g.outcome) {save_best();dirty=1;}
         } else acc=0;
-        if(dirty || (!paused && !g.outcome && now-frame>=33333)) {draw();frame=now;dirty=0;}
+        if(dirty || (!paused && (!g.outcome || (g.outcome>0 && now-frame>=33333 && frame<won_at+1850000)) && now-frame>=33333)) {draw();frame=now;dirty=0;}
         sleep_us(4000);
     }
     save_best();snd_shutdown();audio_free(&audio);zip_close(archive);return 0;

@@ -17,6 +17,8 @@ typedef struct {
     float x,y,vx,vy,angle,bucket,clock,elapsed;
 } Game;
 int parse_level(Game *g,const uint8_t *data,unsigned len);
+int decode_sheet(uint32_t *out,const uint8_t *data,unsigned len,const char *name,unsigned w,unsigned h);
+int fever_bonus(float x);
 int decode_atlas(uint32_t *out,const uint8_t *data,unsigned len);
 int decode_bg(uint32_t *out,const uint8_t *data,unsigned len);
 void game_reset(Game *g);

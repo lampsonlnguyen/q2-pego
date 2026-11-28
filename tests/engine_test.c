@@ -28,6 +28,8 @@ int main(int argc,char **argv) {
     bank[7040]=0x0f;bank[7041]=0xf0;
     assert(decode_atlas(atlas_check,bank,sizeof bank) && atlas_check[0]==0xffff0000u);
     assert(!decode_atlas(atlas_check,bank,sizeof bank-1));
+    assert(!decode_sheet(atlas_check,bank,sizeof bank,"images/fever_en.png",256,256));
+    assert(fever_bonus(LEFT)==10000 && fever_bonus(187.5f)==100000 && fever_bonus(RIGHT)==10000);
     assert(!decode_bg(rgb,tex,20));tex[20]=0;tex[21]=0xf8;
     assert(decode_bg(rgb,tex,sizeof tex) && rgb[0]==0xff0000);
     game_fire(&g);assert(g.flying && g.balls==11);
@@ -51,7 +53,8 @@ int main(int argc,char **argv) {
         Zip *z=zip_open(argv[1]);assert(z);
         unsigned n=0;char name[32];uint8_t *p;
         static uint32_t atlas[256*512];
-        p=zip_read(z,"texturebank_en.dat",&n);assert(decode_atlas(atlas,p,n));free(p);
+        p=zip_read(z,"texturebank_en.dat",&n);assert(decode_atlas(atlas,p,n));
+        assert(decode_sheet(atlas,p,n,"images/fever_en.png",256,256));free(p);
         for(int i=1;i<=5;i++) {
             snprintf(name,sizeof name,"level%d.lev",i);
             p=zip_read(z,name,&n);assert(parse_level(&g,p,n));free(p);

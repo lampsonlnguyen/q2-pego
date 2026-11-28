@@ -58,26 +58,34 @@ int parse_level(Game *g,const uint8_t *data,unsigned len) {
 }
 /* Fixed 64 x 110-byte directory. Payloads follow in entry order.
  * The board entry is GL_RGBA / GL_UNSIGNED_SHORT_4_4_4_4. */
-int decode_atlas(uint32_t *out,const uint8_t *data,unsigned len) {
-    if(!out || !data || len<7040) return 0;
+int decode_sheet(uint32_t *out,const uint8_t *data,unsigned len,const char *name,unsigned w,unsigned h) {
+    if(!out || !data || !name || len<7040 || !w || !h || w>1024 || h>1024) return 0;
     unsigned off=7040,board=0;
     for(unsigned i=0;i<64;i++) {
         const uint8_t *p=data+i*110;
         unsigned n=le32(p+90);
         if(!p[0]) {if(n) return 0;continue;}
         if(!n || n>len-off) return 0;
-        if(!memcmp(p,"images/board.png",17) && p[17]==0) {
-            if(n!=256*512*2 || le32(p+94)!=6408 || le32(p+98)!=32819 || le32(p+102)!=256 || le32(p+106)!=512) return 0;
+        if(memchr(p,0,90) && !strcmp((const char *)p,name)) {
+            if(board || n!=w*h*2 || le32(p+94)!=6408 || le32(p+98)!=32819 || le32(p+102)!=w || le32(p+106)!=h) return 0;
             board=off;
         }
         off+=n;
     }
     if(off!=len || !board) return 0;
-    for(unsigned i=0;i<256*512;i++) {
+    for(unsigned i=0;i<w*h;i++) {
         unsigned v=data[board+i*2] | (unsigned)data[board+i*2+1]<<8;
         out[i]=((v&15)*17)<<24 | ((v>>12)*17)<<16 | (((v>>8)&15)*17)<<8 | ((v>>4)&15)*17;
     }
     return 1;
+}
+int decode_atlas(uint32_t *out,const uint8_t *data,unsigned len) {
+    return decode_sheet(out,data,len,"images/board.png",256,512);
+}
+int fever_bonus(float x) {
+    int bin=clampi((int)((x-LEFT)*5/(RIGHT-LEFT)),0,4);
+    static const int value[]={10000,50000,100000,50000,10000};
+    return value[bin];
 }
 int decode_bg(uint32_t *out,const uint8_t *data,unsigned len) {
     if(!out || !data || len!=20+278*233*2) return 0;
@@ -102,8 +110,10 @@ void game_fire(Game *g) {
     g->vx=fsin(g->angle)*155.0f;g->vy=fcos(g->angle)*155.0f;
 }
 static void finish(Game *g,int caught) {
-    if(caught) g->balls++;
-    if(g->shot_score>=25000) g->balls++;
+    if(!g->orange) {
+        g->shot_score+=fever_bonus(g->x)+g->balls*10000;
+    } else if(caught) g->balls++;
+    if(g->orange && g->shot_score>=25000) g->balls++;
     g->score+=g->shot_score;g->shot_score=0;
     for(int i=0;i<g->n;i++) if(g->peg[i].hit) {g->peg[i].alive=0;g->peg[i].hit=0;}
     g->flying=0;
