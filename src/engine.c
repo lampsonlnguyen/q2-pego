@@ -36,6 +36,7 @@ int prepare_adventure(Game *g,int master,unsigned seed) {
             g->peg[blue[next_seed(&seed)%(unsigned)n]].color=color;need--;
         }
     }
+    for(int i=0;i<g->n;i++)g->peg[i].base_color=g->peg[i].color;
     g->master=master>=0 && master<10?master:0;g->rng=seed;game_reset(g);return 1;
 }
 /* Fixed 64 x 110-byte directory. Payloads follow in entry order.
@@ -100,6 +101,7 @@ static void update_motion(Game *g,float dt) {
 void game_reset(Game *g) {
     g->orange=0;
     for(int i=0;i<g->n;i++) {
+        if(g->peg[i].base_color)g->peg[i].color=g->peg[i].base_color;
         g->peg[i].alive=1;g->peg[i].hit=0;g->orange+=g->peg[i].color==2;
         if(g->peg[i].rotating) {g->peg[i].x=g->peg[i].initial_x;g->peg[i].y=g->peg[i].initial_y;g->peg[i].angle=g->peg[i].initial_angle;g->peg[i].motion_phase=g->peg[i].initial_phase;}
     }
@@ -165,6 +167,14 @@ static void finish(Game *g) {
     if(g->guide_next) g->guide+=3*g->guide_next;
     if(!g->orange) g->outcome=1;
     else if(!g->balls) g->outcome=-1;
+    if(!g->outcome) {
+        int blue[MAX_PEGS],n=0;
+        for(int i=0;i<g->n;i++)if(g->peg[i].alive){
+            if(g->peg[i].color==4)g->peg[i].color=1;
+            if(g->peg[i].color==1)blue[n++]=i;
+        }
+        if(n)g->peg[blue[next_seed(&g->rng)%(unsigned)n]].color=4;
+    }
 }
 /* Reconstructed slope geometry; shared by rendering and physics.
  * Central opening remains clear for free-ball catches. */
@@ -206,13 +216,15 @@ static void activate_power(Game *g,int power,Peg *p,float nx) {
         for(int j=0;j<2;j++) if(!g->extra[j].active) {
             float side=nx<0?1.0f:-1.0f;
             g->extra[j]=(ExtraBall){clampf(p->x+side*(p->r+BALL_R+1),LEFT+BALL_R,RIGHT-BALL_R),p->y,side*135.0f,-35.0f,1};break;
-        }break;
+        }
+        break;
     case 2:g->pyramid+=5;break;
     case 3:
         for(int j=0;j<g->n;j++) {
             Peg *q=&g->peg[j];float u=q->x-p->x,v=q->y-p->y;
             if(u*u+v*v<45*45)score_peg(g,q);
-        }break;
+        }
+        break;
     case 4:g->flippers+=3;break;
     case 5:g->spooky++;break;
     case 6: {
@@ -224,7 +236,8 @@ static void activate_power(Game *g,int power,Peg *p,float nx) {
                 if(q->color==2 && q->alive && !q->hit && d<dist){dist=d;best=j;}
             }
             if(best>=0)score_peg(g,&g->peg[best]);
-        }break;
+        }
+        break;
     }
     case 7: {
         unsigned spin=next_seed(&g->rng)>>16;

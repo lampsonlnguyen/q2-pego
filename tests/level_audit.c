@@ -19,7 +19,7 @@ int main(int argc,char **argv) {
         n=0;p=zip_read(z,path,&n);int geometry=parse_level(&g,p,n);free(p);
         snprintf(path,sizeof path,"%s.tex",cat.level[i].stem);
         n=0;p=zip_read(z,path,&n);int background=decode_bg(bg,p,n);free(p);
-        int setup=geometry && prepare_adventure(&g,cat.level[i].chapter,(unsigned)i+1);
+        int setup=geometry && prepare_adventure(&g,cat.level[i].chapter<10?cat.level[i].chapter:i%10,(unsigned)i+1);
         if(setup && background) parsed++;
         if(i<STAGE_COUNT) {
             if(setup && background) enabled++;else failed++;

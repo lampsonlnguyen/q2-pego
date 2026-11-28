@@ -16,7 +16,7 @@ typedef struct { float x,y,r; int color,hit,alive; float half,angle,arc_radius,a
     float pivot_x,pivot_y,initial_x,initial_y,initial_angle,period;
     int rotating;
     float motion_phase,initial_phase,motion_radius,motion_height;
-    int kind,mover,collidable,visible,count,dest,source_id,top;
+    int kind,mover,collidable,visible,count,dest,source_id,top,base_color;
     LevelPoint points[LEVEL_POINTS];
     char image[32];
     float portal_w,portal_h,portal_vx,portal_vy,portal_delay;

@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as tmp:
         with zipfile.ZipFile(ipg, "w", compression=zipfile.ZIP_DEFLATED) as z:
             cfg = "\n".join("Stage\n{\n" + "\n".join(
                 f"Level: level{c*5+i+1}, Test board {c*5+i+1}" for i in range(5))
-                + "\n}" for c in range(11))
+                + '\nDialog: 1,"Test tip","Instructions"\n}' for c in range(11))
             z.writestr("stages_en.cfg", cfg)
             level = bytearray(27)
             struct.pack_into("<I", level, 18, 66)

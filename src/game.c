@@ -15,6 +15,8 @@ static const char *master_name[]={"Bjorn","Jimmy Lightning","Kat Tut","Splork","
 static const int power_cue[]={CUE_POWER,CUE_MULTI,CUE_PYRAMID,CUE_BLAST,CUE_FLIPPERS,CUE_SPOOKY,CUE_FLOWER,CUE_SPIN,CUE_FIRE,CUE_ZEN};
 static uint32_t spin_art_full[256*512],claw_art[11*21],fire_art[256*64];
 static int spin_full_ok,claw_ok,fire_ok;
+static uint32_t small_font[145*220],score_font[198*28],ui_art[512*128];
+static int font_ok,score_ok,ui_ok;
 static uint32_t atlas[256*512],fever[256*256];
 static int fever_ok,bumper_ok,portraits_ok,pole_ok;
 static uint32_t pole_art[129*9],fish_art[96*23],spin_art[102*8],treat_art[112*22];
@@ -94,6 +96,48 @@ static void cell(const uint32_t *sheet,int sw,int sh,int sx,int sy,int w,int h,
             if(c>>24) rect(x,y,1,1,c,(int)(c>>24)+1);
         }
 }
+/* Glyph bounds measured from the original English atlas; ASCII only.
+ * Keep the platform font as a fallback when original textures are absent. */
+static int glyph(char ch,int *sx,int *sy,int *w) {
+    static const char *chars[]={"!\"#$%&'()*+,-./01","23456789:;<=>?@","ABCDEFGHIJKLMN","OPQRSTUVWXYZ[]","_`abcdefghijklm","nopqrstuvwxyz{"};
+    static const unsigned char cut[][18]={
+        {4,10,18,27,37,50,61,67,74,81,89,96,103,113,119,126,136,145},
+        {0,10,21,31,41,51,61,72,83,89,95,102,111,118,127,140},
+        {0,10,21,30,40,49,60,70,81,87,96,106,115,126,136},
+        {0,10,20,30,40,50,60,71,82,97,108,118,128,135,143},
+        {0,10,17,27,37,46,56,66,75,86,97,103,112,122,131,143},
+        {0,10,20,30,40,50,60,70,81,92,107,118,128,138,145}};
+    if(ch==' '){*w=6;return 0;}
+    for(int row=0;row<6;row++) {
+        const char *p=strchr(chars[row],ch);
+        if(p && *p){int i=(int)(p-chars[row]);*sx=cut[row][i];*sy=row*20;*w=cut[row][i+1]-*sx;return 1;}
+    }
+    *sx=118;*sy=20;*w=9;return 1;
+}
+static void game_label(const char *s,int cx,int y,int scale,uint32_t color) {
+    if(!font_ok){ui_label(s,cx,y,scale,color);return;}
+    float z=scale>1?.9f:.7f,total=0;
+    for(const char *p=s;*p;p++){int x=0,v=0,w=0;glyph(*p,&x,&v,&w);total+=w*z;}
+    if(total>VIEW_W-16){z*=((VIEW_W-16)/total);total=VIEW_W-16;}
+    float pos=cx-total*.5f;
+    for(const char *p=s;*p;p++){
+        int x=0,v=0,w=0,ok=glyph(*p,&x,&v,&w);
+        if(ok)cell(small_font,145,220,x,v,w,20,pos+w*z*.5f,y+6,z,0);
+        pos+=w*z;
+    }
+}
+static void draw_score(int value,int cx,int y) {
+    char s[24];snprintf(s,sizeof s,"%d",value);
+    if(!score_ok){game_label(s,cx,y,2,0xffd37c);return;}
+    static const unsigned char cuts[]={0,17,32,50,66,85,103,121,141,159,177};
+    float total=0;
+    for(const char *p=s;*p;p++)if(*p>='0' && *p<='9')total+=(cuts[*p-'0'+1]-cuts[*p-'0'])*.52f;
+    float pos=cx-total*.5f;
+    for(const char *p=s;*p;p++)if(*p>='0' && *p<='9'){
+        int i=*p-'0',w=cuts[i+1]-cuts[i];
+        cell(score_font,198,28,cuts[i],0,w,28,pos+w*.26f,y,.52f,0);pos+=w*.52f;
+    }
+}
 static void board_cell(int sx,int sy,int w,int h,float x,float y,float scale,float angle) {
     cell(atlas,256,512,sx,sy,w,h,x,y,scale,angle);
 }
@@ -107,7 +151,7 @@ static void draw_fever(void) {
         if(fever_ok) cell(fever,256,256,i==2?175:i==1||i==3?215:215,i==2?56:i==1||i==3?56:76,37,16,c,BOTTOM-6,0.9f,0);
         else {
             char txt[16];snprintf(txt,sizeof txt,"%d",vals[i]);
-            ui_label(txt,c,BOTTOM-9,1,0xffffff);
+            game_label(txt,c,BOTTOM-9,1,0xffffff);
         }
     }
     if(fever_ok) {
@@ -117,16 +161,34 @@ static void draw_fever(void) {
         if(t<0.65f) cell(fever,256,256,0,0,173,54,187,82,1.0f,0);
     }
 }
+static void draw_tip(void) {
+    const StageEntry *entry=&catalog.level[stage];
+    memcpy(fb,backdrop,sizeof backdrop);darken(155);
+    if(ui_ok)cell(ui_art,512,128,0,0,190,95,187,155,1.7f,0);
+    else rect(25,60,325,200,0x142741,256);
+    game_label(entry->tip_title[0]?entry->tip_title:entry->title,187,81,2,0xffd37c);
+    const char *p=entry->tip;int y=109;
+    while(*p && y<245) {
+        char linebuf[47];unsigned n=0,last=0;
+        while(p[n] && p[n]!='\n' && n<40){if(p[n]==' ')last=n;n++;}
+        if(n==40 && p[n] && p[n]!='\n' && last)n=last;
+        memcpy(linebuf,p,n);linebuf[n]=0;
+        if(n)game_label(linebuf,187,y,1,0xffffff);
+        p+=n;if(*p=='\n')p++;else while(*p==' ')p++;
+        y+=17;
+    }
+    game_label("CENTRE: CONTINUE",187,269,1,0xffffff);present(fb);
+}
 static void draw_master(void) {
-    fill(0x081424);ui_label("CHOOSE YOUR MASTER",187,26,2,0xffd37c);
+    fill(0x081424);game_label("CHOOSE YOUR MASTER",187,26,2,0xffd37c);
     for(int i=0;i<10;i++){
         int x=43+(i%5)*72,y=105+(i/5)*75;
         if(i==chosen_master)rect(x-30,y-30,60,60,0xffd37c,256);
         if(portraits_ok)cell(portraits,500,50,i*50,0,50,50,x,y,1,0);
-        else {char t[8];snprintf(t,sizeof t,"%d",i+1);ui_label(t,x,y,2,0xffffff);}
+        else {char t[8];snprintf(t,sizeof t,"%d",i+1);game_label(t,x,y,2,0xffffff);}
     }
-    ui_label(master_name[chosen_master],187,237,2,0xffffff);
-    ui_label("WHEEL: CHOOSE  CENTRE: START",187,279,1,0xffffff);
+    game_label(master_name[chosen_master],187,237,2,0xffffff);
+    game_label("WHEEL: CHOOSE  CENTRE: START",187,279,1,0xffffff);
     present(fb);
 }
 static void draw_select(void) {
@@ -134,18 +196,18 @@ static void draw_select(void) {
         for(int y=0;y<VIEW_H;y++) for(int x=0;x<VIEW_W;x++) fb[y*VIEW_W+x]=menu_bg[(y*240/VIEW_H)*320+x*320/VIEW_W];
         darken(96);
     } else fill(0x081424);
-    ui_label("PEGO - ADVENTURE",187,32,2,0xffd37c);
-    ui_label(completed?"ADVENTURE COMPLETE - REPLAY":"SELECT LEVEL",187,58,1,0xffffff);
+    game_label("PEGO - ADVENTURE",187,32,2,0xffd37c);
+    game_label(completed?"ADVENTURE COMPLETE - REPLAY":"SELECT LEVEL",187,58,1,0xffffff);
     int first=clampi(selection-2,0,catalog.count-5);
     for(int i=first;i<catalog.count && i<first+5;i++) {
         int y=81+(i-first)*34;
         if(i==selection) rect(51,y-5,273,28,0x305276,256);
         char label[64];
         snprintf(label,sizeof label,"%d. %.32s%s",i+1,catalog.level[i].title,i>=STAGE_COUNT?" - TBD":i>unlocked?" - LOCKED":"");
-        ui_label(label,187,y+3,1,i>unlocked?0x8495aa:0xffffff);
+        game_label(label,187,y+3,1,i>unlocked?0x8495aa:0xffffff);
     }
-    ui_label(music_enabled?"PLAY: MUSIC ON":"PLAY: MUSIC OFF",187,263,1,0xffd37c);
-    ui_label("CENTRE: START   RETURN: EXIT",187,281,1,0xffffff);
+    game_label(music_enabled?"PLAY: MUSIC ON":"PLAY: MUSIC OFF",187,263,1,0xffd37c);
+    game_label("CENTRE: START   RETURN: EXIT",187,281,1,0xffffff);
     present(fb);
 }
 static void draw(void) {
@@ -153,10 +215,20 @@ static void draw(void) {
     char label[80];
     rect(88,10,199,24,0x091628,240);
     snprintf(label,sizeof label,"BALLS %d   ORANGE %d",g.balls,g.orange);
-    ui_label(label,187,16,1,0xffffff);
-    rect(77,289,221,21,0x091628,240);
-    snprintf(label,sizeof label,"SCORE %d   BEST %d",g.score+g.shot_score,best);
-    ui_label(label,187,296,1,0xffffff);
+    game_label(label,187,16,1,0xffffff);
+    if(ui_ok)cell(ui_art,512,128,0,97,150,27,187,301,1.45f,0);
+    else rect(77,289,221,21,0x091628,240);
+    draw_score(g.score+g.shot_score,187,301);
+    /* Compact Ball-o-Tron and Fevermeter fitted to the Q2 margins. */
+    for(int i=0;i<clampi(g.balls,0,12);i++) {
+        if(atlas_ok)board_cell(224,347,10,10,20,48+i*17,.9f,0);
+        else disc(20,48+i*17,4,0xf9fafb,256);
+    }
+    int orange=clampi(g.orange,0,25);
+    rect(344,49,17,223,0x142741,256);
+    rect(347,269-(25-orange)*8,11,(25-orange)*8,0xff982c,256);
+    snprintf(label,sizeof label,"%dX",g.orange<=3?10:g.orange<=6?5:g.orange<=10?3:g.orange<=15?2:1);
+    game_label(label,352,37,1,0xffffff);
     for(int i=0;i<g.n;i++) {
         Peg *p=&g.peg[i];
         if(!p->alive || (p->kind && !p->visible)) continue;
@@ -209,7 +281,7 @@ static void draw(void) {
             line((int)x1,(int)y1+1,(int)x2,(int)y2+1,0xc68c38,256);
         }
         snprintf(label,sizeof label,"PYRAMID %d",g.pyramid);
-        ui_label(label,187,65,1,0xffd37c);
+        game_label(label,187,65,1,0xffd37c);
     }
     if(g.flippers && g.orange) {
         for(int side=-1;side<=1;side+=2) {
@@ -218,8 +290,8 @@ static void draw(void) {
             if(claw_ok)cell(claw_art,11,21,0,0,11,21,(x1+x2)*.5f,(y1+y2)*.5f,2,fatan2(y2-y1,x2-x1)-PI/2);
         }
     }
-    if(g.zen)ui_label("ZEN BALL READY",187,65,1,0xffd37c);
-    if(g.fire_next && !g.flying)ui_label("FIREBALL READY",187,65,1,0xffd37c);
+    if(g.zen)game_label("ZEN BALL READY",187,65,1,0xffd37c);
+    if(g.fire_next && !g.flying)game_label("FIREBALL READY",187,65,1,0xffd37c);
     if(portraits_ok && g.master>=0 && g.master<10)
         cell(portraits,500,50,g.master*50,0,50,50,20,15,.55f,0);
     float dx=fsin(g.angle),dy=fcos(g.angle);
@@ -246,21 +318,21 @@ static void draw(void) {
             if(t%6==0) disc((int)sim.x,(int)sim.y,1,0xffffff,185);
             if(sim.shot_score>0 && !g.guide) break;
         }
-        if(g.guide) ui_label("SUPER GUIDE",187,65,1,0x69ff96);
+        if(g.guide) game_label("SUPER GUIDE",187,65,1,0x69ff96);
     }
     if(g.spin_timer>0 && !g.outcome) {
         darken(128);
         if(spin_full_ok)cell(spin_art_full,256,512,0,0,139,139,187,145,1.2f,g.spin_timer*18+g.spin_result*PI/2);
         static const char *prize[]={"","EXTRA BALL","TRIPLE SCORE","MAGIC HAT","MAGIC POWER"};
-        ui_label("LUCKY SPIN",187,40,2,0xffd37c);
-        ui_label(prize[g.spin_result],187,244,2,0xffffff);
+        game_label("LUCKY SPIN",187,40,2,0xffd37c);
+        game_label(prize[g.spin_result],187,244,2,0xffffff);
     }
     if(paused || g.outcome<0 || (g.outcome>0 && now_us()-won_at>=1800000)) {
         darken(170);rect(63,107,249,105,0x142741,256);
-        ui_label(paused?"PAUSED":g.outcome>0?(stage==STAGE_COUNT-1?"ADVENTURE COMPLETE":"EXTREME FEVER!"):"OUT OF BALLS",187,119,2,0xffd37c);
-        ui_label(paused?"CENTRE / PLAY TO RESUME":g.outcome>0?(stage+1<STAGE_COUNT?"CENTRE FOR NEXT LEVEL":"CENTRE FOR LEVEL SELECT"):"CENTRE TO PLAY AGAIN",187,157,1,0xffffff);
-        ui_label("RETURN TO LEVEL SELECT",187,180,1,0xffffff);
-        ui_label(catalog.level[stage].title,187,195,1,0xffd37c);
+        game_label(paused?"PAUSED":g.outcome>0?(stage==STAGE_COUNT-1?"ADVENTURE COMPLETE":"EXTREME FEVER!"):"OUT OF BALLS",187,119,2,0xffd37c);
+        game_label(paused?"CENTRE / PLAY TO RESUME":g.outcome>0?(stage+1<STAGE_COUNT?"CENTRE FOR NEXT LEVEL":"CENTRE FOR LEVEL SELECT"):"CENTRE TO PLAY AGAIN",187,157,1,0xffffff);
+        game_label("RETURN TO LEVEL SELECT",187,180,1,0xffffff);
+        game_label(catalog.level[stage].title,187,195,1,0xffd37c);
     }
     present(fb);
 }
@@ -280,7 +352,10 @@ int game_main(void) {
     treat_ok=decode_sheet(treat_art,bank,n,"images\\cobratreats.png",112,22);
     spin_full_ok=decode_sheet(spin_art_full,bank,n,"images/spin_en.png",256,512);
     claw_ok=decode_sheet(claw_art,bank,n,"images\\Claw.png",11,21);
-    fire_ok=decode_sheet(fire_art,bank,n,"images/fireball.png",256,64);free(bank);
+    fire_ok=decode_sheet(fire_art,bank,n,"images/fireball.png",256,64);
+    font_ok=decode_sheet(small_font,bank,n,"images/SmallFont_en.png",145,220);
+    score_ok=decode_sheet(score_font,bank,n,"images\\scorefont.png",198,28);
+    ui_ok=decode_sheet(ui_art,bank,n,"images/ui_en.png",512,128);free(bank);
     n=0;bank=zip_read(archive,"stages_en.cfg",&n);
     int ok=catalog_parse(&catalog,bank,n);free(bank);
     ok=ok && catalog.count==CATALOG_MAX && load_stage(0);
@@ -303,6 +378,11 @@ int game_main(void) {
     while(!quit_asked() && !exit) {
         int k,a,b,c;
         while(next_event(&k,&a,&b,&c)) {
+            if(selecting==3) {
+                if(k=='k' && a && b==K_RETURN){selecting=1;selection=stage;}
+                if(k=='k' && a && b==K_CENTRE){selecting=0;paused=0;start_music();acc=0;}
+                dirty=1;continue;
+            }
             if(selecting==2) {
                 if(k=='k' && a && b==K_RETURN){selecting=1;dirty=1;continue;}
                 if(k=='k' && a && b==K_PREV)chosen_master=(chosen_master+9)%10;
@@ -313,7 +393,7 @@ int game_main(void) {
                     while(wheel_acc<=-12){chosen_master=(chosen_master+1)%10;wheel_acc+=12;}
                 }
                 if(k=='k' && a && b==K_CENTRE) {
-                    if(load_stage(selection)){selecting=0;paused=0;start_music();acc=0;}
+                    if(load_stage(selection)){selecting=catalog.level[stage].tip[0]?3:0;paused=0;if(!selecting)start_music();acc=0;}
                     else {logf_("Unable to load stage %d",selection+1);selecting=1;}
                 }
                 dirty=1;continue;
@@ -331,7 +411,7 @@ int game_main(void) {
                 if(k=='k' && a && b==K_CENTRE && selection<=unlocked && selection<STAGE_COUNT) {
                     if(catalog.level[selection].chapter>=10){selecting=2;wheel_acc=0;dirty=1;continue;}
                     if(!load_stage(selection)) {logf_("Unable to load stage %d",selection+1);dirty=1;continue;}
-                    selecting=0;paused=0;start_music();acc=0;
+                    selecting=catalog.level[stage].tip[0]?3:0;paused=0;if(!selecting)start_music();acc=0;
                 }
                 dirty=1;continue;
             }
@@ -345,6 +425,7 @@ int game_main(void) {
                     if(g.outcome>0 && stage+1<STAGE_COUNT) {
                         if(catalog.level[stage+1].chapter>=10){selection=stage+1;selecting=2;snd_music_stop();dirty=1;continue;}
                         if(!load_stage(stage+1)) {message("PEGO","Next level unsupported. Check pego.log.");sleep_us(2000000);exit=1;}
+                        else if(catalog.level[stage].tip[0]){selecting=3;snd_music_stop();}
                         else start_music();
                     } else if(g.outcome>0){selecting=1;selection=stage;snd_music_stop();}
                     else game_reset(&g);
@@ -386,7 +467,7 @@ int game_main(void) {
             }
             if(g.outcome) {save_best();dirty=1;}
         } else acc=0;
-        if(selecting) {if(dirty) {if(selecting==2)draw_master();else draw_select();dirty=0;}}
+        if(selecting) {if(dirty) {if(selecting==3)draw_tip();else if(selecting==2)draw_master();else draw_select();dirty=0;}}
         else if(dirty || (!paused && (!g.outcome || (g.outcome>0 && now-frame>=33333 && frame<won_at+1850000)) && now-frame>=33333)) {draw();frame=now;dirty=0;}
         sleep_us(4000);
     }

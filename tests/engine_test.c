@@ -64,9 +64,10 @@ int main(int argc,char **argv) {
     assert(!progress_save(save,temp,STAGE_COUNT+1) && progress_load(save)==STAGE_COUNT);
     remove(save);
     Catalog cat;
-    const char cfg[]="Stage\n{\nLevel: A, \"A title\"\n/* Level: ignored, Hidden */\nLevel: B\n}\nStage\n{\nLevel: C, Third\n}\n";
+    const char cfg[]="Stage\n{\nLevel: A, \"A title\"\n/* Level: ignored, Hidden */\nLevel: B\nDialog: 1,\"^ff8800^Tip^oldclr^\\nNext\",\"Title\"\n}\nStage\n{\nLevel: C, Third\n}\n";
     assert(catalog_parse(&cat,(const uint8_t *)cfg,sizeof cfg-1));
     assert(cat.count==3 && cat.chapters==2 && !strcmp(cat.level[1].title,"B") && cat.level[2].chapter==1);
+    assert(!strcmp(cat.level[0].tip,"Tip\nNext") && !strcmp(cat.level[0].tip_title,"Title"));
     game_reset(&g);g.master=1;g.peg[0].color=3;g.peg[0].x=187;g.peg[0].y=70;g.peg[0].r=5;
     game_fire(&g);g.x=187;g.y=65;g.vx=0;g.vy=100;game_tick(&g,1.0f/120);
     assert(g.extra[0].active && g.peg[0].hit);
