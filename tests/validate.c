@@ -44,11 +44,17 @@ static int shot(Game *g,float a,int wait,int flip){
 static int choose(Game *g,int attempt,int turn,int score_goal){
     long long best=LLONG_MIN;
     int found=0;
-    for(int i=0;i<29;i++){
-        float angle=-1.36f+2.72f*i/28.0f;
-        if(attempt)angle=clampf(angle+((attempt%3)-1)*.025f,-1.36f,1.36f);
+    /* Preserve the baseline search. For all-clear retries, sample a much
+     * finer legal angle grid and more release phases when only a few pegs
+     * remain. No gameplay rules or live state are altered. */
+    int fine=g->clear_all && g->remaining<=10 && attempt>=2;
+    int count=fine?181:29;
+    for(int i=0;i<count;i++){
+        float angle=-1.36f+2.72f*i/(count-1);
+        if(attempt)angle=clampf(angle+((attempt%3)-1)*(fine?.004f:.025f),-1.36f,1.36f);
         trial=*g;
-        if(!shot(&trial,angle,(attempt*19+i*7+turn*11)%60,attempt&1))return 0;
+        int wait=(attempt*19+i*7+turn*11)%(fine?240:60);
+        if(!shot(&trial,angle,wait,attempt&1))return 0;
         long long gain=trial.score-g->score;
         long long value=(game_goal_left(g)-game_goal_left(&trial))*(score_goal?25000LL:200000LL)+
             (trial.balls-g->balls)*55000LL+gain*(score_goal?4:1)/8;
@@ -73,9 +79,9 @@ static int play(int attempt,int goal){
     for(int turn=0;turn<64 && !live.outcome;turn++)if(!choose(&live,attempt,turn,goal))return 0;
     return live.outcome!=0;
 }
-static int play_duel(const Challenge *c,int step,int master,int attempt,Duel *d){
+static int play_duel(const Challenge *c,int step,int board,int master,int attempt,Duel *d){
     int other=challenge_master(c->opponent[step]);
-    if(other<0)other=(int)(((unsigned)(live.rng)+step)%10);
+    if(other<0)other=(int)(((unsigned)(board+1)*2654435761u+(unsigned)step)%10);
     duel_init(d,&live,master,other,c->difficulty[step],0,123u+attempt);
     for(int turn=0;turn<10 && !d->finished;turn++){
         if(d->active==0){
@@ -100,7 +106,7 @@ static int adventure(Zip *z,int i,int tries){
 }
 static int challenge(Zip *z,int i,int tries){
     const Challenge *c=&challenges.entry[i];
-    int deepest=0;
+    int deepest=0,least=MAX_PEGS;
     for(int a=0;a<tries;a++){
         int plan[CHALLENGE_STEPS],master=a%10,total=0,cpu=0;
         if(!challenge_plan(c,CATALOG_MAX,(a*7)%CATALOG_MAX,123u+a,plan))return -1;
@@ -109,12 +115,13 @@ static int challenge(Zip *z,int i,int tries){
             int result;
             if(c->opponents){
                 Duel d;
-                if(!play_duel(c,step,master,a,&d)){if(invalid)return -1;break;}
+                if(!play_duel(c,step,plan[step],master,a,&d)){if(invalid)return -1;break;}
                 result=duel_series_result(step,c->count,!c->score_reset,total,cpu,d.player[0].score,d.player[1].score);
                 total+=d.player[0].score;cpu+=d.player[1].score;
             }else {
                 int goal=c->score?c->score-total:0;
                 if(!play(a,goal>0?goal:0)){if(invalid)return -1;break;}
+                if(c->clear && live.remaining<least)least=live.remaining;
                 result=challenge_result(c,step,total,live.score,live.outcome);
                 total+=live.score;
             }
@@ -123,7 +130,9 @@ static int challenge(Zip *z,int i,int tries){
             if(result==2){printf("CHALLENGE %02d id=%d PASS score=%d cpu=%d attempt=%d\n",i+1,c->id,total,cpu,a+1);return 1;}
         }
     }
-    printf("CHALLENGE %02d id=%d INCONCLUSIVE rounds=%d/%d\n",i+1,c->id,deepest,c->count);return 0;
+    printf("CHALLENGE %02d id=%d INCONCLUSIVE rounds=%d/%d",i+1,c->id,deepest,c->count);
+    if(c->clear)printf(" least_remaining=%d",least);
+    putchar('\n');return 0;
 }
 static int self_test(void){
     live.n=1;live.peg[0]=(Peg){.x=SHOOT_X,.y=100,.r=5,.color=2};
