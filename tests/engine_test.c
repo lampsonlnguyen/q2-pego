@@ -286,6 +286,35 @@ int main(int argc,char **argv) {
     while(!aim_search_step(&search,&styles,23)){}
     assert(!memcmp(&styles,&before,sizeof styles));
     game_fire(&styles);assert(styles.angle==search.best && styles.zen==0);
+    /* Round-boundary recovery preserves gameplay without replacing geometry. */
+    static Game saved,restored;
+    saved.n=3;saved.master=0;
+    saved.peg[0]=(Peg){.x=100,.y=100,.r=5,.color=2,.base_color=2};
+    saved.peg[1]=(Peg){.x=200,.y=100,.r=5,.color=2,.base_color=2};
+    saved.peg[2]=(Peg){.x=150,.y=150,.r=5,.color=4,.base_color=4};
+    game_reset(&saved);restored=saved;
+    saved.peg[0].alive=0;saved.orange=1;saved.remaining=2;saved.balls=7;saved.score=12345;
+    saved.guide=2;saved.zen=1;saved.angle=.4f;saved.clock=12.5f;saved.rng=123;
+    Checkpoint snap,readback;
+    assert(checkpoint_capture(&snap,&saved,2,1234));
+    assert(checkpoint_save(&snap,"build/test-resume.dat","build/test-resume.tmp"));
+    assert(checkpoint_load(&readback,"build/test-resume.dat"));
+    assert(!checkpoint_restore(&readback,&restored,2,1235));
+    assert(restored.orange==2 && restored.score==0);
+    assert(checkpoint_restore(&readback,&restored,2,1234));
+    assert(restored.orange==1 && restored.remaining==2 && restored.balls==7 && restored.score==12345);
+    assert(restored.guide==2 && restored.zen==1 && restored.angle==saved.angle && restored.rng==123);
+    assert(!restored.peg[0].alive && restored.peg[0].x==100);
+    readback.peg[1].color=1;assert(!checkpoint_restore(&readback,&restored,2,1234));
+    FILE *bad=fopen("build/test-resume.dat","ab");assert(bad);fputc(1,bad);fclose(bad);
+    assert(!checkpoint_load(&readback,"build/test-resume.dat"));remove("build/test-resume.dat");
+    saved.flying=1;assert(!checkpoint_capture(&snap,&saved,2,1234));
+    Records rec={0},rec2;
+    record_attempt(&rec,2);record_clear(&rec,2,12345,1);record_attempt(&rec,2);
+    record_clear(&rec,2,1000,0);assert(records_save(&rec,"build/test-levels.txt","build/test-levels.tmp"));
+    records_load(&rec2,"build/test-levels.txt");
+    assert(rec2.level[2].best==12345 && rec2.level[2].attempts==2 && rec2.level[2].clears==2 && rec2.level[2].perfect==1);
+    remove("build/test-levels.txt");
     Audio empty;
     assert(!audio_decode(&empty,0,0));
     static uint8_t bad_audio[7233];

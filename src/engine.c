@@ -282,12 +282,14 @@ static void finish(Game *g) {
     if(!game_goal_left(g)) g->outcome=1;
     else if(!g->balls) g->outcome=-1;
     if(!g->outcome) {
-        int blue[MAX_PEGS],n=0;
+        int blue[MAX_PEGS],n=0,previous=-1;
         for(int i=0;i<g->n;i++)if(g->peg[i].alive){
-            if(g->peg[i].color==4)g->peg[i].color=1;
-            if(g->peg[i].color==1)blue[n++]=i;
+            if(g->peg[i].color==4){g->peg[i].color=1;previous=i;}
+            else if(g->peg[i].color==1)blue[n++]=i;
         }
+        /* The purple peg must move if any other blue peg remains. */
         if(n)g->peg[blue[next_seed(&g->rng)%(unsigned)n]].color=4;
+        else if(previous>=0)g->peg[previous].color=4;
     }
 }
 /* Reconstructed slope geometry; shared by rendering and physics.

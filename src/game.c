@@ -55,7 +55,9 @@ static uint64_t won_at;
 static Zip *archive;
 static Audio audio;
 static int sound_ok,unlocked,selection,selecting,music_enabled=1,wheel_acc;
+static void begin_attempt(void);
 static void start_music(void) {
+    begin_attempt();
     char path[32];
     snprintf(path,sizeof path,"music/%02d.pcm",stage%12+1);
     if(music_enabled) logf_("Music: %s",snd_music_start(path)?path:"unavailable");
@@ -69,7 +71,9 @@ static void cue(int id) {
     if(cue_at[id] && now-cue_at[id]<45000)return;
     cue_at[id]=now;snd_play(&audio.cue[id],effects_volume*255/100,0,0);
 }
+static void save_checkpoint(void);
 static void launch_chosen(float angle){
+    save_checkpoint();
     game_fire_chosen(&g,angle);guide_at=0;
     if(g.flying)cue(g.fireball?CUE_FIRE_SHOOT:CUE_SHOOT);
 }
@@ -95,6 +99,11 @@ static void save_audio_settings(void){
     if(!ok || rename("audio.tmp","audio.txt")!=0)unlink("audio.tmp");
 }
 static Catalog catalog;
+static Records records;
+static Checkpoint checkpoint;
+static uint32_t layout_hash;
+static int checkpoint_ready,adventure_active,resuming;
+static void save_checkpoint(void);
 static Challenges challenges;
 static char challenge_done[CHALLENGE_IDS+1];
 static int game_mode,mode_pick,challenge_pick,challenge_ok;
@@ -126,11 +135,31 @@ static void save_best(void) {
         if(ok) rename("best.tmp","best.txt");else unlink("best.tmp");
     }
 }
+static void persist_records(void){
+    if(!records_save(&records,"levels.txt","levels.tmp"))logf_("Unable to save level records");
+}
+static void save_checkpoint(void){
+    if(!adventure_active || game_mode || g.flying || g.outcome)return;
+    Checkpoint next;
+    if(checkpoint_capture(&next,&g,stage,layout_hash) && checkpoint_save(&next,"resume.dat","resume.tmp")){
+        checkpoint=next;checkpoint_ready=1;
+    }
+}
+static void clear_checkpoint(void){
+    checkpoint_ready=0;adventure_active=0;unlink("resume.dat");
+}
+static void begin_attempt(void){
+    if(game_mode)return;
+    adventure_active=1;
+    if(!resuming){record_attempt(&records,stage);persist_records();}
+    resuming=0;save_checkpoint();
+}
 static int load_stage(int s) {
     char name[48];unsigned n=0;
     if(s<0 || s>=STAGE_COUNT || s>=catalog.count) return 0;
     snprintf(name,sizeof name,"%s.lev",catalog.level[s].stem);
     uint8_t *p=zip_read(archive,name,&n);
+    uint32_t hash=p?checkpoint_hash(p,n):0;
     int ok=parse_level(&g,p,n);free(p);
     snprintf(name,sizeof name,"%s.tex",catalog.level[s].stem);n=0;
     p=zip_read(archive,name,&n);ok=ok && decode_bg(bg,p,n);free(p);
@@ -150,7 +179,7 @@ static int load_stage(int s) {
         duel_init(&duel,&g,chosen_master,other,difficulty,local,(unsigned)now_us());
         cpu_at=0;
     }
-    stage=s;reset_fx();
+    stage=s;layout_hash=hash;adventure_active=0;reset_fx();
     for(int y=0;y<VIEW_H;y++) for(int x=0;x<VIEW_W;x++) {
         uint32_t c=0x081424;
         if(x>=LEFT && x<RIGHT && y>=TOP && y<BOTTOM)
@@ -159,6 +188,16 @@ static int load_stage(int s) {
     }
     logf_("Loaded stage %d: %d objects, %d orange",s+1,g.n,g.orange);
     return 1;
+}
+static int resume_adventure(void){
+    if(!checkpoint_ready || checkpoint.stage>unlocked || checkpoint.stage>=catalog.count)return 0;
+    game_mode=0;chosen_master=checkpoint.master;
+    if(!load_stage(checkpoint.stage) || !checkpoint_restore(&checkpoint,&g,stage,layout_hash)){
+        logf_("Saved adventure rejected: incompatible board");clear_checkpoint();return 0;
+    }
+    selection=stage;selecting=0;paused=0;resuming=1;
+    for(int i=0;i<g.n;i++)fx_seen[i]=!g.peg[i].alive;
+    start_music();logf_("Resumed adventure stage %d, score %d",stage+1,g.score);return 1;
 }
 static int begin_challenge(int picked){
     const Challenge *c=&challenges.entry[challenge_pick];
@@ -368,10 +407,10 @@ static void draw_audio(void){
 }
 static void draw_home(void) {
     menu_back();menu_header("PEGO");
-    static const char *modes[]={"ADVENTURE","QUICK PLAY","CHALLENGES","DUEL","AUDIO SETTINGS"};
-    if(feature_ok[0])cell(feature[0],130,130,0,0,130,130,187,94,.67f,0);
-    for(int i=0;i<5;i++){
-        int y=141+i*29;
+    static const char *modes[]={"ADVENTURE","QUICK PLAY","CHALLENGES","DUEL","AUDIO SETTINGS","RESUME ADVENTURE"};
+    if(feature_ok[0])cell(feature[0],130,130,0,0,130,130,187,checkpoint_ready?79:94,checkpoint_ready?.49f:.67f,0);
+    for(int i=0;i<(checkpoint_ready?6:5);i++){
+        int y=checkpoint_ready?117+i*27:141+i*29;
         if(ui_ok)cell(ui_art,512,128,0,97,150,27,187,y,1.6f,0);
         if(i==mode_pick)rect(67,y-13,240,26,0xc78c34,120);
         game_label(modes[i],187,y-7,2,(i==2 && !challenge_ok)||(i==3 && unlocked<5)?0x999999:0xffffff);
@@ -464,7 +503,11 @@ static void draw_select(void) {
     snprintf(label,sizeof label,"%d. %.55s",selection+1,entry->title);
     game_label(label,187,254,2,0xffffff);
     game_label((selection>unlocked || (game_mode==3 && selection>=unlocked))?"LOCKED - FINISH ADVENTURE LEVEL":completed?"ADVENTURE COMPLETE - REPLAY":"CENTRE: START    RETURN: EXIT",187,278,1,0xffffff);
-    game_label(music_enabled?"PLAY: MUSIC ON":"PLAY: MUSIC OFF",187,299,1,0xffd37c);
+    if(!game_mode && records.level[selection].attempts){
+        const LevelRecord *v=&records.level[selection];
+        snprintf(label,sizeof label,"BEST %d  CLEARS %d/%d  PERFECT %d",v->best,v->clears,v->attempts,v->perfect);
+        game_label(label,187,299,1,0xffd37c);
+    }else game_label(music_enabled?"PLAY: MUSIC ON":"PLAY: MUSIC OFF",187,299,1,0xffd37c);
     present(fb);
 }
 static void draw(void) {
@@ -692,6 +735,7 @@ int game_main(void) {
     challenge_load(challenge_done,"challenges.txt");
     logf_("Original challenges: %d",challenge_ok?challenges.count:0);
     load_audio_settings();load_best();unlocked=progress_load("progress.txt");completed=unlocked==STAGE_COUNT;
+    records_load(&records,"levels.txt");checkpoint_ready=checkpoint_load(&checkpoint,"resume.dat") && checkpoint.stage<=unlocked;
     game_mode=mode_pick=0;selection=clampi(unlocked,0,STAGE_COUNT-1);selecting=4;
     uint64_t last=now_us(),acc=0,frame=0;profile_start=last;
     int dirty=1,exit=0;
@@ -729,7 +773,7 @@ int game_main(void) {
                 dirty=1;continue;
             }
             if(selecting==4 || selecting==5) {
-                int home=selecting==4,limit=home?4:challenges.count-1;
+                int home=selecting==4,limit=home?(checkpoint_ready?5:4):challenges.count-1;
                 int *pick=home?&mode_pick:&challenge_pick;
                 if(k=='k' && a && b==K_RETURN){if(home){exit=1;break;}selecting=4;dirty=1;continue;}
                 if(k=='k' && a && b==K_PREV)*pick=clampi(*pick-1,0,limit);
@@ -740,6 +784,7 @@ int game_main(void) {
                     while(wheel_acc<=-12){*pick=clampi(*pick+1,0,limit);wheel_acc+=12;}
                 }
                 if(k=='k' && a && b==K_CENTRE){
+                    if(home && mode_pick==5){if(resume_adventure())acc=0;else mode_pick=0;dirty=1;continue;}
                     if(home && mode_pick==4){selecting=7;audio_pick=0;wheel_acc=0;dirty=1;continue;}
                     if(home && (mode_pick!=2 || challenge_ok) && (mode_pick!=3 || unlocked>=5)){
                         game_mode=mode_pick;selecting=game_mode==2?5:1;wheel_acc=0;
@@ -798,8 +843,8 @@ int game_main(void) {
                 }
                 dirty=1;continue;
             }
-            if(k=='k' && a && b==K_RETURN) {search_kind=0;save_best();snd_music_stop();selecting=game_mode==2?5:1;selection=stage;dirty=1;break;}
-            if(k=='k' && a && b==K_PLAY && !g.outcome) {paused=!paused;game_flip(&g,0);snd_music_pause(paused||!game_goal_left(&g));dirty=1;continue;}
+            if(k=='k' && a && b==K_RETURN) {search_kind=0;save_checkpoint();adventure_active=0;save_best();snd_music_stop();selecting=game_mode==2?5:1;selection=stage;dirty=1;break;}
+            if(k=='k' && a && b==K_PLAY && !g.outcome) {paused=!paused;game_flip(&g,0);if(paused)save_checkpoint();snd_music_pause(paused||!game_goal_left(&g));dirty=1;continue;}
             if(k=='k' && !a && b==K_CENTRE)game_flip(&g,0);
             if(k=='k' && a && b==K_CENTRE) {
                 if(paused) {paused=0;game_flip(&g,0);snd_music_pause(!game_goal_left(&g));}
@@ -825,7 +870,7 @@ int game_main(void) {
                         else start_music();
                     } else if(g.outcome>0){selecting=game_mode==2?5:1;selection=stage;snd_music_stop();}
                     else if(duel_enabled){if(load_stage(stage))start_music();else selecting=1;}
-                    else {game_reset(&g);reset_fx();snd_music_pause(0);}
+                    else {game_reset(&g);reset_fx();begin_attempt();snd_music_pause(0);}
                 }
                 else if(search_kind || (duel_enabled && duel.active && !duel.local)){continue;}
                 else if(g.spin_timer>0)g.spin_timer=0;
@@ -890,6 +935,10 @@ int game_main(void) {
                         challenge_next=result==1;g.outcome=result>0?1:-1;
                     }
                 }
+                if(flying && !g.flying && !game_mode){
+                    if(g.outcome){if(g.outcome>0){record_clear(&records,stage,g.score,!g.remaining);persist_records();}clear_checkpoint();}
+                    else save_checkpoint();
+                }
                 if(flying && !g.flying && g.outcome) {
                     if(game_mode==2 && !duel_enabled){
                         int result=challenge_result(&challenges.entry[challenge_pick],challenge_step,challenge_total,g.score,g.outcome);
@@ -919,5 +968,5 @@ int game_main(void) {
     logf_("Profile: elapsed_ms=%u frames=%u draw_avg_us=%u draw_max_us=%u ticks=%u sim_avg_us=%u search_slices=%u search_ms=%u game_bytes=%u brick_cache_bytes=%u",
           (unsigned)((now_us()-profile_start)/1000),profile_frames,(unsigned)(draw_us/(profile_frames?profile_frames:1)),(unsigned)draw_max,
           profile_ticks,(unsigned)(sim_us/(profile_ticks?profile_ticks:1)),search_slices,(unsigned)(search_us/1000),(unsigned)sizeof g,(unsigned)sizeof brick_cache);
-    save_audio_settings();save_best();snd_music_stop();snd_stop_all();snd_shutdown();audio_free(&audio);zip_close(archive);return 0;
+    save_checkpoint();save_audio_settings();save_best();snd_music_stop();snd_stop_all();snd_shutdown();audio_free(&audio);zip_close(archive);return 0;
 }
