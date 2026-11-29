@@ -1,4 +1,4 @@
-.PHONY: all check platform clean audit solve bench
+.PHONY: all check platform clean audit solve bench host-validation
 UPSTREAM := 7c1107880171d9d08d1e9891305a4192a1552a1b
 all: platform
 	sh build.sh
@@ -27,5 +27,9 @@ solve: platform
 bench: platform
 	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/bench.c src/engine.c src/level_runtime.c src/level_data.c src/geometry.c src/catalog.c src/duel.c build/platform/gfx.c build/platform/zip.c -lm -o build/bench-test
 	build/bench-test $(if $(IPG),"$(IPG)")
+host-validation: platform
+	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/validate.c src/engine.c src/level_runtime.c src/level_data.c src/geometry.c src/catalog.c src/challenge.c src/duel.c build/platform/gfx.c build/platform/zip.c -lm -o build/validate-test
+	build/validate-test
+	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/level_audit.c src/engine.c src/level_runtime.c src/level_data.c src/geometry.c src/catalog.c build/platform/gfx.c build/platform/zip.c -lm -o build/level-audit
 clean:
 	rm -rf build dist

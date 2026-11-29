@@ -8,9 +8,19 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: sudo apt-get update && sudo apt-get install -y clang lld gcc make python3 zip
-      - run: make check && make bench && make
+      - run: make check && make bench && make host-validation && make
       - run: readelf -h -A build/q2-pego && unzip -l dist/q2-pego.zip
       - uses: actions/upload-artifact@v6
         with:
           name: q2-pego
           path: dist/q2-pego.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: host-validation
+          path: |
+            build/engine-test
+            build/format-test
+            build/level-audit
+            build/validate-test
+            build/bench-test
+            build/smoke-test
