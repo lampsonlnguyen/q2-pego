@@ -42,8 +42,15 @@ with tempfile.TemporaryDirectory() as tmp:
     # The synthetic archive has all challenge definitions pointing to the
     # first board; the real archive's first challenge requires progression.
     if len(sys.argv) == 1:
+        assert (card / "resume.dat").is_file()
+        records = (card / "levels.txt").read_bytes()
+        subprocess.run([str(exe), "resume"], cwd=card, check=True)
+        assert (card / "levels.txt").read_bytes() == records
+        checkpoint = (card / "resume.dat").read_bytes()
         subprocess.run([str(exe), "quick"], cwd=card, check=True)
         subprocess.run([str(exe), "challenge"], cwd=card, check=True)
         (card / "progress.txt").write_text("PEGO1 5\n")
         subprocess.run([str(exe), "duel"], cwd=card, check=True)
         subprocess.run([str(exe), "audio"], cwd=card, check=True)
+        assert (card / "resume.dat").read_bytes() == checkpoint
+        assert (card / "levels.txt").read_bytes() == records

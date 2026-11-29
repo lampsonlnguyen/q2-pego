@@ -146,7 +146,7 @@ static void save_checkpoint(void){
     }
 }
 static void clear_checkpoint(void){
-    checkpoint_ready=0;adventure_active=0;unlink("resume.dat");
+    checkpoint_ready=0;adventure_active=0;if(mode_pick>4)mode_pick=0;unlink("resume.dat");
 }
 static void begin_attempt(void){
     if(game_mode)return;

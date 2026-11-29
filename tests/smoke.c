@@ -34,7 +34,12 @@ static const Event audio_events[]={
     {70,'w',-12,0,0},{100,'k',1,K_PREV,0},{200,'k',1,K_CENTRE,0},
     {250,'w',-12,0,0},{300,'k',1,K_CENTRE,0},
     {400,'k',1,K_RETURN,0},{500,'k',1,K_RETURN,0}};
+static const Event resume_events[]={
+    {4,'w',-60,0,0},{12,'k',1,K_CENTRE,0},{100,'w',-8,0,0},
+    {200,'k',1,K_CENTRE,0},{800,'k',1,K_PLAY,0},{1000,'k',1,K_CENTRE,0},
+    {1800,'k',1,K_RETURN,0},{2000,'k',1,K_RETURN,0},{2200,'k',1,K_RETURN,0}};
 static const Event *events;
+static int resumed;
 static int cpu_shots,duel_mode;
 static unsigned event_count;
 static int last_orange;
@@ -55,6 +60,7 @@ void logf_(const char *fmt,...){
     char buf[256];va_list ap;va_start(ap,fmt);vsnprintf(buf,sizeof buf,fmt,ap);va_end(ap);
     fputs(buf,stderr);fputc('\n',stderr);
     if(!strcmp(buf,"Duel CPU shot"))cpu_shots++;
+    if(!strncmp(buf,"Resumed adventure stage ",24))resumed++;
     int stage,objects,orange;
     if(sscanf(buf,"Loaded stage %d: %d objects, %d orange",&stage,&objects,&orange)==3)last_orange=orange;
 }
@@ -71,11 +77,12 @@ void snd_music_pause(int pause){(void)pause;pauses++;}
 void snd_music_stop(void){stops++;}
 void snd_music_volume(int percent){assert(percent>=0 && percent<=100);}
 int main(int argc,char **argv){
-    int mode=argc>1 && !strcmp(argv[1],"quick")?1:argc>1 && !strcmp(argv[1],"challenge")?2:argc>1 && !strcmp(argv[1],"duel")?3:argc>1 && !strcmp(argv[1],"audio")?4:0;
+    int mode=argc>1 && !strcmp(argv[1],"quick")?1:argc>1 && !strcmp(argv[1],"challenge")?2:argc>1 && !strcmp(argv[1],"duel")?3:argc>1 && !strcmp(argv[1],"audio")?4:argc>1 && !strcmp(argv[1],"resume")?5:0;
     if(mode==1){events=quick_events;event_count=sizeof quick_events/sizeof quick_events[0];}
     else if(mode==2){events=challenge_events;event_count=sizeof challenge_events/sizeof challenge_events[0];}
     else if(mode==3){duel_mode=1;events=duel_events;event_count=sizeof duel_events/sizeof duel_events[0];}
     else if(mode==4){events=audio_events;event_count=sizeof audio_events/sizeof audio_events[0];}
+    else if(mode==5){events=resume_events;event_count=sizeof resume_events/sizeof resume_events[0];}
     else {events=adventure_events;event_count=sizeof adventure_events/sizeof adventure_events[0];}
     fb=pixels;clip_reset();
     assert(game_main()==0);
@@ -89,6 +96,7 @@ int main(int argc,char **argv){
     }
     assert(frames>20 && changes>10 && starts==1 && stops>=1 && pauses==2);
     if(mode==2)assert(last_orange==35);
+    if(mode==5)assert(resumed==1);
     if(mode==3) {
         assert(cpu_shots>0);
         FILE *save=fopen("progress.txt","r");int n=0;
