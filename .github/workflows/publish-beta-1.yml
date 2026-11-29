@@ -1,0 +1,56 @@
+name: Publish Pego beta 1
+on:
+  push:
+    branches: [release/1.0.0-beta.1]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify and download tested build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          test "$(gh api repos/$GH_REPO/actions/runs/46212759371 --jq .conclusion)" = success
+          test "$(gh api repos/$GH_REPO/actions/runs/46212759371 --jq .head_sha)" = "5b875641cb6e884f47fdbcdcd3183fafa879f1f0"
+          mkdir -p release
+          gh run download 46212759371 -n q2-pego -D release
+          test -s release/q2-pego.zip
+          unzip -t release/q2-pego.zip
+          unzip -Z1 release/q2-pego.zip | grep -Fx '.pego/q2-pego'
+          unzip -Z1 release/q2-pego.zip | grep -Fx '.pego/q2app'
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          cat > /tmp/pego-notes.md <<'NOTES'
+          # Q2-Pego 1.0.0 Beta 1
+          
+          First host-validated beta for Shanling Q2 running Q2 Pod.
+          
+          - All 55 original Adventure levels, 75 challenges, ten character powers, Quick Play and Duel (CPU/local).
+          - Original artwork and audio loaded from your own IPG.
+          - Per-level records, Adventure checkpoint recovery, audio settings and incremental AI search.
+          - Original-data host validation: all 55 levels and 75 challenges completed at least once through legal-input simulation; all ten power regression fixtures and native MIPS CI passed.
+          
+          ## Install
+          1. Download **q2-pego.zip** and extract it to the SD card root, including the hidden `.pego` directory.
+          2. Copy your own `Peggle (v1.1).ipg` (or `Peggle.ipg`) into `.pego/`.
+          3. Launch Pego under Library > Games.
+          
+          Original IPG and prepared music are not bundled. See the README for optional music preparation.
+          
+          ## Beta limitations
+          Physical Q2 testing, audio/visual fidelity, battery and performance validation remain pending. The engine is a native reconstruction, not the original iPod executable. Challenge completion was verified in host simulation, not exhaustive hardware UI playthroughs. Adventure-only recovery saves at shot boundaries.
+          
+          [Validation report](https://github.com/lampsonlnguyen/q2-pego/blob/5b875641cb6e884f47fdbcdcd3183fafa879f1f0/docs/BETA_VALIDATION.md) · [Passing build](https://github.com/lampsonlnguyen/q2-pego/actions/runs/46212759371)
+          NOTES
+          cd release
+          sha256sum q2-pego.zip > q2-pego.zip.sha256
+          gh release create v1.0.0-beta.1 q2-pego.zip q2-pego.zip.sha256 --target 5b875641cb6e884f47fdbcdcd3183fafa879f1f0 --title "Q2-Pego 1.0.0 Beta 1" --prerelease --latest=false --notes-file /tmp/pego-notes.md
