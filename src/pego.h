@@ -78,6 +78,9 @@ void game_fire_preview(Game *g);
 void game_flip(Game *g,int down);
 void flipper_edge(const Game *g,int side,float *x1,float *y1,float *x2,float *y2);
 void game_tick(Game *g,float dt);
+/* Black-backed light effects only; black leaves the framebuffer unchanged. */
+void game_effect_cell(const uint32_t *sheet,int sw,int sh,int sx,int sy,int w,int h,
+                      float cx,float cy,float scale,float angle);
 int game_goal_left(const Game *g);
 const char *game_style_name(const Game *g);
 int game_multiplier(const Game *g);

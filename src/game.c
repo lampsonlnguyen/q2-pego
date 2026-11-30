@@ -227,8 +227,21 @@ static void peg_sprite(int x,int y,int color,int hit) {
 }
 /* Draw a clipped RGBA atlas cell, scaled and rotated about its center.
  * Coordinates use source pixels; no proprietary art is compiled in. */
-static void cell(const uint32_t *sheet,int sw,int sh,int sx,int sy,int w,int h,
-                 float cx,float cy,float scale,float angle) {
+/* The spark and Space Blast sheets store light on opaque black. Blend
+ * them additively, respecting source alpha: black adds zero light.
+ * Ordinary sprite artwork must retain its existing alpha blend. */
+static inline void glow_pixel(int x,int y,uint32_t c){
+    if(x<clip_x0 || x>=clip_x1 || y<clip_y0 || y>=clip_y1)return;
+    unsigned a=c>>24;
+    if(!a || !(c&0xffffffu))return;
+    uint32_t *out=fb+y*VIEW_W+x,d=*out;
+    unsigned r=(d>>16&255)+((c>>16&255)*(a+1)>>8);
+    unsigned green=(d>>8&255)+((c>>8&255)*(a+1)>>8);
+    unsigned b=(d&255)+((c&255)*(a+1)>>8);
+    *out=(r>255?255:r)<<16 | (green>255?255:green)<<8 | (b>255?255:b);
+}
+static void draw_cell(const uint32_t *sheet,int sw,int sh,int sx,int sy,int w,int h,
+                 float cx,float cy,float scale,float angle,int glow) {
     if(sx<0 || sy<0 || sx+w>sw || sy+h>sh || scale<=0) return;
     float co=fcos(angle),si=fsin(angle),inv=1.0f/scale;
     /* Tight rotated bounding box avoids scanning square regions around
@@ -243,8 +256,17 @@ static void cell(const uint32_t *sheet,int sw,int sh,int sx,int sy,int w,int h,
             float u=dx*co+dy*si+w*0.5f,v=-dx*si+dy*co+h*0.5f;
             if(u<0 || v<0 || u>=w || v>=h) continue;
             uint32_t c=sheet[(sy+(int)v)*sw+sx+(int)u];
-            if(c>>24) sprite_pixel(x,y,c);
+            if(glow)glow_pixel(x,y,c);
+            else if(c>>24)sprite_pixel(x,y,c);
         }
+}
+static void cell(const uint32_t *sheet,int sw,int sh,int sx,int sy,int w,int h,
+                 float cx,float cy,float scale,float angle){
+    draw_cell(sheet,sw,sh,sx,sy,w,h,cx,cy,scale,angle,0);
+}
+void game_effect_cell(const uint32_t *sheet,int sw,int sh,int sx,int sy,int w,int h,
+                      float cx,float cy,float scale,float angle){
+    draw_cell(sheet,sw,sh,sx,sy,w,h,cx,cy,scale,angle,1);
 }
 /* Glyph bounds measured from the original English atlas; ASCII only.
  * Keep the platform font as a fallback when original textures are absent. */
@@ -584,10 +606,12 @@ static void draw(void) {
         int sx=p->color==3?1:p->color==4?37:p->color==2?70:89;
         int w=p->color==3?35:p->color==4?32:18;
         int h=p->color==3?35:p->color==4?32:18;
+        /* Purple strip has eleven frames; do not sample the neighboring rail. */
+        if(p->color==4)phase=clampi(phase,0,10);
         int sy=p->color==1?237+phase*18:1+phase*h;
-        board_cell(sx,sy,w,h,p->x,p->y,.85f,0);
+        game_effect_cell(atlas,256,512,sx,sy,w,h,p->x,p->y,.85f,0);
         if(p->color==3 && fx_power==3 && space_ok && power_fx>0)
-            cell(space_art,64,128,0,0,52,52,p->x,p->y,1.0f+(1-power_fx)*.6f,0);
+            game_effect_cell(space_art,64,128,0,0,52,52,p->x,p->y,1.0f+(1-power_fx)*.6f,0);
     }
     int bx=(int)g.bucket;
     if(!game_goal_left(&g)) draw_fever();

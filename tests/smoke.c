@@ -79,7 +79,26 @@ int snd_music_start(const char *path){(void)path;starts++;return 1;}
 void snd_music_pause(int pause){(void)pause;pauses++;}
 void snd_music_stop(void){stops++;}
 void snd_music_volume(int percent){assert(percent>=0 && percent<=100);}
+static void effect_test(void){
+    /* This fixture includes the real atlas's opaque-black matte, a dim
+     * glow, a transparent colored pixel and a saturated highlight. */
+    const uint32_t art[]={0xff000000u,0xff113344u,0x00ffffffu,0xffffffffu,0x80102040u};
+    const uint32_t base=0x345678u;
+    fb=pixels;clip_reset();fill(base);
+    game_effect_cell(art,5,1,0,0,5,1,102.5f,100.5f,1,0);
+    assert(fb[100*VIEW_W+100]==base);
+    assert(fb[100*VIEW_W+101]==0x4589bcu);
+    assert(fb[100*VIEW_W+102]==base);
+    assert(fb[100*VIEW_W+103]==0xffffffu);
+    assert(fb[100*VIEW_W+104]==0x3c6698u);
+    assert(fb[99*VIEW_W+101]==base && fb[100*VIEW_W+105]==base);
+    /* Scaled, rotated and clipped effects must also leave black unchanged. */
+    fill(base);game_effect_cell(art,5,1,0,0,1,1,0,0,4,PI/4);
+    for(int i=0;i<VIEW_W*VIEW_H;i++)assert(fb[i]==base);
+    puts("Additive effect transparency passed");
+}
 int main(int argc,char **argv){
+    effect_test();
     if(argc>1 && (!strcmp(argv[1],"missing") || !strcmp(argv[1],"invalid"))){
         int invalid=!strcmp(argv[1],"invalid");
         Event leave={20,'k',1,invalid?K_RETURN:K_CENTRE,0};
