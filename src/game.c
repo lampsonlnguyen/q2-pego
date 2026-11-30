@@ -681,9 +681,82 @@ static void draw(void) {
     }
     present(fb);
 }
+/* The startup board is deliberately drawn from primitives and the built-in
+ * platform font: neither a missing nor a damaged IPG can supply artwork.
+ * Use the same blue, gold and illuminated peg colors as the game HUD. */
+static void error_peg(int x,int y,uint32_t color){
+    disc(x,y+2,9,0x061326,256);
+    disc(x,y,8,0x102b4a,256);
+    disc(x,y,7,color,256);
+    disc(x-2,y-2,2,0xfff1d5,220);
+    disc(x+2,y+3,2,0x102b4a,65);
+}
+static void ipg_error_screen(int invalid){
+    clip_reset();
+    for(int y=0;y<VIEW_H;y++){
+        unsigned r=9+(unsigned)y*7/VIEW_H;
+        unsigned green=27+(unsigned)y*15/VIEW_H;
+        unsigned blue=54+(unsigned)y*24/VIEW_H;
+        rect(0,y,VIEW_W,1,(r<<16)|(green<<8)|blue,256);
+    }
+    /* Board-like gold rails and symmetric peg banks, within rounded glass. */
+    rect(40,38,295,244,0x07172e,256);
+    rect_frame(40,38,295,244,0x9c692e,256);
+    rect_frame(43,41,289,238,0x37618b,256);
+    for(int i=0;i<7;i++){
+        int y=72+i*28;
+        uint32_t c=i%3==0?0xff932a:0x378df2;
+        error_peg(57,y,c);error_peg(317,y,c);
+    }
+    /* Original, asset-independent launcher and polished ball silhouette. */
+    disc(187,38,23,0x8c5422,256);
+    disc(187,38,20,0xd99b42,256);
+    disc(187,38,15,0x244d78,256);
+    rect(181,38,13,22,0xe4ad54,256);
+    rect(184,39,7,17,0x7e4d20,256);
+    disc(187,69,5,0xfff2cc,256);
+    ui_label("PEGO",187,82,3,0xffd37c);
+    rect(73,112,229,139,0x07182c,256);
+    rect_frame(73,112,229,139,0x976734,256);
+    rect(75,114,225,24,invalid?0x86432a:0x244e78,256);
+    ui_label(invalid?"WRONG IPG":"NO IPG FOUND",187,119,2,0xffe0a0);
+    if(invalid){
+        ui_label("THIS IS NOT A VALID PEGGLE IPG.",187,148,1,0xffffff);
+        ui_label("IT MAY BE WRONG OR DAMAGED.",187,161,1,0xffffff);
+    }else{
+        ui_label("COPY YOUR ORIGINAL PEGGLE IPG",187,148,1,0xffffff);
+        ui_label("FROM YOUR OWN IPOD GAME.",187,161,1,0xffffff);
+    }
+    rect(81,178,213,30,0x1d3957,256);
+    ui_label("PEGGLE (V1.1).IPG",187,181,1,0xffd37c);
+    ui_label("SD CARD / .PEGO",187,194,1,0xffffff);
+    ui_label(invalid?"SEE PEGO.LOG FOR DETAILS.":"THEN START PEGO AGAIN.",187,220,1,0xffffff);
+    ui_label("CENTRE OR RETURN TO LEAVE",187,237,1,0xb4d7ff);
+    /* Bucket and last few pegs echo the ordinary playfield. */
+    rect(151,266,73,5,0x835324,256);
+    rect(155,271,65,8,0xe1a74e,256);
+    error_peg(123,264,0x42cb6e);error_peg(252,264,0xbe64e8);
+    present(fb);present(fb);
+}
+static int ipg_exists(const char *path){
+    FILE *f=fopen(path,"rb");if(!f)return 0;
+    fclose(f);return 1;
+}
+static int show_ipg_error(int invalid){
+    logf_("IPG startup: %s",invalid?"invalid or damaged":"missing");
+    ipg_error_screen(invalid);
+    while(!quit_asked()){
+        int k,a,b,c;
+        if(next_event(&k,&a,&b,&c) && k=='k' && a && (b==K_CENTRE || b==K_RETURN))break;
+        sleep_us(20000);
+    }
+    return 1;
+}
 int game_main(void) {
+    int exists=ipg_exists("Peggle (v1.1).ipg") || ipg_exists("Peggle.ipg");
     archive=zip_open("Peggle (v1.1).ipg");
     if(!archive) archive=zip_open("Peggle.ipg");
+    if(!archive)return show_ipg_error(exists);
     unsigned n=0;
     uint8_t *bank=archive?zip_read(archive,"texturebank_en.dat",&n):0;
     atlas_ok=decode_atlas(atlas,bank,n);
@@ -719,13 +792,8 @@ int game_main(void) {
     int ok=catalog_parse(&catalog,bank,n);free(bank);
     ok=ok && catalog.count==CATALOG_MAX && load_stage(0);
     if(!ok) {
-        message("PEGO - IPG REQUIRED","Copy your own Peggle (v1.1).ipg into .pego on the SD card. Centre or Return to exit.");
-        while(!quit_asked()) {
-            int k,a,b,c;
-            if(next_event(&k,&a,&b,&c) && k=='k' && a && (b==K_CENTRE || b==K_RETURN)) break;
-            sleep_us(20000);
-        }
-        zip_close(archive);return 1;
+        zip_close(archive);archive=0;
+        return show_ipg_error(1);
     }
     n=0;bank=zip_read(archive,"soundbank.dat",&n);
     sound_ok=audio_decode(&audio,bank,n);free(bank);

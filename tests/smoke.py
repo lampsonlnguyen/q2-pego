@@ -10,6 +10,13 @@ exe = pathlib.Path("build/smoke-test").resolve()
 with tempfile.TemporaryDirectory() as tmp:
     card = pathlib.Path(tmp)
     ipg = card / "Peggle.ipg"
+    subprocess.run([str(exe), "missing"], cwd=card, check=True)
+    ipg.write_bytes(b"not a zip")
+    subprocess.run([str(exe), "invalid"], cwd=card, check=True)
+    with zipfile.ZipFile(ipg, "w") as wrong:
+        wrong.writestr("unrelated.txt", "not Peggle")
+    subprocess.run([str(exe), "invalid"], cwd=card, check=True)
+    ipg.unlink()
     if len(sys.argv) > 1:
         ipg.symlink_to(pathlib.Path(sys.argv[1]).resolve())
     else:

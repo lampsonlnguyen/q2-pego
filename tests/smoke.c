@@ -39,7 +39,7 @@ static const Event resume_events[]={
     {200,'k',1,K_CENTRE,0},{800,'k',1,K_PLAY,0},{1000,'k',1,K_CENTRE,0},
     {1800,'k',1,K_RETURN,0},{2000,'k',1,K_RETURN,0},{2200,'k',1,K_RETURN,0}};
 static const Event *events;
-static int resumed;
+static int resumed,missing_label,wrong_label,path_label;
 static int cpu_shots,duel_mode;
 static unsigned event_count;
 static int last_orange;
@@ -65,6 +65,9 @@ void logf_(const char *fmt,...){
     if(sscanf(buf,"Loaded stage %d: %d objects, %d orange",&stage,&objects,&orange)==3)last_orange=orange;
 }
 void ui_label(const char *s,int cx,int y,int scale,uint32_t color){
+    if(!strcmp(s,"NO IPG FOUND"))missing_label++;
+    if(!strcmp(s,"WRONG IPG"))wrong_label++;
+    if(!strcmp(s,"SD CARD / .PEGO"))path_label++;
     /* Platform font deliberately stubbed; real board drawing is unchanged. */
     rect(cx-(int)strlen(s)*scale/2,y,(int)strlen(s)*scale,scale,color,256);
 }
@@ -77,6 +80,14 @@ void snd_music_pause(int pause){(void)pause;pauses++;}
 void snd_music_stop(void){stops++;}
 void snd_music_volume(int percent){assert(percent>=0 && percent<=100);}
 int main(int argc,char **argv){
+    if(argc>1 && (!strcmp(argv[1],"missing") || !strcmp(argv[1],"invalid"))){
+        int invalid=!strcmp(argv[1],"invalid");
+        Event leave={20,'k',1,invalid?K_RETURN:K_CENTRE,0};
+        events=&leave;event_count=1;fb=pixels;clip_reset();
+        assert(game_main()==1 && !errors && event_i==1 && frames==2);
+        assert(missing_label==!invalid && wrong_label==invalid && path_label==1);
+        printf("Themed IPG screen: %s passed\n",argv[1]);return 0;
+    }
     int mode=argc>1 && !strcmp(argv[1],"quick")?1:argc>1 && !strcmp(argv[1],"challenge")?2:argc>1 && !strcmp(argv[1],"duel")?3:argc>1 && !strcmp(argv[1],"audio")?4:argc>1 && !strcmp(argv[1],"resume")?5:0;
     if(mode==1){events=quick_events;event_count=sizeof quick_events/sizeof quick_events[0];}
     else if(mode==2){events=challenge_events;event_count=sizeof challenge_events/sizeof challenge_events[0];}
