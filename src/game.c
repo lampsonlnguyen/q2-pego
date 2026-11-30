@@ -106,7 +106,7 @@ static int checkpoint_ready,adventure_active,resuming;
 static void save_checkpoint(void);
 static Challenges challenges;
 static char challenge_done[CHALLENGE_IDS+1];
-static int game_mode,mode_pick,challenge_pick,challenge_ok;
+static int game_mode,mode_pick,challenge_pick,challenge_ok,more_pick;
 static int challenge_step,challenge_total,challenge_next,picking;
 static Duel duel;
 static int duel_enabled,duel_opponent=1,duel_difficulty=0,duel_local,duel_cpu_total;
@@ -427,17 +427,50 @@ static void draw_audio(void){
     game_label("WHEEL: SELECT   PREV/NEXT: ADJUST",187,273,1,0xffffff);
     game_label("CENTRE: TOGGLE / PREVIEW  RETURN: SAVE",187,294,1,0xffffff);present(fb);
 }
-static void draw_home(void) {
-    menu_back();menu_header("PEGO");
-    static const char *modes[]={"ADVENTURE","QUICK PLAY","CHALLENGES","DUEL","AUDIO SETTINGS","RESUME ADVENTURE"};
-    if(feature_ok[0])cell(feature[0],130,130,0,0,130,130,187,checkpoint_ready?79:94,checkpoint_ready?.49f:.67f,0);
-    for(int i=0;i<(checkpoint_ready?6:5);i++){
-        int y=checkpoint_ready?117+i*27:141+i*29;
-        if(ui_ok)cell(ui_art,512,128,0,97,150,27,187,y,1.6f,0);
-        if(i==mode_pick)rect(67,y-13,240,26,0xc78c34,120);
-        game_label(modes[i],187,y-7,2,(i==2 && !challenge_ok)||(i==3 && unlocked<5)?0x999999:0xffffff);
+/* Home and More share one quiet panel; no oversized source atlas
+ * buttons or character thumbnail over the logo in the background. */
+static void compact_menu_bg(const char *title){
+    menu_back();if(menu_ok)darken(100);
+    rect(65,23,245,37,0x101f36,235);
+    rect(87,59,201,1,0xc89953,256);
+    game_label(title,187,35,2,0xffffff);
+}
+static void compact_menu_panel(int top,int height){
+    rect(64,top,247,height,0x08192d,235);
+    rect_frame(64,top,247,height,0x426181,210);
+}
+static void compact_menu_row(const char *label,int top,int selected,int enabled){
+    if(selected){
+        rect(71,top,233,29,enabled?0x274c70:0x26364a,256);
+        rect(71,top,3,29,enabled?0xffbc58:0x758395,256);
     }
-    game_label("CENTRE: SELECT   RETURN: EXIT",187,294,1,0xffffff);present(fb);
+    game_label(label,187,top+8,2,enabled?0xffffff:0x8798ad);
+    /* Original atlas glyphs are already white, so use an explicit
+     * small lock marker rather than relying on the tint argument. */
+    if(!enabled){
+        rect_frame(289,top+12,7,7,0x8fa4bd,256);
+        rect_frame(291,top+8,3,5,0x8fa4bd,256);
+    }
+}
+static void draw_home(void) {
+    compact_menu_bg("PEGO");
+    static const char *modes[]={"ADVENTURE","QUICK PLAY","CHALLENGES","DUEL","MORE"};
+    compact_menu_panel(75,178);
+    for(int i=0;i<5;i++){
+        int top=82+i*34;
+        compact_menu_row(modes[i],top,i==mode_pick,!((i==2 && !challenge_ok)||(i==3 && unlocked<5)));
+        if(i<4)rect(83,top+31,209,1,0x426181,110);
+    }
+    if(checkpoint_ready && mode_pick==4)game_label("SAVED ADVENTURE AVAILABLE",187,266,1,0xffd37c);
+    game_label("CENTRE: SELECT   RETURN: EXIT",187,291,1,0xffffff);present(fb);
+}
+static void draw_more(void){
+    compact_menu_bg("MORE");
+    int rows=checkpoint_ready?2:1;
+    compact_menu_panel(119,14+rows*34);
+    if(checkpoint_ready)compact_menu_row("RESUME ADVENTURE",126,more_pick==0,1);
+    compact_menu_row("AUDIO SETTINGS",126+(rows-1)*34,more_pick==rows-1,1);
+    game_label("CENTRE: SELECT   RETURN: BACK",187,291,1,0xffffff);present(fb);
 }
 static void draw_challenge(void) {
     menu_back();menu_header("GRAND MASTER CHALLENGES");
@@ -834,8 +867,26 @@ int game_main(void) {
     while(!quit_asked() && !exit) {
         int k,a,b,c;
         while(next_event(&k,&a,&b,&c)) {
+            if(selecting==8){
+                int limit=checkpoint_ready?1:0;
+                if(k=='k' && a && b==K_RETURN){selecting=4;wheel_acc=0;dirty=1;continue;}
+                if(k=='k' && a && b==K_PREV)more_pick=clampi(more_pick-1,0,limit);
+                if(k=='k' && a && b==K_NEXT)more_pick=clampi(more_pick+1,0,limit);
+                if(k=='w'){
+                    wheel_acc+=clampi(a,-200,200);
+                    while(wheel_acc>=12){more_pick=clampi(more_pick-1,0,limit);wheel_acc-=12;}
+                    while(wheel_acc<=-12){more_pick=clampi(more_pick+1,0,limit);wheel_acc+=12;}
+                }
+                if(k=='k' && a && b==K_CENTRE){
+                    if(checkpoint_ready && more_pick==0){
+                        if(resume_adventure())acc=0;
+                        else more_pick=0;
+                    }else{selecting=7;audio_pick=0;wheel_acc=0;}
+                }
+                dirty=1;continue;
+            }
             if(selecting==7){
-                if(k=='k' && a && b==K_RETURN){save_audio_settings();selecting=4;dirty=1;continue;}
+                if(k=='k' && a && b==K_RETURN){save_audio_settings();selecting=8;wheel_acc=0;dirty=1;continue;}
                 if(k=='w'){
                     wheel_acc+=clampi(a,-200,200);
                     while(wheel_acc>=12){audio_pick=clampi(audio_pick-1,0,2);wheel_acc-=12;}
@@ -865,7 +916,7 @@ int game_main(void) {
                 dirty=1;continue;
             }
             if(selecting==4 || selecting==5) {
-                int home=selecting==4,limit=home?(checkpoint_ready?5:4):challenges.count-1;
+                int home=selecting==4,limit=home?4:challenges.count-1;
                 int *pick=home?&mode_pick:&challenge_pick;
                 if(k=='k' && a && b==K_RETURN){if(home){exit=1;break;}selecting=4;dirty=1;continue;}
                 if(k=='k' && a && b==K_PREV)*pick=clampi(*pick-1,0,limit);
@@ -876,8 +927,7 @@ int game_main(void) {
                     while(wheel_acc<=-12){*pick=clampi(*pick+1,0,limit);wheel_acc+=12;}
                 }
                 if(k=='k' && a && b==K_CENTRE){
-                    if(home && mode_pick==5){if(resume_adventure())acc=0;else mode_pick=0;dirty=1;continue;}
-                    if(home && mode_pick==4){selecting=7;audio_pick=0;wheel_acc=0;dirty=1;continue;}
+                    if(home && mode_pick==4){selecting=8;more_pick=0;wheel_acc=0;dirty=1;continue;}
                     if(home && (mode_pick!=2 || challenge_ok) && (mode_pick!=3 || unlocked>=5)){
                         game_mode=mode_pick;selecting=game_mode==2?5:1;wheel_acc=0;
                         if(game_mode==3)selection=clampi(selection,0,unlocked-1);
@@ -1053,7 +1103,7 @@ int game_main(void) {
             sim_us+=now_us()-sim_begin;
             if(g.outcome) {save_best();dirty=1;}
         } else acc=0;
-        if(selecting) {if(dirty) {if(selecting==7)draw_audio();else if(selecting==6)draw_opponent();else if(selecting==5)draw_challenge();else if(selecting==4)draw_home();else if(selecting==3)draw_tip();else if(selecting==2)draw_master();else draw_select();dirty=0;}}
+        if(selecting) {if(dirty) {if(selecting==8)draw_more();else if(selecting==7)draw_audio();else if(selecting==6)draw_opponent();else if(selecting==5)draw_challenge();else if(selecting==4)draw_home();else if(selecting==3)draw_tip();else if(selecting==2)draw_master();else draw_select();dirty=0;}}
         else if(dirty || (!paused && (!g.outcome || (g.outcome>0 && now-frame>=33333 && frame<won_at+1850000)) && now-frame>=33333)) {uint64_t begin=now_us();draw();uint64_t took=now_us()-begin;draw_us+=took;if(took>draw_max)draw_max=took;profile_frames++;frame=now;dirty=0;}
         sleep_us((paused || g.outcome) && !selecting?12000:4000);
     }

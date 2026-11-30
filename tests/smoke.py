@@ -45,6 +45,8 @@ with tempfile.TemporaryDirectory() as tmp:
                     2,0x13,40+(i%12)*48,100+(i//12)*45,10))
             z.writestr("level1.lev", level)
             z.writestr("level1.tex", bytes(20)+bytes([0xe0,0x07])*(278*233))
+    if len(sys.argv) == 1:
+        subprocess.run([str(exe), "more-empty"], cwd=card, check=True)
     subprocess.run([str(exe)], cwd=card, check=True)
     # The synthetic archive has all challenge definitions pointing to the
     # first board; the real archive's first challenge requires progression.

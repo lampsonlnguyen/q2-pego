@@ -30,16 +30,16 @@ static const Event duel_events[]={
     {200,'k',1,K_CENTRE,0},{800,'k',1,K_PLAY,0},{1000,'k',1,K_CENTRE,0},
     {23000,'k',1,K_RETURN,0},{23200,'k',1,K_RETURN,0},{23400,'k',1,K_RETURN,0}};
 static const Event audio_events[]={
-    {4,'w',-48,0,0},{12,'k',1,K_CENTRE,0},{40,'k',1,K_NEXT,0},
+    {4,'w',-48,0,0},{12,'k',1,K_CENTRE,0},{20,'k',1,K_NEXT,0},{28,'k',1,K_CENTRE,0},{40,'k',1,K_NEXT,0},
     {70,'w',-12,0,0},{100,'k',1,K_PREV,0},{200,'k',1,K_CENTRE,0},
     {250,'w',-12,0,0},{300,'k',1,K_CENTRE,0},
-    {400,'k',1,K_RETURN,0},{500,'k',1,K_RETURN,0}};
+    {400,'k',1,K_RETURN,0},{500,'k',1,K_RETURN,0},{600,'k',1,K_RETURN,0}};
 static const Event resume_events[]={
-    {4,'w',-60,0,0},{12,'k',1,K_CENTRE,0},{100,'w',-8,0,0},
+    {4,'w',-48,0,0},{12,'k',1,K_CENTRE,0},{28,'k',1,K_CENTRE,0},{100,'w',-8,0,0},
     {200,'k',1,K_CENTRE,0},{800,'k',1,K_PLAY,0},{1000,'k',1,K_CENTRE,0},
     {1800,'k',1,K_RETURN,0},{2000,'k',1,K_RETURN,0},{2200,'k',1,K_RETURN,0}};
 static const Event *events;
-static int resumed,missing_label,wrong_label,path_label;
+static int resumed,missing_label,wrong_label,path_label,more_title,home_rows;
 static int cpu_shots,duel_mode;
 static unsigned event_count;
 static int last_orange;
@@ -68,6 +68,8 @@ void ui_label(const char *s,int cx,int y,int scale,uint32_t color){
     if(!strcmp(s,"NO IPG FOUND"))missing_label++;
     if(!strcmp(s,"WRONG IPG"))wrong_label++;
     if(!strcmp(s,"SD CARD / .PEGO"))path_label++;
+    if(!strcmp(s,"MORE") && y==35)more_title++;
+    if(!strcmp(s,"ADVENTURE") && y==90)home_rows++;
     /* Platform font deliberately stubbed; real board drawing is unchanged. */
     rect(cx-(int)strlen(s)*scale/2,y,(int)strlen(s)*scale,scale,color,256);
 }
@@ -107,6 +109,13 @@ int main(int argc,char **argv){
         assert(missing_label==!invalid && wrong_label==invalid && path_label==1);
         printf("Themed IPG screen: %s passed\n",argv[1]);return 0;
     }
+    if(argc>1 && !strcmp(argv[1],"more-empty")){
+        static const Event empty_events[]={{4,'w',-48,0,0},{12,'k',1,K_CENTRE,0},
+            {40,'k',1,K_CENTRE,0},{80,'k',1,K_RETURN,0},{120,'k',1,K_RETURN,0},{160,'k',1,K_RETURN,0}};
+        events=empty_events;event_count=sizeof empty_events/sizeof empty_events[0];
+        fb=pixels;clip_reset();assert(game_main()==0 && event_i==event_count && !errors && !starts);
+        assert(more_title>=2 && home_rows>=2);puts("Compact More menu without checkpoint passed");return 0;
+    }
     int mode=argc>1 && !strcmp(argv[1],"quick")?1:argc>1 && !strcmp(argv[1],"challenge")?2:argc>1 && !strcmp(argv[1],"duel")?3:argc>1 && !strcmp(argv[1],"audio")?4:argc>1 && !strcmp(argv[1],"resume")?5:0;
     if(mode==1){events=quick_events;event_count=sizeof quick_events/sizeof quick_events[0];}
     else if(mode==2){events=challenge_events;event_count=sizeof challenge_events/sizeof challenge_events[0];}
@@ -118,7 +127,7 @@ int main(int argc,char **argv){
     assert(game_main()==0);
     assert(!errors && event_i==event_count);
     if(mode==4){
-        assert(frames>=7 && changes>=6 && !starts && !pauses);
+        assert(frames>=7 && changes>=6 && !starts && !pauses && more_title>=2 && home_rows>=2);
         FILE *file=fopen("audio.txt","r");int m,s,on;
         assert(file && fscanf(file,"PEGOA1 %d %d %d",&m,&s,&on)==3);fclose(file);
         assert(m==85 && s==65 && on==0);
@@ -126,7 +135,7 @@ int main(int argc,char **argv){
     }
     assert(frames>20 && changes>10 && starts==1 && stops>=1 && pauses==2);
     if(mode==2)assert(last_orange==35);
-    if(mode==5)assert(resumed==1);
+    if(mode==5)assert(resumed==1 && more_title>=1);
     if(mode==3) {
         assert(cpu_shots>0);
         FILE *save=fopen("progress.txt","r");int n=0;
