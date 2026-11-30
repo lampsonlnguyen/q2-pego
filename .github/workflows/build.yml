@@ -24,3 +24,38 @@ jobs:
             build/validate-test
             build/bench-test
             build/smoke-test
+  publish-beta-2:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Q2-Pego 1.0.0-beta.2'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: q2-pego
+          path: release
+      - name: Publish verified beta package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          cd release
+          unzip -t q2-pego.zip
+          unzip -Z1 q2-pego.zip | grep -Fx '.pego/q2-pego'
+          unzip -Z1 q2-pego.zip | grep -Fx '.pego/q2app'
+          sha256sum q2-pego.zip > q2-pego.zip.sha256
+          cat > /tmp/pego-notes.md <<'NOTES'
+          ## What's new
+          - Peggle-inspired missing-IPG and wrong/damaged-IPG screens, with blue playfield, gold rails, illuminated pegs, launcher and bucket.
+          - Clear file placement instructions and Centre/Return exit controls.
+          - Error screens render independently of the original game assets.
+          - Regression tests cover missing files, malformed files and unrelated ZIP archives.
+          
+          ## Installation
+          Extract q2-pego.zip to your SD card root. Place your own Peggle (v1.1).ipg or Peggle.ipg inside .pego, then launch Pego in Library > Games.
+          
+          All 55 Adventure boards and 75 challenges were completed in host validation of beta 1. No gameplay rules changed in this update. Physical Q2 validation remains pending; original IPG and music are not bundled.
+          NOTES
+          gh release create v1.0.0-beta.2 q2-pego.zip q2-pego.zip.sha256 --target "$GITHUB_SHA" --title "Q2-Pego 1.0.0 Beta 2" --prerelease --latest=false --notes-file /tmp/pego-notes.md
