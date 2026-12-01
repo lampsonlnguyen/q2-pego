@@ -427,50 +427,81 @@ static void draw_audio(void){
     game_label("WHEEL: SELECT   PREV/NEXT: ADJUST",187,273,1,0xffffff);
     game_label("CENTRE: TOGGLE / PREVIEW  RETURN: SAVE",187,294,1,0xffffff);present(fb);
 }
-/* Home and More share one quiet panel; no oversized source atlas
- * buttons or character thumbnail over the logo in the background. */
-static void compact_menu_bg(const char *title){
-    menu_back();if(menu_ok)darken(100);
-    rect(65,23,245,37,0x101f36,235);
-    rect(87,59,201,1,0xc89953,256);
-    game_label(title,187,35,2,0xffffff);
-}
-static void compact_menu_panel(int top,int height){
-    rect(64,top,247,height,0x08192d,235);
-    rect_frame(64,top,247,height,0x426181,210);
-}
-static void compact_menu_row(const char *label,int top,int selected,int enabled){
-    if(selected){
-        rect(71,top,233,29,enabled?0x274c70:0x26364a,256);
-        rect(71,top,3,29,enabled?0xffbc58:0x758395,256);
+/* The IPG's background already includes Bjorn and the Peggle logo.
+ * Leave that composition intact; fit five original button silhouettes
+ * beneath the logo, on the right of the unicorn. */
+#define HOME_CX 267
+#define HOME_FIRST 124
+#define HOME_STEP 33
+static uint32_t home_button[3][150*27];
+static int home_buttons_ready;
+static void prepare_home_buttons(void){
+    if(!ui_ok)return;
+    for(int state=0;state<3;state++)for(int y=0;y<27;y++)for(int x=0;x<150;x++){
+        uint32_t c=ui_art[(97+y)*512+x];
+        /* The source capsule has an opaque black interior and an
+         * antialiased blue rim. Recolor only its black interior;
+         * keep the actual source outline and corner alpha. */
+        if((c>>24)==255 && !(c&0xffffffu)){
+            unsigned shine=y<12?(unsigned)(12-y):0;
+            unsigned r=state==1?139+shine*5:state==2?22+shine:15+shine*2;
+            unsigned g=state==1?72+shine*4:state==2?34+shine:53+shine*5;
+            unsigned b=state==1?19+shine*3:state==2?48+shine:104+shine*6;
+            c=0xff000000u|(r<<16)|(g<<8)|b;
+        }
+        home_button[state][y*150+x]=c;
     }
-    game_label(label,187,top+8,2,enabled?0xffffff:0x8798ad);
-    /* Original atlas glyphs are already white, so use an explicit
-     * small lock marker rather than relying on the tint argument. */
+    home_buttons_ready=1;
+}
+static void original_menu_background(void){
+    if(menu_ok){
+        for(int y=0;y<VIEW_H;y++)for(int x=0;x<VIEW_W;x++)
+            fb[y*VIEW_W+x]=menu_bg[(y*240/VIEW_H)*320+x*320/VIEW_W];
+    }else{
+        fill(0x102a49);
+        ui_label("PEGO",HOME_CX,49,3,0xffd37c);
+    }
+}
+static void original_menu_button(const char *label,int cy,int selected,int enabled){
+    int state=!enabled?2:selected?1:0;
+    if(home_buttons_ready)
+        cell(home_button[state],150,27,0,0,150,27,HOME_CX,cy,1.02f,0);
+    else{
+        /* Rounded fallback for missing optional menu artwork. */
+        uint32_t edge=selected?0xffc46a:0x7db5f4;
+        uint32_t inside=state==1?0xad661c:state==2?0x26354a:0x244e78;
+        rect(HOME_CX-64,cy-14,128,28,edge,256);
+        disc(HOME_CX-64,cy,14,edge,256);disc(HOME_CX+64,cy,14,edge,256);
+        rect(HOME_CX-64,cy-12,128,24,inside,256);
+        disc(HOME_CX-64,cy,12,inside,256);disc(HOME_CX+64,cy,12,inside,256);
+    }
+    if(selected && !enabled)disc(HOME_CX-65,cy,2,0xffbc58,256);
+    game_label(label,HOME_CX,cy-7,2,enabled?0xffffff:0x8798ad);
     if(!enabled){
-        rect_frame(289,top+12,7,7,0x8fa4bd,256);
-        rect_frame(291,top+8,3,5,0x8fa4bd,256);
+        rect_frame(HOME_CX+62,cy-1,6,6,0xb4c6dc,256);
+        rect_frame(HOME_CX+63,cy-5,4,5,0xb4c6dc,256);
     }
 }
-static void draw_home(void) {
-    compact_menu_bg("PEGO");
-    static const char *modes[]={"ADVENTURE","QUICK PLAY","CHALLENGES","DUEL","MORE"};
-    compact_menu_panel(75,178);
-    for(int i=0;i<5;i++){
-        int top=82+i*34;
-        compact_menu_row(modes[i],top,i==mode_pick,!((i==2 && !challenge_ok)||(i==3 && unlocked<5)));
-        if(i<4)rect(83,top+31,209,1,0x426181,110);
-    }
-    if(checkpoint_ready && mode_pick==4)game_label("SAVED ADVENTURE AVAILABLE",187,266,1,0xffd37c);
-    game_label("CENTRE: SELECT   RETURN: EXIT",187,291,1,0xffffff);present(fb);
+static void original_menu_footer(const char *label){
+    rect(70,284,235,19,0x07172a,208);
+    game_label(label,187,288,1,0xffffff);
+}
+static void draw_home(void){
+    original_menu_background();
+    static const char *modes[]={"ADVENTURE","QUICK PLAY","CHALLENGES","DUEL","OPTIONS"};
+    for(int i=0;i<5;i++)
+        original_menu_button(modes[i],HOME_FIRST+i*HOME_STEP,i==mode_pick,
+            !((i==2 && !challenge_ok)||(i==3 && unlocked<5)));
+    original_menu_footer("CENTRE: SELECT   RETURN: EXIT");present(fb);
 }
 static void draw_more(void){
-    compact_menu_bg("MORE");
-    int rows=checkpoint_ready?2:1;
-    compact_menu_panel(119,14+rows*34);
-    if(checkpoint_ready)compact_menu_row("RESUME ADVENTURE",126,more_pick==0,1);
-    compact_menu_row("AUDIO SETTINGS",126+(rows-1)*34,more_pick==rows-1,1);
-    game_label("CENTRE: SELECT   RETURN: BACK",187,291,1,0xffffff);present(fb);
+    original_menu_background();
+    rect(HOME_CX-72,111,144,24,0x102746,224);
+    game_label("OPTIONS",HOME_CX,117,2,0xffd37c);
+    if(checkpoint_ready)
+        original_menu_button("RESUME ADVENTURE",158,more_pick==0,1);
+    original_menu_button("AUDIO SETTINGS",checkpoint_ready?191:158,more_pick==(checkpoint_ready?1:0),1);
+    original_menu_footer("CENTRE: SELECT   RETURN: BACK");present(fb);
 }
 static void draw_challenge(void) {
     menu_back();menu_header("GRAND MASTER CHALLENGES");
@@ -834,6 +865,7 @@ int game_main(void) {
     font_ok=decode_sheet(small_font,bank,n,"images/SmallFont_en.png",145,220);
     score_ok=decode_sheet(score_font,bank,n,"images\\scorefont.png",198,28);
     ui_ok=decode_sheet(ui_art,bank,n,"images/ui_en.png",512,128);
+    prepare_home_buttons();
     thumb_ok=decode_sheet(thumbnails,bank,n,"images\\thumbnails_565.png",512,378);
     locked_ok=decode_sheet(locked_art,bank,n,"images\\Locked_en.png",50,50);
     master_stage_ok=decode_sheet(master_stage,bank,n,"images\\masterstage_565_en.png",142,110);

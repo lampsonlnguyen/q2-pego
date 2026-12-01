@@ -68,8 +68,8 @@ void ui_label(const char *s,int cx,int y,int scale,uint32_t color){
     if(!strcmp(s,"NO IPG FOUND"))missing_label++;
     if(!strcmp(s,"WRONG IPG"))wrong_label++;
     if(!strcmp(s,"SD CARD / .PEGO"))path_label++;
-    if(!strcmp(s,"MORE") && y==35)more_title++;
-    if(!strcmp(s,"ADVENTURE") && y==90)home_rows++;
+    if(!strcmp(s,"OPTIONS") && cx==267 && y==117)more_title++;
+    if(!strcmp(s,"ADVENTURE") && cx==267 && y==117)home_rows++;
     /* Platform font deliberately stubbed; real board drawing is unchanged. */
     rect(cx-(int)strlen(s)*scale/2,y,(int)strlen(s)*scale,scale,color,256);
 }
