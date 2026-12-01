@@ -13,7 +13,9 @@ static inline int wheel_config(FILE *file){
     if(!file)return pct;
     while(fgets(line,sizeof line,file)){
         char *p=line;while(*p==' '||*p=='\t')p++;
-        p[strcspn(p,"\r\n")]=0;
+        char *endline=p;
+        while(*endline && *endline!='\r' && *endline!='\n')endline++;
+        *endline=0;
         if(*p=='['){section=!strcmp(p,"[Q2POD]");continue;}
         if(section && !strncmp(p,"WHEELSENSITIVITY=",17)){
             char *v=p+17,*end;long n=strtol(v,&end,10);
