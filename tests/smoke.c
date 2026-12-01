@@ -2,6 +2,7 @@
 /* Drive game_main with deterministic time, real gfx/ZIP, fake platform.
  * No real hardware or original assets needed for CI. */
 #include "pego.h"
+#include "wheel.h"
 #include <assert.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -25,17 +26,17 @@ static const Event challenge_events[]={
     {100,'w',-8,0,0},{200,'k',1,K_CENTRE,0},{800,'k',1,K_PLAY,0},{1000,'k',1,K_CENTRE,0},
     {1800,'k',1,K_RETURN,0},{2000,'k',1,K_RETURN,0},{2200,'k',1,K_RETURN,0}};
 static const Event duel_events[]={
-    {4,'w',-36,0,0},{12,'k',1,K_CENTRE,0},{20,'w',60,0,0},
+    {4,'w',-84,0,0},{12,'k',1,K_CENTRE,0},{20,'w',140,0,0},
     {40,'k',1,K_CENTRE,0},{70,'k',1,K_CENTRE,0},{100,'k',1,K_CENTRE,0},
     {200,'k',1,K_CENTRE,0},{800,'k',1,K_PLAY,0},{1000,'k',1,K_CENTRE,0},
     {23000,'k',1,K_RETURN,0},{23200,'k',1,K_RETURN,0},{23400,'k',1,K_RETURN,0}};
 static const Event audio_events[]={
-    {4,'w',-48,0,0},{12,'k',1,K_CENTRE,0},{20,'k',1,K_NEXT,0},{28,'k',1,K_CENTRE,0},{40,'k',1,K_NEXT,0},
-    {70,'w',-12,0,0},{100,'k',1,K_PREV,0},{200,'k',1,K_CENTRE,0},
-    {250,'w',-12,0,0},{300,'k',1,K_CENTRE,0},
+    {4,'w',-112,0,0},{12,'k',1,K_CENTRE,0},{20,'k',1,K_NEXT,0},{28,'k',1,K_CENTRE,0},{40,'k',1,K_NEXT,0},
+    {70,'w',-28,0,0},{100,'k',1,K_PREV,0},{200,'k',1,K_CENTRE,0},
+    {250,'w',-28,0,0},{300,'k',1,K_CENTRE,0},
     {400,'k',1,K_RETURN,0},{500,'k',1,K_RETURN,0},{600,'k',1,K_RETURN,0}};
 static const Event resume_events[]={
-    {4,'w',-48,0,0},{12,'k',1,K_CENTRE,0},{28,'k',1,K_CENTRE,0},{100,'w',-8,0,0},
+    {4,'w',-112,0,0},{12,'k',1,K_CENTRE,0},{28,'k',1,K_CENTRE,0},{100,'w',-8,0,0},
     {200,'k',1,K_CENTRE,0},{800,'k',1,K_PLAY,0},{1000,'k',1,K_CENTRE,0},
     {1800,'k',1,K_RETURN,0},{2000,'k',1,K_RETURN,0},{2200,'k',1,K_RETURN,0}};
 static const Event *events;
@@ -101,6 +102,21 @@ static void effect_test(void){
 }
 int main(int argc,char **argv){
     effect_test();
+    FILE *cfg=tmpfile();assert(cfg);
+    fputs("[OTHER]\nWHEELSENSITIVITY=200\n[Q2POD]\nWHEELSENSITIVITY=100\n",cfg);
+    rewind(cfg);assert(wheel_config(cfg)==100);fclose(cfg);
+    assert(wheel_config(NULL)==50 && wheel_units_for(50)==448 && wheel_units_for(100)==224 && wheel_units_for(200)==112);
+    Wheel w={0};
+    assert(wheel_rows(&w,-27,50,4,5,10)==0);
+    assert(wheel_rows(&w,-1,50,4,5,20)==1);
+    assert(wheel_rows(&w,-20,50,4,5,30)==0);
+    assert(wheel_rows(&w,28,50,4,5,40)==-1);
+    assert(wheel_rows(&w,-112,50,4,5,50)==4);
+    assert(wheel_rows(&w,-7,200,8,2,60)==1);
+    wheel_reset(&w);
+    for(unsigned t=100;t<=400;t+=100)assert(wheel_rows(&w,-28,50,1,55,t)==(t==400?2:1));
+    assert(wheel_rows(&w,-28,50,1,55,541)==1);
+    puts("Q2 Pod wheel sensitivity and list ramp passed");
     if(argc>1 && (!strcmp(argv[1],"missing") || !strcmp(argv[1],"invalid"))){
         int invalid=!strcmp(argv[1],"invalid");
         Event leave={20,'k',1,invalid?K_RETURN:K_CENTRE,0};
@@ -110,7 +126,7 @@ int main(int argc,char **argv){
         printf("Themed IPG screen: %s passed\n",argv[1]);return 0;
     }
     if(argc>1 && !strcmp(argv[1],"more-empty")){
-        static const Event empty_events[]={{4,'w',-48,0,0},{12,'k',1,K_CENTRE,0},
+        static const Event empty_events[]={{4,'w',-112,0,0},{12,'k',1,K_CENTRE,0},
             {40,'k',1,K_CENTRE,0},{80,'k',1,K_RETURN,0},{120,'k',1,K_RETURN,0},{160,'k',1,K_RETURN,0}};
         events=empty_events;event_count=sizeof empty_events/sizeof empty_events[0];
         fb=pixels;clip_reset();assert(game_main()==0 && event_i==event_count && !errors && !starts);

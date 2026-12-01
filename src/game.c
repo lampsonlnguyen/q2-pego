@@ -6,6 +6,7 @@
 #include "catalog.h"
 #include "challenge.h"
 #include "duel.h"
+#include "wheel.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,7 +55,10 @@ static uint32_t bumper[150*10],portraits[500*50];
 static uint64_t won_at;
 static Zip *archive;
 static Audio audio;
-static int sound_ok,unlocked,selection,selecting,music_enabled=1,wheel_acc;
+static int sound_ok,unlocked,selection,selecting,music_enabled=1;
+static Wheel menu_wheel;
+static int wheel_pct=50;
+static int wheel_delta(int raw,int count){return wheel_rows(&menu_wheel,raw,wheel_pct,selecting,count,(uint32_t)(now_us()/1000));}
 static void begin_attempt(void);
 static void start_music(void) {
     begin_attempt();
@@ -203,7 +207,7 @@ static int begin_challenge(int picked){
     const Challenge *c=&challenges.entry[challenge_pick];
     if(!challenge_plan(c,unlocked,picked,(unsigned)now_us(),challenge_levels))return 0;
     challenge_step=challenge_total=challenge_next=duel_cpu_total=0;selection=challenge_levels[0];
-    chosen_master=clampi(chosen_master,0,master_limit());picking=0;selecting=2;wheel_acc=0;return 1;
+    chosen_master=clampi(chosen_master,0,master_limit());picking=0;selecting=2;wheel_reset(&menu_wheel);return 1;
 }
 /* Identical alpha arithmetic to platform rect, without per-pixel
  * function calls and rectangle setup. Honor the platform clip rectangle. */
@@ -893,36 +897,36 @@ int game_main(void) {
     logf_("Original challenges: %d",challenge_ok?challenges.count:0);
     load_audio_settings();load_best();unlocked=progress_load("progress.txt");completed=unlocked==STAGE_COUNT;
     records_load(&records,"levels.txt");checkpoint_ready=checkpoint_load(&checkpoint,"resume.dat") && checkpoint.stage<=unlocked;
+    FILE *wheel_file=fopen("/mnt/data/config.ini","r");
+    wheel_pct=wheel_config(wheel_file);if(wheel_file)fclose(wheel_file);
+    logf_("Q2 Pod wheel sensitivity: %d%%",wheel_pct);
     game_mode=mode_pick=0;selection=clampi(unlocked,0,STAGE_COUNT-1);selecting=4;
     uint64_t last=now_us(),acc=0,frame=0;profile_start=last;
     int dirty=1,exit=0;
     while(!quit_asked() && !exit) {
         int k,a,b,c;
         while(next_event(&k,&a,&b,&c)) {
+            if(k=='k' && a)wheel_reset(&menu_wheel);
             if(selecting==8){
                 int limit=checkpoint_ready?1:0;
-                if(k=='k' && a && b==K_RETURN){selecting=4;wheel_acc=0;dirty=1;continue;}
+                if(k=='k' && a && b==K_RETURN){selecting=4;wheel_reset(&menu_wheel);dirty=1;continue;}
                 if(k=='k' && a && b==K_PREV)more_pick=clampi(more_pick-1,0,limit);
                 if(k=='k' && a && b==K_NEXT)more_pick=clampi(more_pick+1,0,limit);
                 if(k=='w'){
-                    wheel_acc+=clampi(a,-200,200);
-                    while(wheel_acc>=12){more_pick=clampi(more_pick-1,0,limit);wheel_acc-=12;}
-                    while(wheel_acc<=-12){more_pick=clampi(more_pick+1,0,limit);wheel_acc+=12;}
+                    more_pick=clampi(more_pick+wheel_delta(a,limit+1),0,limit);
                 }
                 if(k=='k' && a && b==K_CENTRE){
                     if(checkpoint_ready && more_pick==0){
                         if(resume_adventure())acc=0;
                         else more_pick=0;
-                    }else{selecting=7;audio_pick=0;wheel_acc=0;}
+                    }else{selecting=7;audio_pick=0;wheel_reset(&menu_wheel);}
                 }
                 dirty=1;continue;
             }
             if(selecting==7){
-                if(k=='k' && a && b==K_RETURN){save_audio_settings();selecting=8;wheel_acc=0;dirty=1;continue;}
+                if(k=='k' && a && b==K_RETURN){save_audio_settings();selecting=8;wheel_reset(&menu_wheel);dirty=1;continue;}
                 if(k=='w'){
-                    wheel_acc+=clampi(a,-200,200);
-                    while(wheel_acc>=12){audio_pick=clampi(audio_pick-1,0,2);wheel_acc-=12;}
-                    while(wheel_acc<=-12){audio_pick=clampi(audio_pick+1,0,2);wheel_acc+=12;}
+                    audio_pick=clampi(audio_pick+wheel_delta(a,3),0,2);
                 }
                 if(k=='k' && a && (b==K_PREV || b==K_NEXT)){
                     int step=b==K_PREV?-10:10;
@@ -939,9 +943,7 @@ int game_main(void) {
                 if(k=='k' && a && b==K_NEXT)duel_opponent=(duel_opponent+1)%10;
                 if(k=='w'){
                     int opt=duel_local?4:duel_difficulty+1;
-                    wheel_acc+=clampi(a,-200,200);
-                    while(wheel_acc>=12){opt=clampi(opt-1,0,4);wheel_acc-=12;}
-                    while(wheel_acc<=-12){opt=clampi(opt+1,0,4);wheel_acc+=12;}
+                    opt=clampi(opt+wheel_delta(a,5),0,4);
                     duel_local=opt==4;duel_difficulty=duel_local?0:opt-1;
                 }
                 if(k=='k' && a && b==K_CENTRE && load_stage(selection)){selecting=0;paused=0;start_music();acc=0;}
@@ -954,17 +956,15 @@ int game_main(void) {
                 if(k=='k' && a && b==K_PREV)*pick=clampi(*pick-1,0,limit);
                 if(k=='k' && a && b==K_NEXT)*pick=clampi(*pick+1,0,limit);
                 if(k=='w'){
-                    wheel_acc+=clampi(a,-200,200);
-                    while(wheel_acc>=12){*pick=clampi(*pick-1,0,limit);wheel_acc-=12;}
-                    while(wheel_acc<=-12){*pick=clampi(*pick+1,0,limit);wheel_acc+=12;}
+                    *pick=clampi(*pick+wheel_delta(a,limit+1),0,limit);
                 }
                 if(k=='k' && a && b==K_CENTRE){
-                    if(home && mode_pick==4){selecting=8;more_pick=0;wheel_acc=0;dirty=1;continue;}
+                    if(home && mode_pick==4){selecting=8;more_pick=0;wheel_reset(&menu_wheel);dirty=1;continue;}
                     if(home && (mode_pick!=2 || challenge_ok) && (mode_pick!=3 || unlocked>=5)){
-                        game_mode=mode_pick;selecting=game_mode==2?5:1;wheel_acc=0;
+                        game_mode=mode_pick;selecting=game_mode==2?5:1;wheel_reset(&menu_wheel);
                         if(game_mode==3)selection=clampi(selection,0,unlocked-1);
                     }else if(!home && challenge_available()){
-                        if(challenges.entry[challenge_pick].level[0]==-3){picking=1;selecting=1;selection=clampi(unlocked,0,STAGE_COUNT-1);wheel_acc=0;}
+                        if(challenges.entry[challenge_pick].level[0]==-3){picking=1;selecting=1;selection=clampi(unlocked,0,STAGE_COUNT-1);wheel_reset(&menu_wheel);}
                         else begin_challenge(-1);
                     }
                 }
@@ -982,12 +982,10 @@ int game_main(void) {
                 if(k=='t' && a=='d' && c>=212 && c<=250 && b>=7 && b<=367)
                     chosen_master=clampi((b-7)/36,0,master_limit());
                 if(k=='w') {
-                    wheel_acc+=clampi(a,-200,200);
-                    while(wheel_acc>=12){chosen_master=(chosen_master+master_limit())%(master_limit()+1);wheel_acc-=12;}
-                    while(wheel_acc<=-12){chosen_master=(chosen_master+1)%(master_limit()+1);wheel_acc+=12;}
+                    chosen_master=((chosen_master+wheel_delta(a,master_limit()+1))%(master_limit()+1)+master_limit()+1)%(master_limit()+1);
                 }
                 if(k=='k' && a && b==K_CENTRE) {
-                    if(game_mode==3){selecting=6;wheel_acc=0;dirty=1;continue;}
+                    if(game_mode==3){selecting=6;wheel_reset(&menu_wheel);dirty=1;continue;}
                     if(load_stage(selection)){selecting=!game_mode && catalog.level[stage].tip[0]?3:0;paused=0;if(!selecting)start_music();acc=0;}
                     else {logf_("Unable to load stage %d",selection+1);selecting=game_mode==2?5:1;}
                 }
@@ -996,9 +994,7 @@ int game_main(void) {
             if(selecting) {
                 if(k=='k' && a && b==K_RETURN) {selecting=picking?5:4;picking=0;dirty=1;continue;}
                 if(k=='w') {
-                    wheel_acc+=clampi(a,-200,200);
-                    while(wheel_acc>=12) {selection=clampi(selection-1,0,catalog.count-1);wheel_acc-=12;}
-                    while(wheel_acc<=-12) {selection=clampi(selection+1,0,catalog.count-1);wheel_acc+=12;}
+                    selection=clampi(selection+wheel_delta(a,catalog.count),0,catalog.count-1);
                 }
                 if(k=='k' && a && b==K_PREV) selection=clampi(selection-1,0,catalog.count-1);
                 if(k=='k' && a && b==K_NEXT) selection=clampi(selection+1,0,catalog.count-1);
@@ -1011,7 +1007,7 @@ int game_main(void) {
                 if(k=='k' && a && b==K_PLAY) music_enabled=!music_enabled;
                 if(k=='k' && a && b==K_CENTRE && selection<=unlocked && selection<STAGE_COUNT && (game_mode!=3 || selection<unlocked)) {
                     if(picking){begin_challenge(selection);dirty=1;continue;}
-                    if(game_mode || catalog.level[selection].chapter>=10){chosen_master=clampi(chosen_master,0,master_limit());selecting=2;wheel_acc=0;dirty=1;continue;}
+                    if(game_mode || catalog.level[selection].chapter>=10){chosen_master=clampi(chosen_master,0,master_limit());selecting=2;wheel_reset(&menu_wheel);dirty=1;continue;}
                     if(!load_stage(selection)) {logf_("Unable to load stage %d",selection+1);dirty=1;continue;}
                     selecting=catalog.level[stage].tip[0]?3:0;paused=0;if(!selecting)start_music();acc=0;
                 }
@@ -1053,7 +1049,7 @@ int game_main(void) {
                 dirty=1;
             }
             if(!paused && !search_kind && !g.flying && !g.outcome && (!duel_enabled || !duel.active || duel.local)) {
-                if(k=='w') g.angle=clampf(g.angle-clampi(a,-200,200)*0.013f,-1.36f,1.36f);
+                if(k=='w') g.angle=clampf(g.angle+wheel_aim(a,wheel_pct),-1.36f,1.36f);
                 if(k=='k' && a && b==K_PREV) g.angle=clampf(g.angle-0.035f,-1.36f,1.36f);
                 if(k=='k' && a && b==K_NEXT) g.angle=clampf(g.angle+0.035f,-1.36f,1.36f);
                 if(k=='t' && (a=='d'||a=='m') && c>60 && b>=LEFT && b<RIGHT && c<BOTTOM)
