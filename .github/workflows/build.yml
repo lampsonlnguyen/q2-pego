@@ -24,8 +24,8 @@ jobs:
             build/validate-test
             build/bench-test
             build/smoke-test
-  publish-1-0-0:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Q2-Pego 1.0.0'
+  publish-1-0-1:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Q2-Pego 1.0.1'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -47,22 +47,17 @@ jobs:
           unzip -Z1 q2-pego.zip | grep -Fx '.pego/q2app'
           sha256sum q2-pego.zip > q2-pego.zip.sha256
           cat > /tmp/pego-notes.md <<'NOTES'
-          ## Q2-Pego 1.0.0
-          First regular release of the native Peggle recreation for Shanling Q2 / Q2 Pod.
-          
-          - Original landscape, Bjorn and Peggle logo with compact right-aligned arcade buttons.
-          - Options submenu for audio settings and Adventure recovery.
-          - Transparent peg-hit and Space Blast glow effects, with corrected purple animation frame bounds.
-          - Themed missing and invalid IPG screens.
-          - 55 Adventure levels, 75 challenges, ten Masters, Quick Play and CPU/local Duel.
-          - Persistent level records, shot-boundary Adventure recovery and adjustable audio.
+          ## Changes in 1.0.1
+          - Read Q2 Pod's system Wheel Sensitivity setting on launch (10–200%, default 50%).
+          - Match native fixed-point menu travel thresholds and long-list acceleration; keep short menus precise.
+          - Reset wheel carry when reversing direction or changing menus.
+          - Scale continuous gameplay aiming with system sensitivity; retain physical buttons and touch controls.
+          - Fix native MIPS linker failure by removing the unsupported strcspn call.
           
           ## Installation
-          Extract q2-pego.zip to the SD card root. Place your own Peggle (v1.1).ipg or Peggle.ipg in .pego/ and launch Library > Games > Pego. Existing IPG and saves can remain in place. Original game resources and optional prepared music are not bundled.
+          Extract q2-pego.zip over your SD card installation. Keep your own Peggle IPG and saved games in .pego/.
           
-          ## Validation and limitations
-          Native MIPS build and host regression tests are required before publication. All 55 levels and 75 challenges completed in the earlier beta host validation; the current menu and transparency changes do not alter gameplay rules. Full physical Q2 testing, exact original-engine fidelity, and battery/performance certification are still outstanding. This is a resource-based recreation rather than a recompiled original executable.
-          
-          [Original corpus validation](https://github.com/lampsonlnguyen/q2-pego/blob/main/docs/BETA_VALIDATION.md)
+          ## Validation
+          Host wheel and gameplay regression tests and native MIPS compilation are required before publication. Physical wheel feel remains to be verified. Raw wheel events lack explicit lift information, so idle detection approximates lift. All original game resources remain user-supplied.
           NOTES
-          gh release create v1.0.0 q2-pego.zip q2-pego.zip.sha256 --target "$GITHUB_SHA" --title "Q2-Pego 1.0.0" --latest --notes-file /tmp/pego-notes.md
+          gh release create v1.0.1 q2-pego.zip q2-pego.zip.sha256 --target "$GITHUB_SHA" --title "Q2-Pego 1.0.1" --latest --notes-file /tmp/pego-notes.md
