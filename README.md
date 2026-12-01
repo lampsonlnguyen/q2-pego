@@ -1,6 +1,6 @@
 # Q2 Pego
 
-Native, resource-based Peggle recreation for Q2 Pod. Supply your own original iPod `Peggle (v1.1).ipg`; the project does not include the original executable or proprietary artwork/audio. The current 1.0.0-beta.2 enables **all 55 original adventure layouts**, in their original order, with saved progression.
+Native, resource-based Peggle recreation for Q2 Pod. Supply your own original iPod `Peggle (v1.1).ipg`; the project does not include the original executable or proprietary artwork/audio. The current 1.0.0 enables **all 55 original adventure layouts**, in their original order, with saved progression.
 
 ## Install
 
@@ -85,3 +85,6 @@ Startup errors use a self-contained Pego-themed board with gold rails, colored p
 Hit sparks and Space Blast now use additive light blending with source alpha instead of ordinary sprite compositing. Their original opaque-black matte adds no light, so it no longer hides the board. Ordinary sprite, font and UI alpha rendering is unchanged. The purple spark strip is limited to its eleven frames. Host framebuffer regression tests check black/transparent pixels, dim and saturated light, rotation and clipping.
 
 The home screen now preserves the original IPG landscape, Bjorn on the left and the Peggle logo at the upper right. Five smaller original capsule button silhouettes sit below the logo, with blue and gold interior gradients and distinct selection/lock states. No duplicate logo, header or portrait overlay is drawn. Options contains Audio Settings and, when a checkpoint exists, Resume Adventure. Existing modes and save formats are unchanged; the exact historic iPod menu coordinates have not been independently verified.
+
+### Official 1.0.0 release
+Includes the original-style home menu, themed IPG startup errors and transparent additive hit effects. Published as a regular release by request; full hardware validation, exact source-engine fidelity and performance certification remain outstanding. See the beta validation evidence for the prior original-corpus completion tests.
