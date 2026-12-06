@@ -27,6 +27,8 @@ solve: platform
 bench: platform
 	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/bench.c src/engine.c src/level_runtime.c src/level_data.c src/geometry.c src/catalog.c src/duel.c build/platform/gfx.c build/platform/zip.c -lm -o build/bench-test
 	build/bench-test $(if $(IPG),"$(IPG)")
+	cc -std=c11 -O2 -Wall -Wextra -Werror -Wno-unused-function -Isrc -Ibuild/platform tests/draw_bench.c $(filter-out src/game.c,$(wildcard src/*.c)) build/platform/gfx.c build/platform/zip.c -lm -o build/draw-bench
+	NOHASH=1 build/draw-bench 2000
 host-validation: platform
 	cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -Ibuild/platform tests/validate.c src/engine.c src/level_runtime.c src/level_data.c src/geometry.c src/catalog.c src/challenge.c src/duel.c build/platform/gfx.c build/platform/zip.c -lm -o build/validate-test
 	build/validate-test

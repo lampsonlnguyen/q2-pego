@@ -11,6 +11,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+/* Draw at up to 60 fps, like Challenger Deep and the other card games;
+ * the simulation runs separately at a fixed 120 Hz. */
+#define FRAME_US 16667
 static Game g;
 static AimSearch aim_search;
 static int search_kind; /* 1 CPU, 2 Zen */
@@ -24,7 +27,8 @@ static LevelPoint guide_points[20];
 typedef struct { int valid,l,t,w,h; uint8_t uv[BRICK_CACHE_PIXELS]; } BrickCache;
 static BrickCache brick_cache[MAX_PEGS];
 static BoardDevices devices;
-static uint32_t bg[278*233],backdrop[VIEW_W*VIEW_H];
+static uint32_t bg[278*233],backdrop[VIEW_W*VIEW_H],play_bg[VIEW_W*VIEW_H];
+static int play_bg_ok; /* backdrop plus the static HUD, rebuilt per stage */
 static int paused,best,stage,atlas_ok,chosen_master,completed;
 static const char *master_name[]={"Bjorn","Jimmy Lightning","Kat Tut","Splork","Claude","Renfield","Tula","Warren","Cinderbottom","Master Hu"};
 static const int power_cue[]={CUE_POWER,CUE_MULTI,CUE_PYRAMID,CUE_BLAST,CUE_FLIPPERS,CUE_SPOOKY,CUE_FLOWER,CUE_SPIN,CUE_FIRE,CUE_ZEN};
@@ -190,6 +194,7 @@ static int load_stage(int s) {
             c=bg[(y-TOP)*233/(BOTTOM-TOP)*278+(x-LEFT)*278/(RIGHT-LEFT)];
         backdrop[y*VIEW_W+x]=c;
     }
+    play_bg_ok=0;
     logf_("Loaded stage %d: %d objects, %d orange",s+1,g.n,g.orange);
     return 1;
 }
@@ -211,22 +216,35 @@ static int begin_challenge(int picked){
 }
 /* Identical alpha arithmetic to platform rect, without per-pixel
  * function calls and rectangle setup. Honor the platform clip rectangle. */
-static inline void sprite_pixel(int x,int y,uint32_t c){
-    if(x<clip_x0 || x>=clip_x1 || y<clip_y0 || y>=clip_y1)return;
+static inline void blend_px(uint32_t *out,uint32_t c){
     unsigned a=(c>>24)+1;
-    uint32_t *out=fb+y*VIEW_W+x;
     if(a>=256){*out=c;return;}
     uint32_t d=*out;
     *out=(((c&0xff00ffu)*a+(d&0xff00ffu)*(256-a))>>8&0xff00ffu) |
          (((c&0x00ff00u)*a+(d&0x00ff00u)*(256-a))>>8&0x00ff00u);
 }
+static inline void sprite_pixel(int x,int y,uint32_t c){
+    if(x<clip_x0 || x>=clip_x1 || y<clip_y0 || y>=clip_y1)return;
+    blend_px(fb+y*VIEW_W+x,c);
+}
+static inline int box_inside(int l,int t,int r,int b){
+    return l>=clip_x0 && r<clip_x1 && t>=clip_y0 && b<clip_y1;
+}
 static void peg_sprite(int x,int y,int color,int hit) {
     static const int ys[]={0,223,234,310,299};
     static const int lit[]={0,193,204,226,215};
     int sy=hit?430:ys[color],sx=hit?lit[color]:242,size=10;
+    int l=x-size/2,t=y-size/2;
+    if(box_inside(l,t,l+size-1,t+size-1)){
+        for(int yy=0;yy<size;yy++){
+            const uint32_t *in=atlas+(sy+yy)*256+sx;uint32_t *out=fb+(t+yy)*VIEW_W+l;
+            for(int xx=0;xx<size;xx++)if(in[xx]>>24)blend_px(out+xx,in[xx]);
+        }
+        return;
+    }
     for(int yy=0;yy<size;yy++) for(int xx=0;xx<size;xx++) {
         uint32_t c=atlas[(sy+yy)*256+sx+xx];
-        if(c>>24) sprite_pixel(x+xx-size/2,y+yy-size/2,c);
+        if(c>>24) sprite_pixel(l+xx,t+yy,c);
     }
 }
 /* Draw a clipped RGBA atlas cell, scaled and rotated about its center.
@@ -254,6 +272,31 @@ static void draw_cell(const uint32_t *sheet,int sw,int sh,int sx,int sy,int w,in
     int ry=(int)((fabs_(si)*w+fabs_(co)*h)*scale*.5f)+1;
     int left=clampi((int)cx-rx,0,VIEW_W-1),right=clampi((int)cx+rx,0,VIEW_W-1);
     int top=clampi((int)cy-ry,0,VIEW_H-1),bottom=clampi((int)cy+ry,0,VIEW_H-1);
+    if(si==0){
+        /* Unrotated (fsin(0) is exactly 0): u depends only on x and v only
+         * on y, so map each column and row once. Same arithmetic as the
+         * general path below, so the output is pixel-identical. */
+        static int col[VIEW_W];
+        left=left>clip_x0?left:clip_x0;right=right<clip_x1-1?right:clip_x1-1;
+        top=top>clip_y0?top:clip_y0;bottom=bottom<clip_y1-1?bottom:clip_y1-1;
+        if(left>right || top>bottom)return;
+        for(int x=left;x<=right;x++){
+            float dx=(x-cx)*inv,u=dx*co+w*0.5f;
+            col[x]=u<0 || u>=w?-1:sx+(int)u;
+        }
+        for(int y=top;y<=bottom;y++){
+            float dx0=(left-cx)*inv,dy=(y-cy)*inv,v=-dx0*si+dy*co+h*0.5f;
+            if(v<0 || v>=h)continue;
+            const uint32_t *in=sheet+(sy+(int)v)*sw;uint32_t *out=fb+y*VIEW_W;
+            for(int x=left;x<=right;x++){
+                if(col[x]<0)continue;
+                uint32_t c=in[col[x]];
+                if(glow)glow_pixel(x,y,c);
+                else if(c>>24)blend_px(out+x,c);
+            }
+        }
+        return;
+    }
     for(int y=top;y<=bottom;y++)
         for(int x=left;x<=right;x++) {
             float dx=(x-cx)*inv,dy=(y-cy)*inv;
@@ -330,6 +373,19 @@ static void brick_sprite(const Peg *p){
     int w=r-l+1,h=b-t+1;
     int cacheable=!p->rotating && !p->mover && w*h<=BRICK_CACHE_PIXELS;
     if(cacheable && cache->valid){
+        if(box_inside(cache->l,cache->t,cache->l+cache->w-1,cache->t+cache->h-1)){
+            const uint32_t *src=atlas+by[lit][c]*256+bx[lit][c];
+            uint32_t flat=0xff000000u|(p->hit?0xffe6a1:colors[c]);
+            for(int y=0;y<cache->h;y++){
+                const uint8_t *uvrow=cache->uv+y*cache->w;uint32_t *out=fb+(cache->t+y)*VIEW_W+cache->l;
+                for(int x=0;x<cache->w;x++){
+                    unsigned uv=uvrow[x];if(!uv)continue;uv--;
+                    uint32_t pixel=src[(uv/15)*256+uv%15];
+                    blend_px(out+x,pixel>>24?pixel:flat);
+                }
+            }
+            return;
+        }
         for(int y=0;y<cache->h;y++)for(int x=0;x<cache->w;x++){
             unsigned uv=cache->uv[y*cache->w+x];if(!uv)continue;uv--;
             uint32_t pixel=atlas[(by[lit][c]+uv/15)*256+bx[lit][c]+uv%15];
@@ -601,15 +657,21 @@ static void draw_select(void) {
     present(fb);
 }
 static void draw(void) {
-    memcpy(fb,backdrop,sizeof backdrop);
+    /* Static HUD layers never overlap the per-frame text drawn before them,
+     * so caching them keeps the frame pixel-identical. */
+    if(!play_bg_ok){
+        memcpy(fb,backdrop,sizeof backdrop);
+        rect(88,10,199,24,0x091628,240);
+        if(ui_ok)cell(ui_art,512,128,0,97,150,27,187,301,1.45f,0);
+        else rect(77,289,221,21,0x091628,240);
+        rect(344,49,17,223,0x142741,256);
+        memcpy(play_bg,fb,sizeof play_bg);play_bg_ok=1;
+    } else memcpy(fb,play_bg,sizeof play_bg);
     char label[80];
-    rect(88,10,199,24,0x091628,240);
     if(duel_enabled)snprintf(label,sizeof label,"%s  BALLS %d / %d",duel.active?(duel.local?"P2":"CPU"):"P1",duel.active?duel.player[0].balls:g.balls,duel.active?g.balls:duel.player[1].balls);
     else if(g.clear_all)snprintf(label,sizeof label,"BALLS %d   PEGS %d",g.balls,g.remaining);
     else snprintf(label,sizeof label,"BALLS %d   ORANGE %d",g.balls,g.orange);
     game_label(label,187,16,1,0xffffff);
-    if(ui_ok)cell(ui_art,512,128,0,97,150,27,187,301,1.45f,0);
-    else rect(77,289,221,21,0x091628,240);
     if(duel_enabled){
         int p=duel.active==0&&!duel.finished?g.score+g.shot_score:duel.player[0].score;
         int q=duel.active==1&&!duel.finished?g.score+g.shot_score:duel.player[1].score;
@@ -630,7 +692,6 @@ static void draw(void) {
     }
     int total=g.start_orange>0?g.start_orange:25;
     int fill_height=(total-clampi(g.orange,0,total))*200/total;
-    rect(344,49,17,223,0x142741,256);
     rect(347,269-fill_height,11,fill_height,0xff982c,256);
     snprintf(label,sizeof label,"%dX",g.orange<=3?10:g.orange<=6?5:g.orange<=10?3:g.orange<=15?2:1);
     game_label(label,352,37,1,0xffffff);
@@ -1132,8 +1193,18 @@ int game_main(void) {
             if(g.outcome) {save_best();dirty=1;}
         } else acc=0;
         if(selecting) {if(dirty) {if(selecting==8)draw_more();else if(selecting==7)draw_audio();else if(selecting==6)draw_opponent();else if(selecting==5)draw_challenge();else if(selecting==4)draw_home();else if(selecting==3)draw_tip();else if(selecting==2)draw_master();else draw_select();dirty=0;}}
-        else if(dirty || (!paused && (!g.outcome || (g.outcome>0 && now-frame>=33333 && frame<won_at+1850000)) && now-frame>=33333)) {uint64_t begin=now_us();draw();uint64_t took=now_us()-begin;draw_us+=took;if(took>draw_max)draw_max=took;profile_frames++;frame=now;dirty=0;}
-        sleep_us((paused || g.outcome) && !selecting?12000:4000);
+        else if(dirty || (!paused && (!g.outcome || (g.outcome>0 && now-frame>=FRAME_US && frame<won_at+1850000)) && now-frame>=FRAME_US)) {
+            uint64_t begin=now_us();draw();uint64_t took=now_us()-begin;draw_us+=took;if(took>draw_max)draw_max=took;profile_frames++;
+            /* Keep a steady cadence; resynchronise only after a long stall. */
+            frame=now-frame<2*FRAME_US?frame+FRAME_US:now;dirty=0;
+        }
+        if((paused || g.outcome) && !selecting)sleep_us(12000);
+        else if(selecting)sleep_us(4000);
+        else {
+            /* Wake for the next frame rather than overshooting it by up to 4 ms. */
+            uint64_t due=frame+FRAME_US,t=now_us();
+            sleep_us(due>t+4000?4000:due>t+500?(unsigned)(due-t):500);
+        }
     }
     logf_("Profile: elapsed_ms=%u frames=%u draw_avg_us=%u draw_max_us=%u ticks=%u sim_avg_us=%u search_slices=%u search_ms=%u game_bytes=%u brick_cache_bytes=%u",
           (unsigned)((now_us()-profile_start)/1000),profile_frames,(unsigned)(draw_us/(profile_frames?profile_frames:1)),(unsigned)draw_max,
