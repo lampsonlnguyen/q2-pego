@@ -51,6 +51,8 @@ typedef struct {
     float flip_lift,spin_timer,zen_shift;
     unsigned rng;
     float portal_cooldown;
+    /* Per-ball stuck detection: primary, extra 0, extra 1. */
+    float stuck_x[3],stuck_y[3],stuck_t[3];
     LevelMover movers[LEVEL_MOVERS];
     BoardDevices devices;
 } Game;

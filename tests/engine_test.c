@@ -50,6 +50,26 @@ int main(int argc,char **argv) {
     g.peg[0].x=187;g.peg[0].y=70;g.peg[0].r=5;
     game_fire(&g);g.x=187;g.y=65;g.vx=0;g.vy=100;game_tick(&g,1.0f/120);
     assert(g.peg[0].hit && g.orange==24 && g.vy<0);
+    {
+        /* A ball wedged in a cup of lit pegs is freed early (the lit pegs
+         * pop) instead of waiting for the 18 s shot timeout; an unlit cup
+         * nudges the ball out. */
+        static Game cup;
+        for(int color=0;color<=1;color++){
+            memset(&cup,0,sizeof cup);cup.n=3;
+            const float cx[]={111,129,120},cy[]={150,150,159};
+            for(int i=0;i<3;i++){Peg *p=&cup.peg[i];p->x=cx[i];p->y=cy[i];p->r=5;p->color=p->base_color=color;}
+            game_reset(&cup);cup.balls=3;game_fire_preview(&cup);cup.x=120;cup.y=150;cup.vx=cup.vy=0;
+            int t=0;for(;t<120*6 && cup.flying;t++)game_tick(&cup,1.0f/120);
+            assert(!cup.flying && t<120*4);
+            if(color)assert(!cup.peg[0].alive && !cup.peg[1].alive && !cup.peg[2].alive);
+        }
+        /* A dead-centre drop must roll off a round peg, not balance on it. */
+        memset(&cup,0,sizeof cup);cup.n=1;cup.peg[0].x=SHOOT_X;cup.peg[0].y=150;cup.peg[0].r=5;
+        game_reset(&cup);cup.balls=3;game_fire_preview(&cup);
+        int t=0;for(;t<120*6 && cup.flying;t++)game_tick(&cup,1.0f/120);
+        assert(!cup.flying && t<120*4);
+    }
     MusicStream music={0};
     const char *music_path="build/test-music.pcm";
     FILE *mf=fopen(music_path,"wb");assert(mf);

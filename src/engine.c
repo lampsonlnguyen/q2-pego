@@ -154,6 +154,7 @@ void game_fire_preview(Game *g) {
     g->shot_orange_start=g->orange;
     g->style_points=g->rim_hit=g->pyramid_hit=g->hot_hit=g->flip_pending=g->flip_hits=g->fever_after=g->fever_landings=g->ball_slot=0;
     memset(g->contact,0,sizeof g->contact);memset(g->extra_portal,0,sizeof g->extra_portal);
+    memset(g->stuck_t,0,sizeof g->stuck_t);
     g->style_mask=0;g->style_last=-1;g->style_time=0;
     g->balls--;g->flying=1;g->primary_active=1;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);g->shot_score=0;g->elapsed=0;g->guide_next=0;g->power_hits=0;
     g->shot_base=g->shot_hits=0;g->portal_cooldown=0;g->spin_result=0;g->spin_timer=0;
@@ -358,7 +359,7 @@ static void activate_power(Game *g,int power,Peg *p,float nx) {
         for(int j=0;j<2;j++) if(!g->extra[j].active) {
             float side=nx<0?1.0f:-1.0f;
             g->extra[j]=(ExtraBall){clampf(p->x+side*(p->r+BALL_R+1),LEFT+BALL_R,RIGHT-BALL_R),p->y,side*135.0f,-35.0f,1};
-            g->contact[j+1]=(StyleContact){0};g->extra_portal[j]=0;break;
+            g->contact[j+1]=(StyleContact){0};g->extra_portal[j]=0;g->stuck_t[j+1]=0;break;
         }
         break;
     case 2:g->pyramid+=5;break;
@@ -452,7 +453,19 @@ static int polygon_contact(const Peg *p,float x,float y,float *cx,float *cy) {
     }
     return hit;
 }
+/* Stuck ball: if a ball stays within STUCK_MOVE px for STUCK_TIME s, lit pegs
+ * it is resting on are removed early (as in the original). If nothing lit is
+ * holding it (balanced on an obstacle or brick), it gets a sideways nudge. */
+#define STUCK_MOVE 5.0f
+#define STUCK_TIME 1.0f
+#define STUCK_GRACE .25f
 static int step_ball(Game *g,float dt) {
+    int slot=g->ball_slot;
+    float sdx=g->x-g->stuck_x[slot],sdy=g->y-g->stuck_y[slot];
+    if(g->stuck_t[slot]<=0 || sdx*sdx+sdy*sdy>STUCK_MOVE*STUCK_MOVE)
+        {g->stuck_x[slot]=g->x;g->stuck_y[slot]=g->y;g->stuck_t[slot]=dt;}
+    else g->stuck_t[slot]+=dt;
+    int armed=g->stuck_t[slot]>=STUCK_TIME,popped=0;
     g->vy+=210.0f*dt;
     g->x+=g->vx*dt;g->y+=g->vy*dt;
     if(g->x<LEFT+BALL_R) {g->x=LEFT+BALL_R;g->vx=fabs_(g->vx)*0.9f;}
@@ -475,7 +488,7 @@ static int step_ball(Game *g,float dt) {
         if(g->hat && p->color && !p->hit && dx*dx+(dy-8)*(dy-8)<(p->r+7)*(p->r+7)) {
             score_peg(g,p);if(p->color==3){g->power_hits++;activate_power(g,g->master,p,dx<0?-1:1);}
         }
-        float cx=p->x,cy=p->y;
+        float cx=p->x,cy=p->y;int round_peg=!p->kind && p->half<=0;
         if(p->kind==2 || p->kind==3) {
             if(p->bound>0 && (fabs_(dx)>p->bound || fabs_(dy)>p->bound))continue;
             if(!polygon_contact(p,g->x,g->y,&cx,&cy))continue;
@@ -503,6 +516,7 @@ static int step_ball(Game *g,float dt) {
         }
         float d2=dx*dx+dy*dy;
         if(d2>=r*r) continue;
+        if(armed && p->hit && p->color){p->alive=0;popped=1;continue;}
         float d=fsqrt(d2),nx=d>0.01f?dx/d:0,ny=d>0.01f?dy/d:-1;
         if(p->move_toggle && p->toggle_cooldown<=0) {
             if(p->toggle_stopped)p->toggle_offset=g->clock-p->toggle_at;
@@ -514,6 +528,10 @@ static int step_ball(Game *g,float dt) {
             float vx=p->move_vx-(cy-p->y)*p->move_omega,vy=p->move_vy+(cx-p->x)*p->move_omega;
             float v=(g->vx-vx)*nx+(g->vy-vy)*ny;
             if(v<0) {g->vx-=1.8f*v*nx;g->vy-=1.8f*v*ny;}
+            /* A ball cannot balance on a round peg's apex: break the
+             * symmetry so it rolls off instead of bouncing in place. */
+            if(round_peg && ny<-.98f && fabs_(g->vx-vx)<6.0f)
+                g->vx+=(((int)(g->elapsed*120)&1)?12.0f:-12.0f);
         }
         if(p->color && !p->hit) {
             direct_style(g,p);score_peg(g,p);
@@ -522,6 +540,10 @@ static int step_ball(Game *g,float dt) {
                 activate_power(g,g->master,p,nx);
             }
         }
+    }
+    if(popped)g->stuck_t[slot]=0;
+    else if(g->stuck_t[slot]>=STUCK_TIME+STUCK_GRACE){
+        g->vx=g->x<(LEFT+RIGHT)*.5f?70.0f:-70.0f;g->vy=-60.0f;g->stuck_t[slot]=0;
     }
     bounce_pyramid(g);bounce_flippers(g);
     /* Bucket rim has two solid edges, leaving the original catch width open.
