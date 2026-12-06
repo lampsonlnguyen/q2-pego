@@ -24,8 +24,8 @@ jobs:
             build/validate-test
             build/bench-test
             build/smoke-test
-  publish-1-0-2:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Q2-Pego 1.0.2'
+  publish-1-0-3:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Q2-Pego 1.0.3'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -47,15 +47,17 @@ jobs:
           unzip -Z1 q2-pego.zip | grep -Fx '.pego/q2app'
           sha256sum q2-pego.zip > q2-pego.zip.sha256
           cat > /tmp/pego-notes.md <<'NOTES'
-          ## Changes in 1.0.2
-          - Gameplay now draws at up to 60 fps (was capped at 30), with steady frame pacing; physics unchanged at 120 Hz.
-          - Faster renderer: unrotated sprites skip per-pixel rotation and the static HUD is cached per board. Frames are pixel-identical; host draw time is 2.1-2.5x lower.
-          - Fix balls getting stuck: after about 1 s without moving, lit pegs holding the ball are removed early (as in the original); if only unlit obstacles hold it, it is nudged free. A ball can no longer balance on top of a round peg.
+          ## Changes in 1.0.3
+          - Physics: the ball moves in small substeps (at most 1.5 px per collision check), so fast shots no longer sink into or pass through pegs and thin bricks.
+          - A ball pressed between several pegs or bricks is now resolved properly instead of slowly creeping through a gap narrower than itself.
+          - Stuck balls: a ball rattling in a small area, or riding a moving peg without falling, is now detected. Lit pegs holding it pop early; if only unlit obstacles trap it, it drops through them.
+          - In stress testing (4,000 shots), shots ending at the 18-second limit fell from 1.1% in 1.0.2 (19% in 1.0.1) to 0.1%.
+          - Includes 1.0.2: 60 fps gameplay and the faster renderer.
 
           ## Installation
           Extract q2-pego.zip over your SD card installation. Keep your own Peggle IPG and saved games in .pego/.
           
           ## Validation
-          Host regression tests (including stuck-ball and pixel-identical draw checks) and native MIPS compilation are required before publication. On-device frame rate remains to be verified; pego.log reports draw time per frame. Raw wheel events lack explicit lift information, so idle detection approximates lift. All original game resources remain user-supplied.
+          Host regression tests (including stuck-ball, tunnelling, wedge and pixel-identical draw checks) and native MIPS compilation are required before publication. On-device frame rate remains to be verified; pego.log reports draw time per frame. Raw wheel events lack explicit lift information, so idle detection approximates lift. All original game resources remain user-supplied.
           NOTES
-          gh release create v1.0.2 q2-pego.zip q2-pego.zip.sha256 --target "$GITHUB_SHA" --title "Q2-Pego 1.0.2" --latest --notes-file /tmp/pego-notes.md
+          gh release create v1.0.3 q2-pego.zip q2-pego.zip.sha256 --target "$GITHUB_SHA" --title "Q2-Pego 1.0.3" --latest --notes-file /tmp/pego-notes.md
