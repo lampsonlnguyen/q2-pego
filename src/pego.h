@@ -51,8 +51,10 @@ typedef struct {
     float flip_lift,spin_timer,zen_shift;
     unsigned rng;
     float portal_cooldown;
-    /* Per-ball stuck detection: primary, extra 0, extra 1. */
-    float stuck_x[3],stuck_y[3],stuck_t[3];
+    /* Per-ball stuck detection (primary, extra 0, extra 1): the box the ball
+     * has stayed inside and for how long, the lowest point reached and the
+     * time since, and a short window where unlit obstacles are passable. */
+    float stuck_box[3][4],stuck_t[3],low_y[3],low_t[3],ghost_t[3];
     LevelMover movers[LEVEL_MOVERS];
     BoardDevices devices;
 } Game;

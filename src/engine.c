@@ -154,7 +154,8 @@ void game_fire_preview(Game *g) {
     g->shot_orange_start=g->orange;
     g->style_points=g->rim_hit=g->pyramid_hit=g->hot_hit=g->flip_pending=g->flip_hits=g->fever_after=g->fever_landings=g->ball_slot=0;
     memset(g->contact,0,sizeof g->contact);memset(g->extra_portal,0,sizeof g->extra_portal);
-    memset(g->stuck_t,0,sizeof g->stuck_t);
+    memset(g->stuck_t,0,sizeof g->stuck_t);memset(g->low_t,0,sizeof g->low_t);memset(g->ghost_t,0,sizeof g->ghost_t);
+    for(int i=0;i<3;i++)g->low_y[i]=0;
     g->style_mask=0;g->style_last=-1;g->style_time=0;
     g->balls--;g->flying=1;g->primary_active=1;g->caught=0;g->bonus=0;memset(g->extra,0,sizeof g->extra);g->shot_score=0;g->elapsed=0;g->guide_next=0;g->power_hits=0;
     g->shot_base=g->shot_hits=0;g->portal_cooldown=0;g->spin_result=0;g->spin_timer=0;
@@ -359,7 +360,7 @@ static void activate_power(Game *g,int power,Peg *p,float nx) {
         for(int j=0;j<2;j++) if(!g->extra[j].active) {
             float side=nx<0?1.0f:-1.0f;
             g->extra[j]=(ExtraBall){clampf(p->x+side*(p->r+BALL_R+1),LEFT+BALL_R,RIGHT-BALL_R),p->y,side*135.0f,-35.0f,1};
-            g->contact[j+1]=(StyleContact){0};g->extra_portal[j]=0;g->stuck_t[j+1]=0;break;
+            g->contact[j+1]=(StyleContact){0};g->extra_portal[j]=0;g->stuck_t[j+1]=g->low_t[j+1]=g->ghost_t[j+1]=0;g->low_y[j+1]=0;break;
         }
         break;
     case 2:g->pyramid+=5;break;
@@ -453,19 +454,90 @@ static int polygon_contact(const Peg *p,float x,float y,float *cx,float *cy) {
     }
     return hit;
 }
-/* Stuck ball: if a ball stays within STUCK_MOVE px for STUCK_TIME s, lit pegs
- * it is resting on are removed early (as in the original). If nothing lit is
- * holding it (balanced on an obstacle or brick), it gets a sideways nudge. */
-#define STUCK_MOVE 5.0f
-#define STUCK_TIME 1.0f
+/* Closest point on a solid peg's surface to the ball, sharing the exact
+ * shapes used for rendering. Returns 0 when the peg is out of reach. */
+static int peg_contact(const Game *g,const Peg *p,float *pcx,float *pcy,float *pdx,float *pdy,float *pr){
+    float dx=g->x-p->x,dy=g->y-p->y,r=p->r+BALL_R*(g->fireball?1.3f:1);
+    float cx=p->x,cy=p->y;
+    if(p->kind==2 || p->kind==3) {
+        if(p->bound>0 && (fabs_(dx)>p->bound || fabs_(dy)>p->bound))return 0;
+        if(!polygon_contact(p,g->x,g->y,&cx,&cy))return 0;
+        dx=g->x-cx;dy=g->y-cy;r=BALL_R;
+    } else if(p->color==0 && p->rotating==4) {
+        /* Exact rectangle closest point; inside contacts resolve to
+         * the nearest face, rather than treating poles as round pegs. */
+        float u=clampf(dx,-p->half,p->half),v=clampf(dy,-p->r,p->r);
+        if(u==dx && v==dy) {
+            if(p->half-fabs_(dx)<p->r-fabs_(dy)) u=dx<0?-p->half:p->half;
+            else v=dy<0?-p->r:p->r;
+            cx=p->x+u;cy=p->y+v;
+            dx=u-dx;dy=v-dy;
+        } else {cx=p->x+u;cy=p->y+v;dx=g->x-cx;dy=g->y-cy;}
+        r=BALL_R;
+    } else if(p->half>0) {
+        /* Bound expensive trig to nearby arcs. */
+        float reach=p->half+r;
+        if(dx*dx+dy*dy>reach*reach) return 0;
+        float co=fcos(p->angle),si=fsin(p->angle);
+        float u=dx*co+dy*si,v=-dx*si+dy*co;
+        float t=p->arc_radius>0?clampf(fatan2(u,p->arc_radius-v)/p->arc_sweep,-1,1):
+                clampf(u/p->half,-1,1);
+        peg_path(p,t,&cx,&cy);dx=g->x-cx;dy=g->y-cy;
+    }
+    *pcx=cx;*pcy=cy;*pdx=dx;*pdy=dy;*pr=r;return 1;
+}
+/* Position-only passes: a ball pressed between two pegs is pushed out of
+ * one into the other by a single sequential pass, and sinks over time. */
+static int relax_contacts(Game *g,int ghost,int skip_movers){
+    for(int pass=0;pass<8;pass++){
+        int moved=0;
+        for(int i=0;i<g->n;i++){
+            const Peg *p=&g->peg[i];
+            if(!p->alive || p->kind==8 || (p->kind && !p->collidable) || (ghost && !p->color) || (g->fireball && p->color))continue;
+            if(skip_movers && (p->rotating || p->mover))continue;
+            float cx,cy,dx,dy,r;
+            if(!peg_contact(g,p,&cx,&cy,&dx,&dy,&r))continue;
+            float d2=dx*dx+dy*dy;if(d2>=r*r)continue;
+            float d=fsqrt(d2),nx=d>0.01f?dx/d:0,ny=d>0.01f?dy/d:-1;
+            g->x=cx+nx*(r+0.1f);g->y=cy+ny*(r+0.1f);moved=1;
+        }
+        if(!moved)return 1;
+    }
+    return 0;
+}
+/* Stuck ball. A ball is stuck when it stays inside a STUCK_BOX square for
+ * STUCK_TIME s (resting, or rattling in a pocket), or reaches no new low
+ * point for LOW_TIME s (riding a moving peg). Then lit pegs it touches are
+ * removed early, as in the original. If nothing lit holds it, unlit
+ * obstacles become passable for GHOST_TIME s so it drops out; a nudge can
+ * bounce straight back into a closed pocket. Walls and pegs stay solid. */
+#define STUCK_BOX 18.0f
+#define STUCK_TIME 1.2f
+#define LOW_TIME 5.0f
 #define STUCK_GRACE .25f
+#define GHOST_TIME .6f
+static void stuck_reset(Game *g,int slot){
+    float *b=g->stuck_box[slot];b[0]=b[2]=g->x;b[1]=b[3]=g->y;
+    g->stuck_t[slot]=0;g->low_y[slot]=g->y;g->low_t[slot]=0;
+}
 static int step_ball(Game *g,float dt) {
     int slot=g->ball_slot;
-    float sdx=g->x-g->stuck_x[slot],sdy=g->y-g->stuck_y[slot];
-    if(g->stuck_t[slot]<=0 || sdx*sdx+sdy*sdy>STUCK_MOVE*STUCK_MOVE)
-        {g->stuck_x[slot]=g->x;g->stuck_y[slot]=g->y;g->stuck_t[slot]=dt;}
-    else g->stuck_t[slot]+=dt;
-    int armed=g->stuck_t[slot]>=STUCK_TIME,popped=0;
+    float *box=g->stuck_box[slot];
+    if(g->stuck_t[slot]<=0 && g->low_t[slot]<=0)stuck_reset(g,slot);
+    if(g->x<box[0])box[0]=g->x;
+    if(g->x>box[2])box[2]=g->x;
+    if(g->y<box[1])box[1]=g->y;
+    if(g->y>box[3])box[3]=g->y;
+    if(box[2]-box[0]>STUCK_BOX || box[3]-box[1]>STUCK_BOX){box[0]=box[2]=g->x;box[1]=box[3]=g->y;g->stuck_t[slot]=0;}
+    g->stuck_t[slot]+=dt;
+    if(g->y>g->low_y[slot]+3){g->low_y[slot]=g->y;g->low_t[slot]=0;}
+    g->low_t[slot]+=dt;
+    if(g->ghost_t[slot]>0){g->ghost_t[slot]-=dt;if(g->ghost_t[slot]<0)g->ghost_t[slot]=0;}
+    int ghost=g->ghost_t[slot]>0,touched=0;
+    float stuck_for=g->stuck_t[slot]-STUCK_TIME,low_for=g->low_t[slot]-LOW_TIME;
+    float over=stuck_for>low_for?stuck_for:low_for;
+    int armed=over>=0,popped=0;
+    float px=g->x,py=g->y;
     g->vy+=210.0f*dt;
     g->x+=g->vx*dt;g->y+=g->vy*dt;
     if(g->x<LEFT+BALL_R) {g->x=LEFT+BALL_R;g->vx=fabs_(g->vx)*0.9f;}
@@ -477,6 +549,7 @@ static int step_ball(Game *g,float dt) {
         if(p->kind==8) {
             if(p->top && p->dest && g->portal_cooldown<=0 && fabs_(g->x-p->x)<p->portal_w && fabs_(g->y-p->y)<p->portal_h) {
                 const Peg *target=&g->peg[p->dest-1];g->x=target->x;g->y=target->y;
+                stuck_reset(g,slot);
                 if(p->portal_vx || p->portal_vy){g->vx=p->portal_vx;g->vy=p->portal_vy;}
                 else if(g->vy<60)g->vy=60;
                 g->portal_cooldown=p->portal_delay+.2f;
@@ -484,38 +557,16 @@ static int step_ball(Game *g,float dt) {
             continue;
         }
         if(p->kind && !p->collidable)continue;
+        if(ghost && !p->color)continue;
         float dx=g->x-p->x,dy=g->y-p->y,r=p->r+BALL_R*(g->fireball?1.3f:1);
         if(g->hat && p->color && !p->hit && dx*dx+(dy-8)*(dy-8)<(p->r+7)*(p->r+7)) {
             score_peg(g,p);if(p->color==3){g->power_hits++;activate_power(g,g->master,p,dx<0?-1:1);}
         }
-        float cx=p->x,cy=p->y;int round_peg=!p->kind && p->half<=0;
-        if(p->kind==2 || p->kind==3) {
-            if(p->bound>0 && (fabs_(dx)>p->bound || fabs_(dy)>p->bound))continue;
-            if(!polygon_contact(p,g->x,g->y,&cx,&cy))continue;
-            dx=g->x-cx;dy=g->y-cy;r=BALL_R;
-        } else if(p->color==0 && p->rotating==4) {
-            /* Exact rectangle closest point; inside contacts resolve to
-             * the nearest face, rather than treating poles as round pegs. */
-            float u=clampf(dx,-p->half,p->half),v=clampf(dy,-p->r,p->r);
-            if(u==dx && v==dy) {
-                if(p->half-fabs_(dx)<p->r-fabs_(dy)) u=dx<0?-p->half:p->half;
-                else v=dy<0?-p->r:p->r;
-                cx=p->x+u;cy=p->y+v;
-                dx=u-dx;dy=v-dy;
-            } else {cx=p->x+u;cy=p->y+v;dx=g->x-cx;dy=g->y-cy;}
-            r=BALL_R;
-        } else if(p->half>0) {
-            /* Bound expensive trig to nearby arcs. */
-            float reach=p->half+r;
-            if(dx*dx+dy*dy>reach*reach) continue;
-            float co=fcos(p->angle),si=fsin(p->angle);
-            float u=dx*co+dy*si,v=-dx*si+dy*co;
-            float t=p->arc_radius>0?clampf(fatan2(u,p->arc_radius-v)/p->arc_sweep,-1,1):
-                    clampf(u/p->half,-1,1);
-            peg_path(p,t,&cx,&cy);dx=g->x-cx;dy=g->y-cy;
-        }
+        float cx,cy;int round_peg=!p->kind && p->half<=0;
+        if(!peg_contact(g,p,&cx,&cy,&dx,&dy,&r))continue;
         float d2=dx*dx+dy*dy;
         if(d2>=r*r) continue;
+        touched=1;
         if(armed && p->hit && p->color){p->alive=0;popped=1;continue;}
         float d=fsqrt(d2),nx=d>0.01f?dx/d:0,ny=d>0.01f?dy/d:-1;
         if(p->move_toggle && p->toggle_cooldown<=0) {
@@ -541,9 +592,16 @@ static int step_ball(Game *g,float dt) {
             }
         }
     }
-    if(popped)g->stuck_t[slot]=0;
-    else if(g->stuck_t[slot]>=STUCK_TIME+STUCK_GRACE){
-        g->vx=g->x<(LEFT+RIGHT)*.5f?70.0f:-70.0f;g->vy=-60.0f;g->stuck_t[slot]=0;
+    /* No valid spot. If a moving peg is crushing the ball against fixed
+     * shapes, keep it clear of the fixed ones and let the mover pass over
+     * it. Otherwise (a jam between fixed shapes) stay where the ball last
+     * was, at rest, so the stuck rules free it instead of letting it creep
+     * through a gap narrower than itself. */
+    if(touched && !relax_contacts(g,ghost,0) && !relax_contacts(g,ghost,1))
+        {g->x=px;g->y=py;g->vx=g->vy=0;}
+    if(popped)stuck_reset(g,slot);
+    else if(armed && over>=STUCK_GRACE && (touched || stuck_for>=0)){
+        g->ghost_t[slot]=GHOST_TIME;stuck_reset(g,slot);
     }
     bounce_pyramid(g);bounce_flippers(g);
     /* Bucket rim has two solid edges, leaving the original catch width open.
@@ -568,11 +626,20 @@ static int step_ball(Game *g,float dt) {
     float speed2=g->vx*g->vx+g->vy*g->vy;
     if(speed2>330.0f*330.0f) {float f=330.0f/fsqrt(speed2);g->vx*=f;g->vy*=f;}
     if(g->y>=BOTTOM-BALL_R || g->elapsed>=18.0f) {
-        if(g->spooky && game_goal_left(g) && g->elapsed<18.0f) {g->spooky--;g->y=TOP+BALL_R;g->vy=fabs_(g->vy);return 1;}
+        if(g->spooky && game_goal_left(g) && g->elapsed<18.0f) {g->spooky--;g->y=TOP+BALL_R;g->vy=fabs_(g->vy);stuck_reset(g,slot);return 1;}
         if(!game_goal_left(g)) {g->fever_landings++;g->bonus+=game_fever_bonus(g,g->x)/(g->duel?2:1);}
         else if(g->y>=BOTTOM-BALL_R && fabs_(g->x-g->bucket)<(g->devices.ready?g->devices.bucket_half:25.0f)) g->caught++;
         return 0;
     }
+    return 1;
+}
+/* Move at most SUBSTEP_PX per collision pass so a fast ball cannot sink
+ * into, or pass through, a thin brick or peg between two checks. */
+#define SUBSTEP_PX 1.5f
+static int substep_ball(Game *g,float dt){
+    float speed=fsqrt(g->vx*g->vx+g->vy*g->vy)+210.0f*dt;
+    int n=clampi((int)(speed*dt/SUBSTEP_PX)+1,1,4);
+    for(int i=0;i<n;i++)if(!step_ball(g,dt/n))return 0;
     return 1;
 }
 void game_tick(Game *g,float dt) {
@@ -589,12 +656,12 @@ void game_tick(Game *g,float dt) {
     update_motion(g,dt);
     if(!g->flying) return;
     g->elapsed+=dt;g->portal_cooldown-=dt;g->ball_slot=0;
-    if(g->primary_active) g->primary_active=step_ball(g,dt);
+    if(g->primary_active) g->primary_active=substep_ball(g,dt);
     float x=g->x,y=g->y,vx=g->vx,vy=g->vy,portal=g->portal_cooldown;
     for(int i=0;i<2;i++) if(g->extra[i].active) {
         ExtraBall *b=&g->extra[i];g->x=b->x;g->y=b->y;g->vx=b->vx;g->vy=b->vy;
         g->ball_slot=i+1;g->portal_cooldown=g->extra_portal[i]-dt;
-        int active=step_ball(g,dt);g->extra_portal[i]=g->portal_cooldown;
+        int active=substep_ball(g,dt);g->extra_portal[i]=g->portal_cooldown;
         *b=(ExtraBall){g->x,g->y,g->vx,g->vy,active};
     }
     g->x=x;g->y=y;g->vx=vx;g->vy=vy;g->portal_cooldown=portal;g->ball_slot=0;

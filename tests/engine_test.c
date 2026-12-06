@@ -64,6 +64,38 @@ int main(int argc,char **argv) {
             assert(!cup.flying && t<120*4);
             if(color)assert(!cup.peg[0].alive && !cup.peg[1].alive && !cup.peg[2].alive);
         }
+        /* A closed basin of unlit bricks (floor plus two slopes) used to hold
+         * the ball, rattling, until the 18 s timeout. */
+        {
+            memset(&cup,0,sizeof cup);cup.n=3;
+            const float bx[]={55.8f,83.3f,101.6f},by[]={150.9f,164.2f,142.4f},br[]={4.5f,3.8f,4.0f},bh[]={16.7f,6.1f,18.9f},ba[]={.6f,-.01f,-1.27f};
+            for(int i=0;i<3;i++){Peg *p=&cup.peg[i];p->x=bx[i];p->y=by[i];p->r=br[i];p->half=bh[i];p->angle=ba[i];}
+            game_reset(&cup);cup.balls=3;game_fire_preview(&cup);cup.x=82;cup.y=148;cup.vx=40;cup.vy=0;
+            int t=0;for(;t<120*18 && cup.flying;t++)game_tick(&cup,1.0f/120);
+            assert(!cup.flying && t<120*6);
+        }
+        /* A fast ball must bounce off a thin brick, not tunnel through it. */
+        {
+            memset(&cup,0,sizeof cup);cup.n=1;
+            Peg *p=&cup.peg[0];p->x=187.5f;p->y=150;p->r=.5f;p->half=40;p->color=p->base_color=1;
+            game_reset(&cup);cup.balls=3;game_fire_preview(&cup);cup.x=187.5f;cup.y=140;cup.vx=0;cup.vy=330;
+            for(int t=0;t<24;t++){game_tick(&cup,1.0f/120);assert(cup.y<150);}
+            assert(cup.vy<0 && cup.peg[0].hit);
+        }
+        /* Wedged between a peg and a steep brick: the ball rests on both, never
+         * sinks into either, and is freed once the lit peg pops. */
+        {
+            memset(&cup,0,sizeof cup);cup.n=2;
+            Peg *a=&cup.peg[0];a->x=78.85f;a->y=201.31f;a->r=4.5f;a->color=a->base_color=2;
+            Peg *b=&cup.peg[1];b->x=62.5f;b->y=187;b->r=4.6f;b->half=17.8f;b->angle=1.21f;b->color=b->base_color=2;
+            game_reset(&cup);cup.balls=3;game_fire_preview(&cup);cup.x=74;cup.y=190;cup.vx=cup.vy=0;
+            int t=0;for(;t<120*6 && cup.flying;t++){
+                game_tick(&cup,1.0f/120);
+                float dx=cup.x-a->x,dy=cup.y-a->y;
+                if(a->alive)assert(dx*dx+dy*dy>(a->r+BALL_R-.5f)*(a->r+BALL_R-.5f));
+            }
+            assert(!cup.flying && !a->alive);
+        }
         /* A dead-centre drop must roll off a round peg, not balance on it. */
         memset(&cup,0,sizeof cup);cup.n=1;cup.peg[0].x=SHOOT_X;cup.peg[0].y=150;cup.peg[0].r=5;
         game_reset(&cup);cup.balls=3;game_fire_preview(&cup);
