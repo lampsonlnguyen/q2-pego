@@ -123,7 +123,16 @@ static int duel_round(void){return game_mode==3 || (game_mode==2 && challenges.e
 static int challenge_levels[CHALLENGE_STEPS];
 static int master_limit(void){return clampi(unlocked/5,0,9);}
 static int challenge_available(void){const Challenge *c=&challenges.entry[challenge_pick];return challenge_available_for(c,unlocked);}
-static uint32_t menu_bg[320*240];
+static uint32_t menu_bg[320*240],menu_view[VIEW_W*VIEW_H];
+/* The iPod menu art is 4:3 (320x240); the Q2 view is 375x320. Scale it
+ * uniformly to cover the view (x4/3, the full height) and crop the 25 px
+ * overflow from each side, where the glass's rounded corners sit, rather
+ * than stretching it unevenly (x1.17 wide, x1.33 tall). */
+static void prepare_menu_view(void){
+    const int src_w=320,src_h=240,cover_w=VIEW_H*src_w/src_h,crop=(cover_w-VIEW_W)/2;
+    for(int y=0;y<VIEW_H;y++)for(int x=0;x<VIEW_W;x++)
+        menu_view[y*VIEW_W+x]=menu_bg[(y*src_h/VIEW_H)*src_w+(x+crop)*src_w/cover_w];
+}
 static int menu_ok,thumb_ok,locked_ok,master_stage_ok,feature_ok[10];
 static uint32_t thumbnails[512*378],locked_art[50*50],master_stage[142*110],feature[10][130*130];
 static const char *feature_name[]={"bjorn","jimi","kattut","splork","jaques","renfield","daisy","fritz","dragon","masterhu"};
@@ -416,6 +425,11 @@ static void brick_sprite(const Peg *p){
         else sprite_pixel(x,y,0xff000000u|(p->hit?0xffe6a1:colors[c]));
     }
 }
+/* The IPG's board art is drawn for the iPod's 278x233 playfield. Draw
+ * every playfield sprite at the playfield's own scale (289/278, about
+ * 1.04), so pegs, ball, bucket, launcher, obstacles and effects keep the
+ * original's proportions with each other and with the background. */
+#define ART_SCALE ((float)(RIGHT-LEFT)/278.0f)
 static void board_cell(int sx,int sy,int w,int h,float x,float y,float scale,float angle) {
     cell(atlas,256,512,sx,sy,w,h,x,y,scale,angle);
 }
@@ -426,7 +440,7 @@ static void draw_fever(void) {
         int l=LEFT+i*width/5,r=LEFT+(i+1)*width/5;
         int c=g.devices.ready?(int)g.devices.fever_x[i]:(l+r)/2;
         rect(l,BOTTOM-15,r-l-1,20,i==2?0xa45d12:0x264a72,240);
-        if(fever_ok) cell(fever,256,256,i==2?175:i==1||i==3?215:215,i==2?56:i==1||i==3?56:76,37,16,c,BOTTOM-6,0.9f,0);
+        if(fever_ok) cell(fever,256,256,i==2?175:i==1||i==3?215:215,i==2?56:i==1||i==3?56:76,37,16,c,BOTTOM-6,ART_SCALE,0);
         else {
             char txt[16];snprintf(txt,sizeof txt,"%d",g.devices.ready?g.devices.fever_score[i]:vals[i]);
             game_label(txt,c,BOTTOM-9,1,0xffffff);
@@ -459,8 +473,7 @@ static void draw_tip(void) {
 }
 static void menu_back(void) {
     if(menu_ok) {
-        for(int y=0;y<VIEW_H;y++)for(int x=0;x<VIEW_W;x++)
-            fb[y*VIEW_W+x]=menu_bg[(y*240/VIEW_H)*320+x*320/VIEW_W];
+        memcpy(fb,menu_view,sizeof menu_view);
         darken(96);
     } else fill(0x081424);
 }
@@ -489,8 +502,9 @@ static void draw_audio(void){
 }
 /* The IPG's background already includes Bjorn and the Peggle logo.
  * Leave that composition intact; fit five original button silhouettes
- * beneath the logo, on the right of the unicorn. */
-#define HOME_CX 267
+ * beneath the logo, on the right of the unicorn. The column stays under
+ * the logo's centre (source x 228) in the uniformly scaled menu view. */
+#define HOME_CX 278
 #define HOME_FIRST 124
 #define HOME_STEP 33
 static uint32_t home_button[3][150*27];
@@ -515,8 +529,7 @@ static void prepare_home_buttons(void){
 }
 static void original_menu_background(void){
     if(menu_ok){
-        for(int y=0;y<VIEW_H;y++)for(int x=0;x<VIEW_W;x++)
-            fb[y*VIEW_W+x]=menu_bg[(y*240/VIEW_H)*320+x*320/VIEW_W];
+        memcpy(fb,menu_view,sizeof menu_view);
     }else{
         fill(0x102a49);
         ui_label("PEGO",HOME_CX,49,3,0xffd37c);
@@ -687,7 +700,7 @@ static void draw(void) {
     }
     /* Compact Ball-o-Tron and Fevermeter fitted to the Q2 margins. */
     for(int i=0;i<clampi(g.balls,0,12);i++) {
-        if(atlas_ok)board_cell(224,347,10,10,20,48+i*17,.9f,0);
+        if(atlas_ok)board_cell(224,347,10,10,20,48+i*17,ART_SCALE,0);
         else disc(20,48+i*17,4,0xf9fafb,256);
     }
     int total=g.start_orange>0?g.start_orange:25;
@@ -700,13 +713,13 @@ static void draw(void) {
         if(!p->alive || (p->kind && !p->visible)) continue;
         int x=(int)(p->x+0.5f),y=(int)(p->y+0.5f),r=(int)(p->r+0.5f);
         if(!p->color && !strcmp(p->image,"pole")) {
-            if(pole_ok)cell(pole_art,129,9,0,0,129,9,p->x,p->y,.85f,p->angle);
+            if(pole_ok)cell(pole_art,129,9,0,0,129,9,p->x,p->y,p->half>0?p->half*2/129:ART_SCALE,p->angle);
         } else if(!p->color && !strcmp(p->image,"fishbumper") && fish_ok) {
-            cell(fish_art,96,23,0,0,96,23,p->x,p->y,.85f,p->angle);
+            cell(fish_art,96,23,0,0,96,23,p->x,p->y,ART_SCALE,p->angle);
         } else if(!p->color && !strcmp(p->image,"spinthing") && spin_ok) {
-            cell(spin_art,102,8,0,0,102,8,p->x,p->y,1.08f,p->angle+PI/2);
+            cell(spin_art,102,8,0,0,102,8,p->x,p->y,ART_SCALE,p->angle+PI/2);
         } else if(!p->color && !strcmp(p->image,"cobratreats") && treat_ok) {
-            cell(treat_art,112,22,0,0,112,22,p->x,p->y,1.1f,p->angle);
+            cell(treat_art,112,22,0,0,112,22,p->x,p->y,ART_SCALE,p->angle);
         } else if(p->kind==2 || p->kind==3 || p->kind==8) {
             /* Static obstacles are already painted into the source background.
              * Additional named moving textures are pending. */
@@ -738,13 +751,15 @@ static void draw(void) {
         /* Purple strip has eleven frames; do not sample the neighboring rail. */
         if(p->color==4)phase=clampi(phase,0,10);
         int sy=p->color==1?237+phase*18:1+phase*h;
-        game_effect_cell(atlas,256,512,sx,sy,w,h,p->x,p->y,.85f,0);
+        game_effect_cell(atlas,256,512,sx,sy,w,h,p->x,p->y,ART_SCALE,0);
         if(p->color==3 && fx_power==3 && space_ok && power_fx>0)
             game_effect_cell(space_art,64,128,0,0,52,52,p->x,p->y,1.0f+(1-power_fx)*.6f,0);
     }
     int bx=(int)g.bucket;
     if(!game_goal_left(&g)) draw_fever();
-    else if(atlas_ok) board_cell(170,395,69,18,bx,BOTTOM,0.77f,0);
+    /* Match the bucket art to the catch width the engine uses, so a ball
+     * that lands inside the drawn bucket is the one that counts. */
+    else if(atlas_ok) board_cell(170,395,69,18,bx,BOTTOM,(g.devices.ready?g.devices.bucket_half:25.0f)*2/69,0);
     else {
         rect(bx-26,BOTTOM-3,52,4,0x111b30,256);
         rect(bx-26,BOTTOM-3,4,8,0xf8c555,256);
@@ -771,7 +786,8 @@ static void draw(void) {
                 for(int j=1;j<n;j++) {float ax,ay,bx,by;flipper_vertex(&g,side,j-1,&ax,&ay);flipper_vertex(&g,side,j,&bx,&by);
                     line((int)ax,(int)ay,(int)bx,(int)by,0xffa65b,256);}
             } else line((int)x1,(int)y1,(int)x2,(int)y2,0xffa65b,256);
-            if(claw_ok)cell(claw_art,11,21,0,0,11,21,(x1+x2)*.5f,(y1+y2)*.5f,2,fatan2(y2-y1,x2-x1)-PI/2);
+            if(claw_ok){float len=fsqrt((x2-x1)*(x2-x1)+(y2-y1)*(y2-y1));
+                cell(claw_art,11,21,0,0,11,21,(x1+x2)*.5f,(y1+y2)*.5f,len>1?len/21:ART_SCALE,fatan2(y2-y1,x2-x1)-PI/2);}
         }
     }
     if(g.zen)game_label("ZEN BALL READY",187,65,1,0xffd37c);
@@ -779,20 +795,20 @@ static void draw(void) {
     if(portraits_ok && g.master>=0 && g.master<10)
         cell(portraits,500,50,g.master*50,0,50,50,20,15,.55f,0);
     float dx=fsin(g.angle),dy=fcos(g.angle);
-    if(atlas_ok) board_cell(40,474,25,24,SHOOT_X,SHOOT_Y,1.25f,-g.angle);
+    if(atlas_ok) board_cell(40,474,25,24,SHOOT_X,SHOOT_Y,ART_SCALE,-g.angle);
     else {
         line((int)SHOOT_X,(int)SHOOT_Y,(int)(SHOOT_X+dx*18),(int)(SHOOT_Y+dy*18),0xf9db7b,256);
         disc((int)SHOOT_X,(int)SHOOT_Y,6,0x253a57,256);
     }
     if(g.flying) {
         if(g.primary_active) {
-            if(g.fireball && fire_ok)cell(fire_art,256,64,clampi((int)(g.elapsed*20)%5,0,4)*17,22,17,16,g.x,g.y,.85f,fatan2(g.vy,g.vx));
-            else if(atlas_ok) board_cell(224,347,10,10,g.x,g.y,0.9f,0);
+            if(g.fireball && fire_ok)cell(fire_art,256,64,clampi((int)(g.elapsed*20)%5,0,4)*17,22,17,16,g.x,g.y,ART_SCALE,fatan2(g.vy,g.vx));
+            else if(atlas_ok) board_cell(224,347,10,10,g.x,g.y,ART_SCALE,0);
             else disc((int)g.x,(int)g.y,4,0xf9fafb,256);
-            if(g.hat && atlas_ok)board_cell(240,36,11,9,g.x,g.y-7,1.1f,0);
+            if(g.hat && atlas_ok)board_cell(240,36,11,9,g.x,g.y-7,ART_SCALE,0);
         }
         for(int i=0;i<2;i++) if(g.extra[i].active) {
-            if(atlas_ok) board_cell(224,347,10,10,g.extra[i].x,g.extra[i].y,0.9f,0);
+            if(atlas_ok) board_cell(224,347,10,10,g.extra[i].x,g.extra[i].y,ART_SCALE,0);
             else disc((int)g.extra[i].x,(int)g.extra[i].y,4,0xf9fafb,256);
         }
     }
@@ -915,6 +931,7 @@ int game_main(void) {
     atlas_ok=decode_atlas(atlas,bank,n);
     fever_ok=decode_sheet(fever,bank,n,"images/fever_en.png",256,256);
     menu_ok=decode_sheet(menu_bg,bank,n,"images/background.png",320,240);
+    if(menu_ok)prepare_menu_view();
     bumper_ok=decode_sheet(bumper,bank,n,"images\\BumperA.png",150,10);
     portraits_ok=decode_sheet(portraits,bank,n,"images\\CharacterSelect.png",500,50);
     pole_ok=decode_sheet(pole_art,bank,n,"images\\pole.png",129,9);
