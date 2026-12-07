@@ -620,7 +620,7 @@ static int step_ball(Game *g,float dt) {
             g->rim_hit=1;g->rim_time=g->elapsed;break;
         }
     }
-    if(g->fire_cap && game_goal_left(g) && g->vy>0 && g->y>=BOTTOM-12 && g->y<BOTTOM && fabs_(g->x-g->bucket)<25) {
+    if(g->fire_cap && game_goal_left(g) && g->vy>0 && g->y>=BOTTOM-12 && g->y<BOTTOM && fabs_(g->x-g->bucket)<(g->devices.ready?g->devices.bucket_half:25.0f)) {
         g->y=BOTTOM-13;g->vy=-200;g->fire_cap=0;g->hot_hit=1;
     }
     float speed2=g->vx*g->vx+g->vy*g->vy;
