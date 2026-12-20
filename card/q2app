@@ -1,3 +1,4 @@
 name=Pego
 game=1
 audio=1
+relocatable=1
