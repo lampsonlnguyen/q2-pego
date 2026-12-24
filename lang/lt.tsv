@@ -1,0 +1,101 @@
+# Lietuvių
+centre-continue-0	CENTRE: CONTINUE	Centras: tęsti
+audio-settings-1	AUDIO SETTINGS	Garso nustatymai
+music-on-2	MUSIC ON	Muzika: Įjungta
+music-off-3	MUSIC OFF	Muzika: Išjungta
+music-volume-d-4	MUSIC VOLUME %d%%	Muzika: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	Efektai: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	Ratukas: rinktis   Ankst./Kitas: keisti
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	Centras: Įjungta / Išjungta   Atgal: įrašyti
+adventure-8	ADVENTURE	Nuotykis
+quick-play-9	QUICK PLAY	Greitas žaidimas
+challenges-10	CHALLENGES	Iššūkiai
+duel-11	DUEL	Dvikova
+options-12	OPTIONS	Parinktys
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	Centras: rinktis   Atgal: išeiti
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	Centras: rinktis
+resume-adventure-15	RESUME ADVENTURE	Tęsti žaidimą
+grand-master-challenges-16	GRAND MASTER CHALLENGES	Iššūkiai
+duel-s-17	DUEL - %s	Dvikova: %s
+duel-s-series-18	DUEL - %s SERIES	Dvikova: %s +
+normal-19	NORMAL	Įprasta
+hard-20	HARD	Sunku
+master-21	MASTER	Meistras
+easy-22	EASY	Lengva
+local-two-player-23	LOCAL TWO PLAYER	Du žaidėjai
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	Pašalinkite oranžinius: %d
+start-with-d-balls-25	START WITH %d BALLS	Kamuoliukai: %d
+score-d-points-26	SCORE %d POINTS	Tikslas: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	Tikslas: %d
+clear-all-pegs-28	CLEAR ALL PEGS	Pašalinkite visus kaištelius
+d-level-29	%d LEVEL	Lygis: %d
+d-levels-30	%d LEVELS	Lygis: %d
+completed-31	COMPLETED	Įveikta
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	Dar neprieinama
+level-locked-33	LEVEL LOCKED	Užrakinta
+centre-pick-level-34	CENTRE: PICK LEVEL	Centras: rinktis
+centre-choose-master-35	CENTRE: CHOOSE MASTER	Centras: rinktis
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	Ratukas: rinktis
+duel-opponent-37	DUEL OPPONENT	Varžovas
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	Ratukas: Lengva – Meistras / Du žaidėjai
+prev-next-opponent-39	PREV / NEXT: OPPONENT	Ankst./Kitas: Varžovas
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	Centras: pradėti
+choose-your-master-41	CHOOSE YOUR MASTER	Pasirinkite meistrą
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	Ratukas: rinktis   Centras: pradėti
+return-back-43	RETURN: BACK	Atgal
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	Pasirinkite lygį
+duel-select-level-45	DUEL - SELECT LEVEL	Dvikova: Pasirinkite lygį
+pego-adventure-46	PEGO - ADVENTURE	Pego: Nuotykis
+stage-d-d-47	STAGE %d / %d	Etapas %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	Meistras
+lock-49	LOCK	Užrakinta
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	Užrakinta
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	Nuotykis baigtas
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	Centras: pradėti   Atgal: išeiti
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	Geriausias rezultatas: %d  Pergalės: %d/%d  Tobulai: %d
+play-music-on-54	PLAY: MUSIC ON	Muzika: Įjungta
+play-music-off-55	PLAY: MUSIC OFF	Muzika: Išjungta
+s-balls-d-d-56	%s  BALLS %d / %d	%s  Kamuoliukai: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	Kamuoliukai: %d   Kaišteliai: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	Kamuoliukai: %d   Oranžiniai: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – Tikslas
+pyramid-d-60	PYRAMID %d	Piramidė: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: Paruošta
+fireball-ready-62	FIREBALL READY	Ugnies kamuolys: Paruošta
+cpu-aiming-63	CPU AIMING	CPU taikosi
+super-guide-64	SUPER GUIDE	Supertaikiklis
+extra-ball-65	EXTRA BALL	Papildomas kamuoliukas
+triple-score-66	TRIPLE SCORE	Trigubi taškai
+magic-hat-67	MAGIC HAT	Stebuklinga skrybėlė
+magic-power-68	MAGIC POWER	Stebuklinga galia
+lucky-spin-69	LUCKY SPIN	Laimės ratas
+paused-70	PAUSED	Pristabdyta
+duel-round-complete-71	DUEL ROUND COMPLETE	Raundas baigtas
+round-complete-72	ROUND COMPLETE	Raundas baigtas
+challenge-complete-73	CHALLENGE COMPLETE	Iššūkis įveiktas
+challenge-failed-74	CHALLENGE FAILED	Iššūkis neįveiktas
+draw-75	DRAW	Lygiosios
+cpu-wins-76	CPU WINS	CPU laimi
+adventure-complete-77	ADVENTURE COMPLETE	Nuotykis baigtas
+out-of-balls-78	OUT OF BALLS	Baigėsi kamuoliukai
+player-1-wins-79	PLAYER 1 WINS	Laimi 1 žaidėjas
+player-2-wins-80	PLAYER 2 WINS	Laimi 2 žaidėjas
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	Centras: tęsti
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	Centras: kitas raundas
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	Centras: kitas lygis
+centre-for-challenges-84	CENTRE FOR CHALLENGES	Centras: Iššūkiai
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	Centras: Pasirinkite lygį
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	Centras: žaisti dar kartą
+return-to-challenges-87	RETURN TO CHALLENGES	Atgal: Iššūkiai
+return-to-level-select-88	RETURN TO LEVEL SELECT	Atgal: Pasirinkite lygį
+wrong-ipg-89	WRONG IPG	Netinkamas arba sugadintas žaidimo failas
+no-ipg-found-90	NO IPG FOUND	Žaidimo failas nerastas
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	Nukopijuokite savo originalų žaidimo failą
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	į šį SD kortelės aplanką:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	Nukopijuokite savo originalų žaidimo failą
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	į šį SD kortelės aplanką:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	Išsamiau: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	Tada vėl paleiskite žaidimą
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	Centras: išeiti

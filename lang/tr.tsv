@@ -1,0 +1,101 @@
+# Türkçe
+centre-continue-0	CENTRE: CONTINUE	Orta: devam et
+audio-settings-1	AUDIO SETTINGS	Ses ayarları
+music-on-2	MUSIC ON	Müzik: Açık
+music-off-3	MUSIC OFF	Müzik: Kapalı
+music-volume-d-4	MUSIC VOLUME %d%%	Müzik: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	Efektler: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	Tekerlek: seç   Önceki/Sonraki: ayarla
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	Orta: Açık / Kapalı   Geri: kaydet
+adventure-8	ADVENTURE	Macera
+quick-play-9	QUICK PLAY	Hızlı oyun
+challenges-10	CHALLENGES	Meydan okumalar
+duel-11	DUEL	Düello
+options-12	OPTIONS	Seçenekler
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	Orta: seç   Geri: çık
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	Orta: seç
+resume-adventure-15	RESUME ADVENTURE	Oyuna devam et
+grand-master-challenges-16	GRAND MASTER CHALLENGES	Meydan okumalar
+duel-s-17	DUEL - %s	Düello: %s
+duel-s-series-18	DUEL - %s SERIES	Düello: %s +
+normal-19	NORMAL	Normal
+hard-20	HARD	Zor
+master-21	MASTER	Usta
+easy-22	EASY	Kolay
+local-two-player-23	LOCAL TWO PLAYER	İki oyuncu
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	%d turuncu çiviyi temizle
+start-with-d-balls-25	START WITH %d BALLS	Toplar: %d
+score-d-points-26	SCORE %d POINTS	Hedef: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	Hedef: %d
+clear-all-pegs-28	CLEAR ALL PEGS	Tüm çivileri temizle
+d-level-29	%d LEVEL	Seviye: %d
+d-levels-30	%d LEVELS	Seviye: %d
+completed-31	COMPLETED	Tamamlandı
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	Henüz kullanılamıyor
+level-locked-33	LEVEL LOCKED	Kilitli
+centre-pick-level-34	CENTRE: PICK LEVEL	Orta: seç
+centre-choose-master-35	CENTRE: CHOOSE MASTER	Orta: seç
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	Tekerlek: seç
+duel-opponent-37	DUEL OPPONENT	Rakip
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	Tekerlek: Kolay – Usta / İki oyuncu
+prev-next-opponent-39	PREV / NEXT: OPPONENT	Önceki/Sonraki: Rakip
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	Orta: başla
+choose-your-master-41	CHOOSE YOUR MASTER	Ustanı seç
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	Tekerlek: seç   Orta: başla
+return-back-43	RETURN: BACK	Geri
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	Seviye seç
+duel-select-level-45	DUEL - SELECT LEVEL	Düello: Seviye seç
+pego-adventure-46	PEGO - ADVENTURE	Pego: Macera
+stage-d-d-47	STAGE %d / %d	Aşama %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	Usta
+lock-49	LOCK	Kilitli
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	Kilitli
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	Macera tamamlandı
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	Orta: başla   Geri: çık
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	En iyi puan: %d  Galibiyet: %d/%d  Kusursuz: %d
+play-music-on-54	PLAY: MUSIC ON	Müzik: Açık
+play-music-off-55	PLAY: MUSIC OFF	Müzik: Kapalı
+s-balls-d-d-56	%s  BALLS %d / %d	%s  Toplar: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	Toplar: %d   Çiviler: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	Toplar: %d   Turuncu: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – Hedef
+pyramid-d-60	PYRAMID %d	Piramit: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: Hazır
+fireball-ready-62	FIREBALL READY	Ateş topu: Hazır
+cpu-aiming-63	CPU AIMING	CPU nişan alıyor
+super-guide-64	SUPER GUIDE	Süper kılavuz
+extra-ball-65	EXTRA BALL	Ek top
+triple-score-66	TRIPLE SCORE	Üç kat puan
+magic-hat-67	MAGIC HAT	Sihirli şapka
+magic-power-68	MAGIC POWER	Sihirli güç
+lucky-spin-69	LUCKY SPIN	Şans çarkı
+paused-70	PAUSED	Duraklatıldı
+duel-round-complete-71	DUEL ROUND COMPLETE	Tur tamamlandı
+round-complete-72	ROUND COMPLETE	Tur tamamlandı
+challenge-complete-73	CHALLENGE COMPLETE	Meydan okuma tamam
+challenge-failed-74	CHALLENGE FAILED	Meydan okuma başarısız
+draw-75	DRAW	Berabere
+cpu-wins-76	CPU WINS	CPU kazandı
+adventure-complete-77	ADVENTURE COMPLETE	Macera tamamlandı
+out-of-balls-78	OUT OF BALLS	Top kalmadı
+player-1-wins-79	PLAYER 1 WINS	Oyuncu 1 kazandı
+player-2-wins-80	PLAYER 2 WINS	Oyuncu 2 kazandı
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	Orta: devam et
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	Orta: sonraki tur
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	Orta: sonraki seviye
+centre-for-challenges-84	CENTRE FOR CHALLENGES	Orta: Meydan okumalar
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	Orta: Seviye seç
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	Orta: tekrar oyna
+return-to-challenges-87	RETURN TO CHALLENGES	Geri: Meydan okumalar
+return-to-level-select-88	RETURN TO LEVEL SELECT	Geri: Seviye seç
+wrong-ipg-89	WRONG IPG	Yanlış veya bozuk oyun dosyası
+no-ipg-found-90	NO IPG FOUND	Oyun dosyası bulunamadı
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	Kendi özgün oyun dosyanı
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	SD karttaki bu klasöre kopyala:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	Kendi özgün oyun dosyanı
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	SD karttaki bu klasöre kopyala:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	Ayrıntılar: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	Sonra oyunu yeniden başlat
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	Orta: çık

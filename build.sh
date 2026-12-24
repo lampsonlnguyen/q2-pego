@@ -18,4 +18,7 @@ mkdir -p dist/.pego
 cp build/q2-pego dist/.pego/q2-pego
 cp card/q2app card/README.txt build/upstream/LICENSE build/upstream/LICENSE-ChallengerDeep.txt dist/.pego/
 python3 tools/icon.py dist/.pego
-(cd dist && zip -q q2-pego.zip .pego/*)
+python3 tools/langpack.py check
+mkdir dist/.pego/lang
+cp lang/*.q2l dist/.pego/lang/
+(cd dist && zip -qrD q2-pego.zip .pego)

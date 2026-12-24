@@ -1,0 +1,101 @@
+# ภาษาไทย
+centre-continue-0	CENTRE: CONTINUE	ปุ่มกลาง: เล่นต่อ
+audio-settings-1	AUDIO SETTINGS	การตั้งค่าเสียง
+music-on-2	MUSIC ON	เพลง: เปิด
+music-off-3	MUSIC OFF	เพลง: ปิด
+music-volume-d-4	MUSIC VOLUME %d%%	เพลง: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	เสียงเอฟเฟกต์: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	วงล้อ: เลือก   ก่อนหน้า/ถัดไป: ปรับ
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	ปุ่มกลาง: เปิด / ปิด   ย้อนกลับ: บันทึก
+adventure-8	ADVENTURE	ผจญภัย
+quick-play-9	QUICK PLAY	เล่นด่วน
+challenges-10	CHALLENGES	ความท้าทาย
+duel-11	DUEL	ดวล
+options-12	OPTIONS	ตัวเลือก
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	ปุ่มกลาง: เลือก   ย้อนกลับ: ออก
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	ปุ่มกลาง: เลือก
+resume-adventure-15	RESUME ADVENTURE	เล่นต่อ
+grand-master-challenges-16	GRAND MASTER CHALLENGES	ความท้าทาย
+duel-s-17	DUEL - %s	ดวล: %s
+duel-s-series-18	DUEL - %s SERIES	ดวล: %s +
+normal-19	NORMAL	ปกติ
+hard-20	HARD	ยาก
+master-21	MASTER	มาสเตอร์
+easy-22	EASY	ง่าย
+local-two-player-23	LOCAL TWO PLAYER	ผู้เล่นสองคน
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	กำจัดหมุดสีส้ม %d อัน
+start-with-d-balls-25	START WITH %d BALLS	ลูกบอล: %d
+score-d-points-26	SCORE %d POINTS	เป้าหมาย: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	เป้าหมาย: %d
+clear-all-pegs-28	CLEAR ALL PEGS	กำจัดหมุดทั้งหมด
+d-level-29	%d LEVEL	ด่าน: %d
+d-levels-30	%d LEVELS	ด่าน: %d
+completed-31	COMPLETED	ผ่านแล้ว
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	ยังใช้ไม่ได้
+level-locked-33	LEVEL LOCKED	ล็อกอยู่
+centre-pick-level-34	CENTRE: PICK LEVEL	ปุ่มกลาง: เลือก
+centre-choose-master-35	CENTRE: CHOOSE MASTER	ปุ่มกลาง: เลือก
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	วงล้อ: เลือก
+duel-opponent-37	DUEL OPPONENT	คู่ต่อสู้
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	วงล้อ: ง่าย – มาสเตอร์ / ผู้เล่นสองคน
+prev-next-opponent-39	PREV / NEXT: OPPONENT	ก่อนหน้า/ถัดไป: คู่ต่อสู้
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	ปุ่มกลาง: เริ่ม
+choose-your-master-41	CHOOSE YOUR MASTER	เลือกมาสเตอร์ของคุณ
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	วงล้อ: เลือก   ปุ่มกลาง: เริ่ม
+return-back-43	RETURN: BACK	ย้อนกลับ
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	เลือกด่าน
+duel-select-level-45	DUEL - SELECT LEVEL	ดวล: เลือกด่าน
+pego-adventure-46	PEGO - ADVENTURE	Pego: ผจญภัย
+stage-d-d-47	STAGE %d / %d	ช่วง %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	มาสเตอร์
+lock-49	LOCK	ล็อกอยู่
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	ล็อกอยู่
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	จบการผจญภัย
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	ปุ่มกลาง: เริ่ม   ย้อนกลับ: ออก
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	คะแนนดีที่สุด: %d  ชนะ: %d/%d  สมบูรณ์แบบ: %d
+play-music-on-54	PLAY: MUSIC ON	เพลง: เปิด
+play-music-off-55	PLAY: MUSIC OFF	เพลง: ปิด
+s-balls-d-d-56	%s  BALLS %d / %d	%s  ลูกบอล: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	ลูกบอล: %d   หมุด: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	ลูกบอล: %d   สีส้ม: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – เป้าหมาย
+pyramid-d-60	PYRAMID %d	พีระมิด: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: พร้อม
+fireball-ready-62	FIREBALL READY	ลูกไฟ: พร้อม
+cpu-aiming-63	CPU AIMING	CPU กำลังเล็ง
+super-guide-64	SUPER GUIDE	ตัวช่วยเล็ง
+extra-ball-65	EXTRA BALL	ลูกบอลพิเศษ
+triple-score-66	TRIPLE SCORE	คะแนนสามเท่า
+magic-hat-67	MAGIC HAT	หมวกวิเศษ
+magic-power-68	MAGIC POWER	พลังวิเศษ
+lucky-spin-69	LUCKY SPIN	วงล้อนำโชค
+paused-70	PAUSED	หยุดชั่วคราว
+duel-round-complete-71	DUEL ROUND COMPLETE	จบรอบ
+round-complete-72	ROUND COMPLETE	จบรอบ
+challenge-complete-73	CHALLENGE COMPLETE	ผ่านความท้าทาย
+challenge-failed-74	CHALLENGE FAILED	ไม่ผ่านความท้าทาย
+draw-75	DRAW	เสมอ
+cpu-wins-76	CPU WINS	CPU ชนะ
+adventure-complete-77	ADVENTURE COMPLETE	จบการผจญภัย
+out-of-balls-78	OUT OF BALLS	ลูกบอลหมด
+player-1-wins-79	PLAYER 1 WINS	ผู้เล่น 1 ชนะ
+player-2-wins-80	PLAYER 2 WINS	ผู้เล่น 2 ชนะ
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	ปุ่มกลาง: เล่นต่อ
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	ปุ่มกลาง: รอบต่อไป
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	ปุ่มกลาง: ด่านต่อไป
+centre-for-challenges-84	CENTRE FOR CHALLENGES	ปุ่มกลาง: ความท้าทาย
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	ปุ่มกลาง: เลือกด่าน
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	ปุ่มกลาง: เล่นอีกครั้ง
+return-to-challenges-87	RETURN TO CHALLENGES	ย้อนกลับ: ความท้าทาย
+return-to-level-select-88	RETURN TO LEVEL SELECT	ย้อนกลับ: เลือกด่าน
+wrong-ipg-89	WRONG IPG	ไฟล์เกมผิดหรือเสียหาย
+no-ipg-found-90	NO IPG FOUND	ไม่พบไฟล์เกม
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	คัดลอกไฟล์เกมต้นฉบับของคุณ
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	ไปยังโฟลเดอร์นี้ในการ์ด SD:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	คัดลอกไฟล์เกมต้นฉบับของคุณ
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	ไปยังโฟลเดอร์นี้ในการ์ด SD:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	รายละเอียด: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	แล้วเริ่มเกมอีกครั้ง
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	ปุ่มกลาง: ออก

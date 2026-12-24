@@ -1,0 +1,101 @@
+# Svenska
+centre-continue-0	CENTRE: CONTINUE	Mitten: fortsätt
+audio-settings-1	AUDIO SETTINGS	Ljudinställningar
+music-on-2	MUSIC ON	Musik: På
+music-off-3	MUSIC OFF	Musik: Av
+music-volume-d-4	MUSIC VOLUME %d%%	Musik: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	Effekter: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	Hjul: välj   Föreg./Nästa: ändra
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	Mitten: På / Av   Tillbaka: spara
+adventure-8	ADVENTURE	Äventyr
+quick-play-9	QUICK PLAY	Snabbspel
+challenges-10	CHALLENGES	Utmaningar
+duel-11	DUEL	Duell
+options-12	OPTIONS	Alternativ
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	Mitten: välj   Tillbaka: avsluta
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	Mitten: välj
+resume-adventure-15	RESUME ADVENTURE	Fortsätt spelet
+grand-master-challenges-16	GRAND MASTER CHALLENGES	Utmaningar
+duel-s-17	DUEL - %s	Duell: %s
+duel-s-series-18	DUEL - %s SERIES	Duell: %s +
+normal-19	NORMAL	Normal
+hard-20	HARD	Svår
+master-21	MASTER	Mästare
+easy-22	EASY	Lätt
+local-two-player-23	LOCAL TWO PLAYER	Två spelare
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	Ta bort %d orange pinnar
+start-with-d-balls-25	START WITH %d BALLS	Kulor: %d
+score-d-points-26	SCORE %d POINTS	Mål: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	Mål: %d
+clear-all-pegs-28	CLEAR ALL PEGS	Ta bort alla pinnar
+d-level-29	%d LEVEL	Nivå: %d
+d-levels-30	%d LEVELS	Nivå: %d
+completed-31	COMPLETED	Avklarad
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	Inte tillgängligt än
+level-locked-33	LEVEL LOCKED	Låst
+centre-pick-level-34	CENTRE: PICK LEVEL	Mitten: välj
+centre-choose-master-35	CENTRE: CHOOSE MASTER	Mitten: välj
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	Hjul: välj
+duel-opponent-37	DUEL OPPONENT	Motståndare
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	Hjul: Lätt – Mästare / Två spelare
+prev-next-opponent-39	PREV / NEXT: OPPONENT	Föreg./Nästa: Motståndare
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	Mitten: starta
+choose-your-master-41	CHOOSE YOUR MASTER	Välj din mästare
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	Hjul: välj   Mitten: starta
+return-back-43	RETURN: BACK	Tillbaka
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	Välj en nivå
+duel-select-level-45	DUEL - SELECT LEVEL	Duell: Välj en nivå
+pego-adventure-46	PEGO - ADVENTURE	Pego: Äventyr
+stage-d-d-47	STAGE %d / %d	Etapp %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	Mästare
+lock-49	LOCK	Låst
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	Låst
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	Äventyr avklarat
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	Mitten: starta   Tillbaka: avsluta
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	Bästa resultat: %d  Vinster: %d/%d  Perfekt: %d
+play-music-on-54	PLAY: MUSIC ON	Musik: På
+play-music-off-55	PLAY: MUSIC OFF	Musik: Av
+s-balls-d-d-56	%s  BALLS %d / %d	%s  Kulor: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	Kulor: %d   Pinnar: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	Kulor: %d   Orange: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – Mål
+pyramid-d-60	PYRAMID %d	Pyramid: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: Redo
+fireball-ready-62	FIREBALL READY	Eldkula: Redo
+cpu-aiming-63	CPU AIMING	CPU siktar
+super-guide-64	SUPER GUIDE	Supersikte
+extra-ball-65	EXTRA BALL	Extrakula
+triple-score-66	TRIPLE SCORE	Trippla poäng
+magic-hat-67	MAGIC HAT	Trollhatt
+magic-power-68	MAGIC POWER	Trollkraft
+lucky-spin-69	LUCKY SPIN	Lyckohjul
+paused-70	PAUSED	Pausad
+duel-round-complete-71	DUEL ROUND COMPLETE	Runda avklarad
+round-complete-72	ROUND COMPLETE	Runda avklarad
+challenge-complete-73	CHALLENGE COMPLETE	Utmaning avklarad
+challenge-failed-74	CHALLENGE FAILED	Utmaning misslyckades
+draw-75	DRAW	Oavgjort
+cpu-wins-76	CPU WINS	CPU vinner
+adventure-complete-77	ADVENTURE COMPLETE	Äventyr avklarat
+out-of-balls-78	OUT OF BALLS	Slut på kulor
+player-1-wins-79	PLAYER 1 WINS	Spelare 1 vinner
+player-2-wins-80	PLAYER 2 WINS	Spelare 2 vinner
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	Mitten: fortsätt
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	Mitten: nästa runda
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	Mitten: nästa nivå
+centre-for-challenges-84	CENTRE FOR CHALLENGES	Mitten: Utmaningar
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	Mitten: Välj en nivå
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	Mitten: spela igen
+return-to-challenges-87	RETURN TO CHALLENGES	Tillbaka: Utmaningar
+return-to-level-select-88	RETURN TO LEVEL SELECT	Tillbaka: Välj en nivå
+wrong-ipg-89	WRONG IPG	Fel eller skadad spelfil
+no-ipg-found-90	NO IPG FOUND	Spelfilen hittades inte
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	Kopiera din ursprungliga spelfil
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	till den här mappen på SD-kortet:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	Kopiera din ursprungliga spelfil
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	till den här mappen på SD-kortet:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	Detaljer: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	Starta sedan spelet igen
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	Mitten: avsluta

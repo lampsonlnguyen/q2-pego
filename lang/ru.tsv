@@ -1,0 +1,101 @@
+# Русский
+centre-continue-0	CENTRE: CONTINUE	Центр: продолжить
+audio-settings-1	AUDIO SETTINGS	Настройки звука
+music-on-2	MUSIC ON	Музыка: Вкл.
+music-off-3	MUSIC OFF	Музыка: Выкл.
+music-volume-d-4	MUSIC VOLUME %d%%	Музыка: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	Эффекты: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	Колесо: выбор   Пред./След.: изменить
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	Центр: Вкл. / Выкл.   Назад: сохранить
+adventure-8	ADVENTURE	Приключение
+quick-play-9	QUICK PLAY	Быстрая игра
+challenges-10	CHALLENGES	Испытания
+duel-11	DUEL	Дуэль
+options-12	OPTIONS	Параметры
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	Центр: выбор   Назад: выйти
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	Центр: выбор
+resume-adventure-15	RESUME ADVENTURE	Продолжить игру
+grand-master-challenges-16	GRAND MASTER CHALLENGES	Испытания
+duel-s-17	DUEL - %s	Дуэль: %s
+duel-s-series-18	DUEL - %s SERIES	Дуэль: %s +
+normal-19	NORMAL	Обычно
+hard-20	HARD	Трудно
+master-21	MASTER	Мастер
+easy-22	EASY	Легко
+local-two-player-23	LOCAL TWO PLAYER	Два игрока
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	Уберите оранжевые: %d
+start-with-d-balls-25	START WITH %d BALLS	Шары: %d
+score-d-points-26	SCORE %d POINTS	Цель: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	Цель: %d
+clear-all-pegs-28	CLEAR ALL PEGS	Уберите все колышки
+d-level-29	%d LEVEL	Уровень: %d
+d-levels-30	%d LEVELS	Уровень: %d
+completed-31	COMPLETED	Пройдено
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	Пока недоступно
+level-locked-33	LEVEL LOCKED	Закрыто
+centre-pick-level-34	CENTRE: PICK LEVEL	Центр: выбор
+centre-choose-master-35	CENTRE: CHOOSE MASTER	Центр: выбор
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	Колесо: выбор
+duel-opponent-37	DUEL OPPONENT	Соперник
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	Колесо: Легко – Мастер / Два игрока
+prev-next-opponent-39	PREV / NEXT: OPPONENT	Пред./След.: Соперник
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	Центр: начать
+choose-your-master-41	CHOOSE YOUR MASTER	Выберите мастера
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	Колесо: выбор   Центр: начать
+return-back-43	RETURN: BACK	Назад
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	Выберите уровень
+duel-select-level-45	DUEL - SELECT LEVEL	Дуэль: Выберите уровень
+pego-adventure-46	PEGO - ADVENTURE	Pego: Приключение
+stage-d-d-47	STAGE %d / %d	Этап %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	Мастер
+lock-49	LOCK	Закрыто
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	Закрыто
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	Приключение пройдено
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	Центр: начать   Назад: выйти
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	Лучший счёт: %d  Победы: %d/%d  Идеально: %d
+play-music-on-54	PLAY: MUSIC ON	Музыка: Вкл.
+play-music-off-55	PLAY: MUSIC OFF	Музыка: Выкл.
+s-balls-d-d-56	%s  BALLS %d / %d	%s  Шары: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	Шары: %d   Колышки: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	Шары: %d   Оранжевые: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – Цель
+pyramid-d-60	PYRAMID %d	Пирамида: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: Готово
+fireball-ready-62	FIREBALL READY	Огненный шар: Готово
+cpu-aiming-63	CPU AIMING	ЦП целится
+super-guide-64	SUPER GUIDE	Суперприцел
+extra-ball-65	EXTRA BALL	Доп. шар
+triple-score-66	TRIPLE SCORE	Тройные очки
+magic-hat-67	MAGIC HAT	Волшебная шляпа
+magic-power-68	MAGIC POWER	Волшебная сила
+lucky-spin-69	LUCKY SPIN	Колесо удачи
+paused-70	PAUSED	Пауза
+duel-round-complete-71	DUEL ROUND COMPLETE	Раунд окончен
+round-complete-72	ROUND COMPLETE	Раунд окончен
+challenge-complete-73	CHALLENGE COMPLETE	Испытание пройдено
+challenge-failed-74	CHALLENGE FAILED	Испытание провалено
+draw-75	DRAW	Ничья
+cpu-wins-76	CPU WINS	ЦП победил
+adventure-complete-77	ADVENTURE COMPLETE	Приключение пройдено
+out-of-balls-78	OUT OF BALLS	Шары закончились
+player-1-wins-79	PLAYER 1 WINS	Игрок 1 победил
+player-2-wins-80	PLAYER 2 WINS	Игрок 2 победил
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	Центр: продолжить
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	Центр: следующий раунд
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	Центр: следующий уровень
+centre-for-challenges-84	CENTRE FOR CHALLENGES	Центр: Испытания
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	Центр: Выберите уровень
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	Центр: сыграть снова
+return-to-challenges-87	RETURN TO CHALLENGES	Назад: Испытания
+return-to-level-select-88	RETURN TO LEVEL SELECT	Назад: Выберите уровень
+wrong-ipg-89	WRONG IPG	Неверный или повреждённый файл игры
+no-ipg-found-90	NO IPG FOUND	Файл игры не найден
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	Скопируйте свой оригинальный файл игры
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	в эту папку на SD-карте:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	Скопируйте свой оригинальный файл игры
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	в эту папку на SD-карте:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	Подробности: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	Затем запустите игру снова
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	Центр: выйти

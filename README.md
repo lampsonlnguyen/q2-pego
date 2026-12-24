@@ -8,6 +8,10 @@ Build with `make check && make`, or obtain the build artifact from GitHub Action
 
 Wheel aims; Previous/Next fine-adjusts aim; Centre shoots; Play pauses; Return goes back to level selection. Progress and best score persist on the card. The next board unlocks on completion.
 
+## Languages
+
+Pego shows the language Q2 Pod is set to (System settings → Language), in 33 languages besides English. Level names, tips and challenge texts come from your own game file and stay in English. [lang/README.md](lang/README.md) says how to correct a translation.
+
 ## Implementation
 
 - Original 55-level catalog, backgrounds and stored peg layouts, read directly from the IPG.

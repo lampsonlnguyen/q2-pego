@@ -1,0 +1,101 @@
+# Português (Portugal)
+centre-continue-0	CENTRE: CONTINUE	Centro: continuar
+audio-settings-1	AUDIO SETTINGS	Definições de áudio
+music-on-2	MUSIC ON	Música: Ativado
+music-off-3	MUSIC OFF	Música: Desativado
+music-volume-d-4	MUSIC VOLUME %d%%	Música: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	Efeitos: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	Roda: escolher   Ant./Seg.: ajustar
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	Centro: Ativado / Desativado   Voltar: guardar
+adventure-8	ADVENTURE	Aventura
+quick-play-9	QUICK PLAY	Jogo rápido
+challenges-10	CHALLENGES	Desafios
+duel-11	DUEL	Duelo
+options-12	OPTIONS	Opções
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	Centro: escolher   Voltar: sair
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	Centro: escolher
+resume-adventure-15	RESUME ADVENTURE	Continuar jogo
+grand-master-challenges-16	GRAND MASTER CHALLENGES	Desafios
+duel-s-17	DUEL - %s	Duelo: %s
+duel-s-series-18	DUEL - %s SERIES	Duelo: %s +
+normal-19	NORMAL	Normal
+hard-20	HARD	Difícil
+master-21	MASTER	Mestre
+easy-22	EASY	Fácil
+local-two-player-23	LOCAL TWO PLAYER	Dois jogadores
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	Elimina %d pinos laranja
+start-with-d-balls-25	START WITH %d BALLS	Bolas: %d
+score-d-points-26	SCORE %d POINTS	Meta: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	Meta: %d
+clear-all-pegs-28	CLEAR ALL PEGS	Elimina todos os pinos
+d-level-29	%d LEVEL	Nível: %d
+d-levels-30	%d LEVELS	Nível: %d
+completed-31	COMPLETED	Concluído
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	Ainda não disponível
+level-locked-33	LEVEL LOCKED	Bloqueado
+centre-pick-level-34	CENTRE: PICK LEVEL	Centro: escolher
+centre-choose-master-35	CENTRE: CHOOSE MASTER	Centro: escolher
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	Roda: escolher
+duel-opponent-37	DUEL OPPONENT	Adversário
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	Roda: Fácil – Mestre / Dois jogadores
+prev-next-opponent-39	PREV / NEXT: OPPONENT	Ant./Seg.: Adversário
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	Centro: começar
+choose-your-master-41	CHOOSE YOUR MASTER	Escolhe o teu mestre
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	Roda: escolher   Centro: começar
+return-back-43	RETURN: BACK	Voltar
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	Escolhe um nível
+duel-select-level-45	DUEL - SELECT LEVEL	Duelo: Escolhe um nível
+pego-adventure-46	PEGO - ADVENTURE	Pego: Aventura
+stage-d-d-47	STAGE %d / %d	Etapa %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	Mestre
+lock-49	LOCK	Bloqueado
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	Bloqueado
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	Aventura concluída
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	Centro: começar   Voltar: sair
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	Melhor pontuação: %d  Vitórias: %d/%d  Perfeito: %d
+play-music-on-54	PLAY: MUSIC ON	Música: Ativado
+play-music-off-55	PLAY: MUSIC OFF	Música: Desativado
+s-balls-d-d-56	%s  BALLS %d / %d	%s  Bolas: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	Bolas: %d   Pinos: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	Bolas: %d   Laranja: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – Meta
+pyramid-d-60	PYRAMID %d	Pirâmide: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: Pronto
+fireball-ready-62	FIREBALL READY	Bola de fogo: Pronto
+cpu-aiming-63	CPU AIMING	O CPU aponta
+super-guide-64	SUPER GUIDE	Superguia
+extra-ball-65	EXTRA BALL	Bola extra
+triple-score-66	TRIPLE SCORE	Pontos triplos
+magic-hat-67	MAGIC HAT	Chapéu mágico
+magic-power-68	MAGIC POWER	Poder mágico
+lucky-spin-69	LUCKY SPIN	Giro da sorte
+paused-70	PAUSED	Em pausa
+duel-round-complete-71	DUEL ROUND COMPLETE	Ronda concluída
+round-complete-72	ROUND COMPLETE	Ronda concluída
+challenge-complete-73	CHALLENGE COMPLETE	Desafio concluído
+challenge-failed-74	CHALLENGE FAILED	Desafio falhado
+draw-75	DRAW	Empate
+cpu-wins-76	CPU WINS	O CPU ganha
+adventure-complete-77	ADVENTURE COMPLETE	Aventura concluída
+out-of-balls-78	OUT OF BALLS	Sem bolas
+player-1-wins-79	PLAYER 1 WINS	Jogador 1 vence
+player-2-wins-80	PLAYER 2 WINS	Jogador 2 vence
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	Centro: continuar
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	Centro: ronda seguinte
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	Centro: nível seguinte
+centre-for-challenges-84	CENTRE FOR CHALLENGES	Centro: Desafios
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	Centro: Escolhe um nível
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	Centro: jogar de novo
+return-to-challenges-87	RETURN TO CHALLENGES	Voltar: Desafios
+return-to-level-select-88	RETURN TO LEVEL SELECT	Voltar: Escolhe um nível
+wrong-ipg-89	WRONG IPG	Ficheiro do jogo errado ou danificado
+no-ipg-found-90	NO IPG FOUND	Ficheiro do jogo não encontrado
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	Copia o teu ficheiro original do jogo
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	para esta pasta no cartão SD:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	Copia o teu ficheiro original do jogo
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	para esta pasta no cartão SD:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	Detalhes: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	Depois abre o jogo de novo
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	Centro: sair

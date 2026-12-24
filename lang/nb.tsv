@@ -1,0 +1,101 @@
+# Norsk bokmål
+centre-continue-0	CENTRE: CONTINUE	Midten: fortsett
+audio-settings-1	AUDIO SETTINGS	Lydinnstillinger
+music-on-2	MUSIC ON	Musikk: På
+music-off-3	MUSIC OFF	Musikk: Av
+music-volume-d-4	MUSIC VOLUME %d%%	Musikk: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	Effekter: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	Hjul: velg   Forrige/Neste: juster
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	Midten: På / Av   Tilbake: lagre
+adventure-8	ADVENTURE	Eventyr
+quick-play-9	QUICK PLAY	Hurtigspill
+challenges-10	CHALLENGES	Utfordringer
+duel-11	DUEL	Duell
+options-12	OPTIONS	Alternativer
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	Midten: velg   Tilbake: avslutt
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	Midten: velg
+resume-adventure-15	RESUME ADVENTURE	Fortsett spillet
+grand-master-challenges-16	GRAND MASTER CHALLENGES	Utfordringer
+duel-s-17	DUEL - %s	Duell: %s
+duel-s-series-18	DUEL - %s SERIES	Duell: %s +
+normal-19	NORMAL	Normal
+hard-20	HARD	Vanskelig
+master-21	MASTER	Mester
+easy-22	EASY	Lett
+local-two-player-23	LOCAL TWO PLAYER	To spillere
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	Fjern %d oransje pinner
+start-with-d-balls-25	START WITH %d BALLS	Kuler: %d
+score-d-points-26	SCORE %d POINTS	Mål: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	Mål: %d
+clear-all-pegs-28	CLEAR ALL PEGS	Fjern alle pinner
+d-level-29	%d LEVEL	Nivå: %d
+d-levels-30	%d LEVELS	Nivå: %d
+completed-31	COMPLETED	Fullført
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	Ikke tilgjengelig ennå
+level-locked-33	LEVEL LOCKED	Låst
+centre-pick-level-34	CENTRE: PICK LEVEL	Midten: velg
+centre-choose-master-35	CENTRE: CHOOSE MASTER	Midten: velg
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	Hjul: velg
+duel-opponent-37	DUEL OPPONENT	Motstander
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	Hjul: Lett – Mester / To spillere
+prev-next-opponent-39	PREV / NEXT: OPPONENT	Forrige/Neste: Motstander
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	Midten: start
+choose-your-master-41	CHOOSE YOUR MASTER	Velg din mester
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	Hjul: velg   Midten: start
+return-back-43	RETURN: BACK	Tilbake
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	Velg et nivå
+duel-select-level-45	DUEL - SELECT LEVEL	Duell: Velg et nivå
+pego-adventure-46	PEGO - ADVENTURE	Pego: Eventyr
+stage-d-d-47	STAGE %d / %d	Etappe %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	Mester
+lock-49	LOCK	Låst
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	Låst
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	Eventyr fullført
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	Midten: start   Tilbake: avslutt
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	Beste resultat: %d  Seire: %d/%d  Perfekt: %d
+play-music-on-54	PLAY: MUSIC ON	Musikk: På
+play-music-off-55	PLAY: MUSIC OFF	Musikk: Av
+s-balls-d-d-56	%s  BALLS %d / %d	%s  Kuler: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	Kuler: %d   Pinner: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	Kuler: %d   Oransje: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – Mål
+pyramid-d-60	PYRAMID %d	Pyramide: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: Klar
+fireball-ready-62	FIREBALL READY	Ildkule: Klar
+cpu-aiming-63	CPU AIMING	CPU sikter
+super-guide-64	SUPER GUIDE	Supersikte
+extra-ball-65	EXTRA BALL	Ekstrakule
+triple-score-66	TRIPLE SCORE	Trippel poengsum
+magic-hat-67	MAGIC HAT	Tryllehatt
+magic-power-68	MAGIC POWER	Tryllekraft
+lucky-spin-69	LUCKY SPIN	Lykkehjul
+paused-70	PAUSED	Pause
+duel-round-complete-71	DUEL ROUND COMPLETE	Runde fullført
+round-complete-72	ROUND COMPLETE	Runde fullført
+challenge-complete-73	CHALLENGE COMPLETE	Utfordring fullført
+challenge-failed-74	CHALLENGE FAILED	Utfordring mislyktes
+draw-75	DRAW	Uavgjort
+cpu-wins-76	CPU WINS	CPU vinner
+adventure-complete-77	ADVENTURE COMPLETE	Eventyr fullført
+out-of-balls-78	OUT OF BALLS	Tom for kuler
+player-1-wins-79	PLAYER 1 WINS	Spiller 1 vinner
+player-2-wins-80	PLAYER 2 WINS	Spiller 2 vinner
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	Midten: fortsett
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	Midten: neste runde
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	Midten: neste nivå
+centre-for-challenges-84	CENTRE FOR CHALLENGES	Midten: Utfordringer
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	Midten: Velg et nivå
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	Midten: spill igjen
+return-to-challenges-87	RETURN TO CHALLENGES	Tilbake: Utfordringer
+return-to-level-select-88	RETURN TO LEVEL SELECT	Tilbake: Velg et nivå
+wrong-ipg-89	WRONG IPG	Feil eller skadet spillfil
+no-ipg-found-90	NO IPG FOUND	Fant ikke spillfilen
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	Kopier den originale spillfilen din
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	til denne mappen på SD-kortet:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	Kopier den originale spillfilen din
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	til denne mappen på SD-kortet:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	Detaljer: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	Start så spillet på nytt
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	Midten: avslutt

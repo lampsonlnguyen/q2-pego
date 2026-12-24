@@ -24,8 +24,8 @@ jobs:
             build/validate-test
             build/bench-test
             build/smoke-test
-  publish-1-0-3:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Q2-Pego 1.0.5'
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Q2-Pego 1.1.0'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -45,11 +45,11 @@ jobs:
           unzip -t q2-pego.zip
           unzip -Z1 q2-pego.zip | grep -Fx '.pego/q2-pego'
           unzip -Z1 q2-pego.zip | grep -Fx '.pego/q2app'
+          test "$(unzip -Z1 q2-pego.zip | grep -c '^.pego/lang/.*q2l$')" = 34
           sha256sum q2-pego.zip > q2-pego.zip.sha256
           cat > /tmp/pego-notes.md <<'NOTES'
-          ## Changes in 1.0.5
-          - Safer saves: progress, records and settings are written out to the card before they replace the old file, so a power cut should no longer leave an empty save.
-          - Includes 1.0.4: works from either app folder.
+          ## Changes in 1.1.0
+          - Languages: Pego shows the language Q2 Pod is set to, in 33 languages besides English: menus, scores, messages and error screens. Level names, tips and challenge texts come from your own game file and stay in English. The translations have not been checked by native speakers of every language; lang/README.md says how to correct one.
 
           ## Installation
           Extract q2-pego.zip over your SD card installation. Keep your own Peggle IPG and saved games in the app folder (.pego/, or .q2/apps/pego/ once Q2 Pod has moved it).
@@ -57,4 +57,4 @@ jobs:
           ## Validation
           Host regression tests (including stuck-ball, tunnelling, wedge and pixel-identical draw checks) and native MIPS compilation are required before publication. On-device frame rate remains to be verified; pego.log reports draw time per frame. Raw wheel events lack explicit lift information, so idle detection approximates lift. All original game resources remain user-supplied.
           NOTES
-          gh release create v1.0.5 q2-pego.zip q2-pego.zip.sha256 --target "$GITHUB_SHA" --title "Q2-Pego 1.0.5" --latest --notes-file /tmp/pego-notes.md
+          gh release create v1.1.0 q2-pego.zip q2-pego.zip.sha256 --target "$GITHUB_SHA" --title "Q2-Pego 1.1.0" --latest --notes-file /tmp/pego-notes.md

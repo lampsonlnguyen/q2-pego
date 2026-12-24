@@ -1,0 +1,101 @@
+# Bosanski
+centre-continue-0	CENTRE: CONTINUE	Sredina: nastavi
+audio-settings-1	AUDIO SETTINGS	Postavke zvuka
+music-on-2	MUSIC ON	Muzika: Uklj.
+music-off-3	MUSIC OFF	Muzika: Isklj.
+music-volume-d-4	MUSIC VOLUME %d%%	Muzika: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	Efekti: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	Točkić: izbor   Preth./Sljed.: podesi
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	Sredina: Uklj. / Isklj.   Nazad: sačuvaj
+adventure-8	ADVENTURE	Avantura
+quick-play-9	QUICK PLAY	Brza igra
+challenges-10	CHALLENGES	Izazovi
+duel-11	DUEL	Dvoboj
+options-12	OPTIONS	Opcije
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	Sredina: izbor   Nazad: izlaz
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	Sredina: izbor
+resume-adventure-15	RESUME ADVENTURE	Nastavi igru
+grand-master-challenges-16	GRAND MASTER CHALLENGES	Izazovi
+duel-s-17	DUEL - %s	Dvoboj: %s
+duel-s-series-18	DUEL - %s SERIES	Dvoboj: %s +
+normal-19	NORMAL	Normalno
+hard-20	HARD	Teško
+master-21	MASTER	Majstor
+easy-22	EASY	Lako
+local-two-player-23	LOCAL TWO PLAYER	Dva igrača
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	Ukloni narandžaste: %d
+start-with-d-balls-25	START WITH %d BALLS	Kugle: %d
+score-d-points-26	SCORE %d POINTS	Cilj: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	Cilj: %d
+clear-all-pegs-28	CLEAR ALL PEGS	Ukloni sve klinove
+d-level-29	%d LEVEL	Nivo: %d
+d-levels-30	%d LEVELS	Nivo: %d
+completed-31	COMPLETED	Završeno
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	Još nije dostupno
+level-locked-33	LEVEL LOCKED	Zaključano
+centre-pick-level-34	CENTRE: PICK LEVEL	Sredina: izbor
+centre-choose-master-35	CENTRE: CHOOSE MASTER	Sredina: izbor
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	Točkić: izbor
+duel-opponent-37	DUEL OPPONENT	Protivnik
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	Točkić: Lako – Majstor / Dva igrača
+prev-next-opponent-39	PREV / NEXT: OPPONENT	Preth./Sljed.: Protivnik
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	Sredina: počni
+choose-your-master-41	CHOOSE YOUR MASTER	Izaberi majstora
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	Točkić: izbor   Sredina: počni
+return-back-43	RETURN: BACK	Nazad
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	Izaberi nivo
+duel-select-level-45	DUEL - SELECT LEVEL	Dvoboj: Izaberi nivo
+pego-adventure-46	PEGO - ADVENTURE	Pego: Avantura
+stage-d-d-47	STAGE %d / %d	Etapa %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	Majstor
+lock-49	LOCK	Zaključano
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	Zaključano
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	Avantura završena
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	Sredina: počni   Nazad: izlaz
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	Najbolji rezultat: %d  Pobjede: %d/%d  Savršeno: %d
+play-music-on-54	PLAY: MUSIC ON	Muzika: Uklj.
+play-music-off-55	PLAY: MUSIC OFF	Muzika: Isklj.
+s-balls-d-d-56	%s  BALLS %d / %d	%s  Kugle: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	Kugle: %d   Klinovi: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	Kugle: %d   Narandžasti: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – Cilj
+pyramid-d-60	PYRAMID %d	Piramida: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: Spremno
+fireball-ready-62	FIREBALL READY	Vatrena kugla: Spremno
+cpu-aiming-63	CPU AIMING	CPU cilja
+super-guide-64	SUPER GUIDE	Super vodič
+extra-ball-65	EXTRA BALL	Dodatna kugla
+triple-score-66	TRIPLE SCORE	Trostruki rezultat
+magic-hat-67	MAGIC HAT	Čarobni šešir
+magic-power-68	MAGIC POWER	Čarobna moć
+lucky-spin-69	LUCKY SPIN	Sretni točak
+paused-70	PAUSED	Pauzirano
+duel-round-complete-71	DUEL ROUND COMPLETE	Runda završena
+round-complete-72	ROUND COMPLETE	Runda završena
+challenge-complete-73	CHALLENGE COMPLETE	Izazov završen
+challenge-failed-74	CHALLENGE FAILED	Izazov nije uspio
+draw-75	DRAW	Neriješeno
+cpu-wins-76	CPU WINS	CPU pobjeđuje
+adventure-complete-77	ADVENTURE COMPLETE	Avantura završena
+out-of-balls-78	OUT OF BALLS	Nema više kugli
+player-1-wins-79	PLAYER 1 WINS	Igrač 1 pobjeđuje
+player-2-wins-80	PLAYER 2 WINS	Igrač 2 pobjeđuje
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	Sredina: nastavi
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	Sredina: sljedeća runda
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	Sredina: sljedeći nivo
+centre-for-challenges-84	CENTRE FOR CHALLENGES	Sredina: Izazovi
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	Sredina: Izaberi nivo
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	Sredina: igraj ponovo
+return-to-challenges-87	RETURN TO CHALLENGES	Nazad: Izazovi
+return-to-level-select-88	RETURN TO LEVEL SELECT	Nazad: Izaberi nivo
+wrong-ipg-89	WRONG IPG	Pogrešna ili oštećena datoteka igre
+no-ipg-found-90	NO IPG FOUND	Datoteka igre nije nađena
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	Kopiraj svoju originalnu datoteku igre
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	u ovu fasciklu na SD kartici:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	Kopiraj svoju originalnu datoteku igre
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	u ovu fasciklu na SD kartici:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	Detalji: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	Zatim ponovo pokreni igru
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	Sredina: izlaz

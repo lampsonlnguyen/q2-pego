@@ -1,0 +1,101 @@
+# Magyar
+centre-continue-0	CENTRE: CONTINUE	Közép: folytatás
+audio-settings-1	AUDIO SETTINGS	Hangbeállítások
+music-on-2	MUSIC ON	Zene: Be
+music-off-3	MUSIC OFF	Zene: Ki
+music-volume-d-4	MUSIC VOLUME %d%%	Zene: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	Effektek: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	Kerék: választás   Előző/Köv.: állítás
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	Közép: Be / Ki   Vissza: mentés
+adventure-8	ADVENTURE	Kaland
+quick-play-9	QUICK PLAY	Gyors játék
+challenges-10	CHALLENGES	Kihívások
+duel-11	DUEL	Párbaj
+options-12	OPTIONS	Beállítások
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	Közép: választás   Vissza: kilépés
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	Közép: választás
+resume-adventure-15	RESUME ADVENTURE	Játék folytatása
+grand-master-challenges-16	GRAND MASTER CHALLENGES	Kihívások
+duel-s-17	DUEL - %s	Párbaj: %s
+duel-s-series-18	DUEL - %s SERIES	Párbaj: %s +
+normal-19	NORMAL	Normál
+hard-20	HARD	Nehéz
+master-21	MASTER	Mester
+easy-22	EASY	Könnyű
+local-two-player-23	LOCAL TWO PLAYER	Két játékos
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	Tüntess el %d narancs szöget
+start-with-d-balls-25	START WITH %d BALLS	Golyók: %d
+score-d-points-26	SCORE %d POINTS	Cél: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	Cél: %d
+clear-all-pegs-28	CLEAR ALL PEGS	Tüntess el minden szöget
+d-level-29	%d LEVEL	Szint: %d
+d-levels-30	%d LEVELS	Szint: %d
+completed-31	COMPLETED	Teljesítve
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	Még nem elérhető
+level-locked-33	LEVEL LOCKED	Zárolva
+centre-pick-level-34	CENTRE: PICK LEVEL	Közép: választás
+centre-choose-master-35	CENTRE: CHOOSE MASTER	Közép: választás
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	Kerék: választás
+duel-opponent-37	DUEL OPPONENT	Ellenfél
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	Kerék: Könnyű – Mester / Két játékos
+prev-next-opponent-39	PREV / NEXT: OPPONENT	Előző/Köv.: Ellenfél
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	Közép: indítás
+choose-your-master-41	CHOOSE YOUR MASTER	Válassz mestert
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	Kerék: választás   Közép: indítás
+return-back-43	RETURN: BACK	Vissza
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	Válassz szintet
+duel-select-level-45	DUEL - SELECT LEVEL	Párbaj: Válassz szintet
+pego-adventure-46	PEGO - ADVENTURE	Pego: Kaland
+stage-d-d-47	STAGE %d / %d	Szakasz %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	Mester
+lock-49	LOCK	Zárolva
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	Zárolva
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	Kaland teljesítve
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	Közép: indítás   Vissza: kilépés
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	Legjobb eredmény: %d  Győzelmek: %d/%d  Tökéletes: %d
+play-music-on-54	PLAY: MUSIC ON	Zene: Be
+play-music-off-55	PLAY: MUSIC OFF	Zene: Ki
+s-balls-d-d-56	%s  BALLS %d / %d	%s  Golyók: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	Golyók: %d   Szögek: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	Golyók: %d   Narancs: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – Cél
+pyramid-d-60	PYRAMID %d	Piramis: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: Kész
+fireball-ready-62	FIREBALL READY	Tűzgolyó: Kész
+cpu-aiming-63	CPU AIMING	A CPU céloz
+super-guide-64	SUPER GUIDE	Szuper célzó
+extra-ball-65	EXTRA BALL	Extra golyó
+triple-score-66	TRIPLE SCORE	Tripla pont
+magic-hat-67	MAGIC HAT	Varázskalap
+magic-power-68	MAGIC POWER	Varázserő
+lucky-spin-69	LUCKY SPIN	Szerencsekerék
+paused-70	PAUSED	Szünet
+duel-round-complete-71	DUEL ROUND COMPLETE	Kör vége
+round-complete-72	ROUND COMPLETE	Kör vége
+challenge-complete-73	CHALLENGE COMPLETE	Kihívás teljesítve
+challenge-failed-74	CHALLENGE FAILED	Kihívás elbukva
+draw-75	DRAW	Döntetlen
+cpu-wins-76	CPU WINS	A CPU nyert
+adventure-complete-77	ADVENTURE COMPLETE	Kaland teljesítve
+out-of-balls-78	OUT OF BALLS	Elfogytak a golyók
+player-1-wins-79	PLAYER 1 WINS	A(z) 1. játékos nyert
+player-2-wins-80	PLAYER 2 WINS	A(z) 2. játékos nyert
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	Közép: folytatás
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	Közép: következő kör
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	Közép: következő szint
+centre-for-challenges-84	CENTRE FOR CHALLENGES	Közép: Kihívások
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	Közép: Válassz szintet
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	Közép: új játék
+return-to-challenges-87	RETURN TO CHALLENGES	Vissza: Kihívások
+return-to-level-select-88	RETURN TO LEVEL SELECT	Vissza: Válassz szintet
+wrong-ipg-89	WRONG IPG	Hibás vagy sérült játékfájl
+no-ipg-found-90	NO IPG FOUND	A játékfájl nem található
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	Másold az eredeti játékfájlodat
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	az SD-kártya e mappájába:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	Másold az eredeti játékfájlodat
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	az SD-kártya e mappájába:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	Részletek: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	Aztán indítsd újra a játékot
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	Közép: kilépés

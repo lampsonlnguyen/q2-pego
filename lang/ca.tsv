@@ -1,0 +1,101 @@
+# Català
+centre-continue-0	CENTRE: CONTINUE	Centre: continua
+audio-settings-1	AUDIO SETTINGS	Ajustos d'àudio
+music-on-2	MUSIC ON	Música: Activat
+music-off-3	MUSIC OFF	Música: Desactivat
+music-volume-d-4	MUSIC VOLUME %d%%	Música: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	Efectes: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	Roda: tria   Ant./Seg.: ajusta
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	Centre: Activat / Desactivat   Retorn: desa
+adventure-8	ADVENTURE	Aventura
+quick-play-9	QUICK PLAY	Partida ràpida
+challenges-10	CHALLENGES	Reptes
+duel-11	DUEL	Duel
+options-12	OPTIONS	Opcions
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	Centre: tria   Retorn: surt
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	Centre: tria
+resume-adventure-15	RESUME ADVENTURE	Continua la partida
+grand-master-challenges-16	GRAND MASTER CHALLENGES	Reptes
+duel-s-17	DUEL - %s	Duel: %s
+duel-s-series-18	DUEL - %s SERIES	Duel: %s +
+normal-19	NORMAL	Normal
+hard-20	HARD	Difícil
+master-21	MASTER	Mestre
+easy-22	EASY	Fàcil
+local-two-player-23	LOCAL TWO PLAYER	Dos jugadors
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	Elimina %d clavilles taronja
+start-with-d-balls-25	START WITH %d BALLS	Boles: %d
+score-d-points-26	SCORE %d POINTS	Objectiu: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	Objectiu: %d
+clear-all-pegs-28	CLEAR ALL PEGS	Elimina totes les clavilles
+d-level-29	%d LEVEL	Nivell: %d
+d-levels-30	%d LEVELS	Nivell: %d
+completed-31	COMPLETED	Completat
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	Encara no disponible
+level-locked-33	LEVEL LOCKED	Bloquejat
+centre-pick-level-34	CENTRE: PICK LEVEL	Centre: tria
+centre-choose-master-35	CENTRE: CHOOSE MASTER	Centre: tria
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	Roda: tria
+duel-opponent-37	DUEL OPPONENT	Rival
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	Roda: Fàcil – Mestre / Dos jugadors
+prev-next-opponent-39	PREV / NEXT: OPPONENT	Ant./Seg.: Rival
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	Centre: comença
+choose-your-master-41	CHOOSE YOUR MASTER	Tria el teu mestre
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	Roda: tria   Centre: comença
+return-back-43	RETURN: BACK	Retorn
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	Tria un nivell
+duel-select-level-45	DUEL - SELECT LEVEL	Duel: Tria un nivell
+pego-adventure-46	PEGO - ADVENTURE	Pego: Aventura
+stage-d-d-47	STAGE %d / %d	Etapa %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	Mestre
+lock-49	LOCK	Bloquejat
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	Bloquejat
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	Aventura completada
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	Centre: comença   Retorn: surt
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	Millor puntuació: %d  Victòries: %d/%d  Perfecte: %d
+play-music-on-54	PLAY: MUSIC ON	Música: Activat
+play-music-off-55	PLAY: MUSIC OFF	Música: Desactivat
+s-balls-d-d-56	%s  BALLS %d / %d	%s  Boles: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	Boles: %d   Clavilles: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	Boles: %d   Taronja: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – Objectiu
+pyramid-d-60	PYRAMID %d	Piràmide: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: A punt
+fireball-ready-62	FIREBALL READY	Bola de foc: A punt
+cpu-aiming-63	CPU AIMING	La CPU apunta
+super-guide-64	SUPER GUIDE	Superguia
+extra-ball-65	EXTRA BALL	Bola extra
+triple-score-66	TRIPLE SCORE	Puntuació triple
+magic-hat-67	MAGIC HAT	Barret màgic
+magic-power-68	MAGIC POWER	Poder màgic
+lucky-spin-69	LUCKY SPIN	Gir de la sort
+paused-70	PAUSED	En pausa
+duel-round-complete-71	DUEL ROUND COMPLETE	Ronda completada
+round-complete-72	ROUND COMPLETE	Ronda completada
+challenge-complete-73	CHALLENGE COMPLETE	Repte completat
+challenge-failed-74	CHALLENGE FAILED	Repte fallit
+draw-75	DRAW	Empat
+cpu-wins-76	CPU WINS	Guanya la CPU
+adventure-complete-77	ADVENTURE COMPLETE	Aventura completada
+out-of-balls-78	OUT OF BALLS	Sense boles
+player-1-wins-79	PLAYER 1 WINS	Guanya el jugador 1
+player-2-wins-80	PLAYER 2 WINS	Guanya el jugador 2
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	Centre: continua
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	Centre: ronda següent
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	Centre: nivell següent
+centre-for-challenges-84	CENTRE FOR CHALLENGES	Centre: Reptes
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	Centre: Tria un nivell
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	Centre: torna a jugar
+return-to-challenges-87	RETURN TO CHALLENGES	Retorn: Reptes
+return-to-level-select-88	RETURN TO LEVEL SELECT	Retorn: Tria un nivell
+wrong-ipg-89	WRONG IPG	Fitxer del joc incorrecte o malmès
+no-ipg-found-90	NO IPG FOUND	No s’ha trobat el fitxer del joc
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	Copia el teu fitxer original del joc
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	a aquesta carpeta de la targeta SD:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	Copia el teu fitxer original del joc
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	a aquesta carpeta de la targeta SD:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	Detalls: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	Després torna a iniciar el joc
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	Centre: surt

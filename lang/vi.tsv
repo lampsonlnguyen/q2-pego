@@ -1,0 +1,101 @@
+# Tiếng Việt
+centre-continue-0	CENTRE: CONTINUE	Nút giữa: chơi tiếp
+audio-settings-1	AUDIO SETTINGS	Cài đặt âm thanh
+music-on-2	MUSIC ON	Nhạc: Bật
+music-off-3	MUSIC OFF	Nhạc: Tắt
+music-volume-d-4	MUSIC VOLUME %d%%	Nhạc: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	Hiệu ứng: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	Vòng xoay: chọn   Trước/Tiếp: chỉnh
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	Nút giữa: Bật / Tắt   Quay lại: lưu
+adventure-8	ADVENTURE	Phiêu lưu
+quick-play-9	QUICK PLAY	Chơi nhanh
+challenges-10	CHALLENGES	Thử thách
+duel-11	DUEL	Đấu tay đôi
+options-12	OPTIONS	Tùy chọn
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	Nút giữa: chọn   Quay lại: thoát
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	Nút giữa: chọn
+resume-adventure-15	RESUME ADVENTURE	Chơi tiếp
+grand-master-challenges-16	GRAND MASTER CHALLENGES	Thử thách
+duel-s-17	DUEL - %s	Đấu tay đôi: %s
+duel-s-series-18	DUEL - %s SERIES	Đấu tay đôi: %s +
+normal-19	NORMAL	Thường
+hard-20	HARD	Khó
+master-21	MASTER	Bậc thầy
+easy-22	EASY	Dễ
+local-two-player-23	LOCAL TWO PLAYER	Hai người chơi
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	Dọn %d chốt cam
+start-with-d-balls-25	START WITH %d BALLS	Bi: %d
+score-d-points-26	SCORE %d POINTS	Mục tiêu: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	Mục tiêu: %d
+clear-all-pegs-28	CLEAR ALL PEGS	Dọn hết các chốt
+d-level-29	%d LEVEL	Màn: %d
+d-levels-30	%d LEVELS	Màn: %d
+completed-31	COMPLETED	Đã qua
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	Chưa có
+level-locked-33	LEVEL LOCKED	Đã khóa
+centre-pick-level-34	CENTRE: PICK LEVEL	Nút giữa: chọn
+centre-choose-master-35	CENTRE: CHOOSE MASTER	Nút giữa: chọn
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	Vòng xoay: chọn
+duel-opponent-37	DUEL OPPONENT	Đối thủ
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	Vòng xoay: Dễ – Bậc thầy / Hai người chơi
+prev-next-opponent-39	PREV / NEXT: OPPONENT	Trước/Tiếp: Đối thủ
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	Nút giữa: bắt đầu
+choose-your-master-41	CHOOSE YOUR MASTER	Chọn bậc thầy của bạn
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	Vòng xoay: chọn   Nút giữa: bắt đầu
+return-back-43	RETURN: BACK	Quay lại
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	Chọn màn
+duel-select-level-45	DUEL - SELECT LEVEL	Đấu tay đôi: Chọn màn
+pego-adventure-46	PEGO - ADVENTURE	Pego: Phiêu lưu
+stage-d-d-47	STAGE %d / %d	Chặng %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	Bậc thầy
+lock-49	LOCK	Đã khóa
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	Đã khóa
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	Xong phiêu lưu
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	Nút giữa: bắt đầu   Quay lại: thoát
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	Điểm cao nhất: %d  Thắng: %d/%d  Hoàn hảo: %d
+play-music-on-54	PLAY: MUSIC ON	Nhạc: Bật
+play-music-off-55	PLAY: MUSIC OFF	Nhạc: Tắt
+s-balls-d-d-56	%s  BALLS %d / %d	%s  Bi: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	Bi: %d   Chốt: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	Bi: %d   Cam: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – Mục tiêu
+pyramid-d-60	PYRAMID %d	Kim tự tháp: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: Sẵn sàng
+fireball-ready-62	FIREBALL READY	Bi lửa: Sẵn sàng
+cpu-aiming-63	CPU AIMING	CPU đang ngắm
+super-guide-64	SUPER GUIDE	Siêu dẫn hướng
+extra-ball-65	EXTRA BALL	Thêm bi
+triple-score-66	TRIPLE SCORE	Điểm gấp ba
+magic-hat-67	MAGIC HAT	Mũ phép
+magic-power-68	MAGIC POWER	Phép thuật
+lucky-spin-69	LUCKY SPIN	Vòng quay may mắn
+paused-70	PAUSED	Đã tạm dừng
+duel-round-complete-71	DUEL ROUND COMPLETE	Xong vòng
+round-complete-72	ROUND COMPLETE	Xong vòng
+challenge-complete-73	CHALLENGE COMPLETE	Qua thử thách
+challenge-failed-74	CHALLENGE FAILED	Thử thách thất bại
+draw-75	DRAW	Hòa
+cpu-wins-76	CPU WINS	CPU thắng
+adventure-complete-77	ADVENTURE COMPLETE	Xong phiêu lưu
+out-of-balls-78	OUT OF BALLS	Hết bi
+player-1-wins-79	PLAYER 1 WINS	Người chơi 1 thắng
+player-2-wins-80	PLAYER 2 WINS	Người chơi 2 thắng
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	Nút giữa: chơi tiếp
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	Nút giữa: vòng tiếp theo
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	Nút giữa: màn tiếp theo
+centre-for-challenges-84	CENTRE FOR CHALLENGES	Nút giữa: Thử thách
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	Nút giữa: Chọn màn
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	Nút giữa: chơi lại
+return-to-challenges-87	RETURN TO CHALLENGES	Quay lại: Thử thách
+return-to-level-select-88	RETURN TO LEVEL SELECT	Quay lại: Chọn màn
+wrong-ipg-89	WRONG IPG	Tệp trò chơi sai hoặc bị hỏng
+no-ipg-found-90	NO IPG FOUND	Không tìm thấy tệp trò chơi
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	Chép tệp trò chơi gốc của bạn
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	vào thư mục này trên thẻ SD:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	Chép tệp trò chơi gốc của bạn
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	vào thư mục này trên thẻ SD:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	Chi tiết: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	Rồi mở lại trò chơi
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	Nút giữa: thoát

@@ -1,0 +1,101 @@
+# Čeština
+centre-continue-0	CENTRE: CONTINUE	Střed: pokračovat
+audio-settings-1	AUDIO SETTINGS	Nastavení zvuku
+music-on-2	MUSIC ON	Hudba: Zap.
+music-off-3	MUSIC OFF	Hudba: Vyp.
+music-volume-d-4	MUSIC VOLUME %d%%	Hudba: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	Efekty: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	Kolečko: výběr   Předch./Další: upravit
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	Střed: Zap. / Vyp.   Zpět: uložit
+adventure-8	ADVENTURE	Dobrodružství
+quick-play-9	QUICK PLAY	Rychlá hra
+challenges-10	CHALLENGES	Výzvy
+duel-11	DUEL	Souboj
+options-12	OPTIONS	Možnosti
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	Střed: výběr   Zpět: konec
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	Střed: výběr
+resume-adventure-15	RESUME ADVENTURE	Pokračovat ve hře
+grand-master-challenges-16	GRAND MASTER CHALLENGES	Výzvy
+duel-s-17	DUEL - %s	Souboj: %s
+duel-s-series-18	DUEL - %s SERIES	Souboj: %s +
+normal-19	NORMAL	Normální
+hard-20	HARD	Těžká
+master-21	MASTER	Mistr
+easy-22	EASY	Snadná
+local-two-player-23	LOCAL TWO PLAYER	Dva hráči
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	Odstraň oranžové kolíky: %d
+start-with-d-balls-25	START WITH %d BALLS	Koule: %d
+score-d-points-26	SCORE %d POINTS	Cíl: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	Cíl: %d
+clear-all-pegs-28	CLEAR ALL PEGS	Odstraň všechny kolíky
+d-level-29	%d LEVEL	Úroveň: %d
+d-levels-30	%d LEVELS	Úroveň: %d
+completed-31	COMPLETED	Dokončeno
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	Zatím nedostupné
+level-locked-33	LEVEL LOCKED	Zamčeno
+centre-pick-level-34	CENTRE: PICK LEVEL	Střed: výběr
+centre-choose-master-35	CENTRE: CHOOSE MASTER	Střed: výběr
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	Kolečko: výběr
+duel-opponent-37	DUEL OPPONENT	Soupeř
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	Kolečko: Snadná – Mistr / Dva hráči
+prev-next-opponent-39	PREV / NEXT: OPPONENT	Předch./Další: Soupeř
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	Střed: začít
+choose-your-master-41	CHOOSE YOUR MASTER	Vyber si mistra
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	Kolečko: výběr   Střed: začít
+return-back-43	RETURN: BACK	Zpět
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	Vyber úroveň
+duel-select-level-45	DUEL - SELECT LEVEL	Souboj: Vyber úroveň
+pego-adventure-46	PEGO - ADVENTURE	Pego: Dobrodružství
+stage-d-d-47	STAGE %d / %d	Etapa %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	Mistr
+lock-49	LOCK	Zamčeno
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	Zamčeno
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	Dobrodružství dokončeno
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	Střed: začít   Zpět: konec
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	Nejlepší skóre: %d  Výhry: %d/%d  Perfektní: %d
+play-music-on-54	PLAY: MUSIC ON	Hudba: Zap.
+play-music-off-55	PLAY: MUSIC OFF	Hudba: Vyp.
+s-balls-d-d-56	%s  BALLS %d / %d	%s  Koule: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	Koule: %d   Kolíky: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	Koule: %d   Oranžové: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – Cíl
+pyramid-d-60	PYRAMID %d	Pyramida: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: Připraveno
+fireball-ready-62	FIREBALL READY	Ohnivá koule: Připraveno
+cpu-aiming-63	CPU AIMING	CPU míří
+super-guide-64	SUPER GUIDE	Super zaměření
+extra-ball-65	EXTRA BALL	Koule navíc
+triple-score-66	TRIPLE SCORE	Trojnásobné skóre
+magic-hat-67	MAGIC HAT	Kouzelný klobouk
+magic-power-68	MAGIC POWER	Kouzelná moc
+lucky-spin-69	LUCKY SPIN	Kolo štěstí
+paused-70	PAUSED	Pozastaveno
+duel-round-complete-71	DUEL ROUND COMPLETE	Kolo dokončeno
+round-complete-72	ROUND COMPLETE	Kolo dokončeno
+challenge-complete-73	CHALLENGE COMPLETE	Výzva splněna
+challenge-failed-74	CHALLENGE FAILED	Výzva nesplněna
+draw-75	DRAW	Remíza
+cpu-wins-76	CPU WINS	Vyhrál CPU
+adventure-complete-77	ADVENTURE COMPLETE	Dobrodružství dokončeno
+out-of-balls-78	OUT OF BALLS	Došly koule
+player-1-wins-79	PLAYER 1 WINS	Vyhrává hráč 1
+player-2-wins-80	PLAYER 2 WINS	Vyhrává hráč 2
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	Střed: pokračovat
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	Střed: další kolo
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	Střed: další úroveň
+centre-for-challenges-84	CENTRE FOR CHALLENGES	Střed: Výzvy
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	Střed: Vyber úroveň
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	Střed: hrát znovu
+return-to-challenges-87	RETURN TO CHALLENGES	Zpět: Výzvy
+return-to-level-select-88	RETURN TO LEVEL SELECT	Zpět: Vyber úroveň
+wrong-ipg-89	WRONG IPG	Špatný nebo poškozený soubor hry
+no-ipg-found-90	NO IPG FOUND	Soubor hry nenalezen
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	Zkopíruj svůj původní soubor hry
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	do této složky na SD kartě:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	Zkopíruj svůj původní soubor hry
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	do této složky na SD kartě:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	Podrobnosti: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	Pak hru spusť znovu
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	Střed: konec

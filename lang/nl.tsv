@@ -1,0 +1,101 @@
+# Nederlands
+centre-continue-0	CENTRE: CONTINUE	Midden: verder
+audio-settings-1	AUDIO SETTINGS	Audio-instellingen
+music-on-2	MUSIC ON	Muziek: Aan
+music-off-3	MUSIC OFF	Muziek: Uit
+music-volume-d-4	MUSIC VOLUME %d%%	Muziek: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	Effecten: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	Wiel: kies   Vorige/Volg.: aanpassen
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	Midden: Aan / Uit   Terug: opslaan
+adventure-8	ADVENTURE	Avontuur
+quick-play-9	QUICK PLAY	Snel spel
+challenges-10	CHALLENGES	Uitdagingen
+duel-11	DUEL	Duel
+options-12	OPTIONS	Opties
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	Midden: kies   Terug: stoppen
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	Midden: kies
+resume-adventure-15	RESUME ADVENTURE	Doorgaan met spel
+grand-master-challenges-16	GRAND MASTER CHALLENGES	Uitdagingen
+duel-s-17	DUEL - %s	Duel: %s
+duel-s-series-18	DUEL - %s SERIES	Duel: %s +
+normal-19	NORMAL	Normaal
+hard-20	HARD	Moeilijk
+master-21	MASTER	Meester
+easy-22	EASY	Makkelijk
+local-two-player-23	LOCAL TWO PLAYER	Twee spelers
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	Ruim %d oranje pinnen op
+start-with-d-balls-25	START WITH %d BALLS	Ballen: %d
+score-d-points-26	SCORE %d POINTS	Doel: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	Doel: %d
+clear-all-pegs-28	CLEAR ALL PEGS	Ruim alle pinnen op
+d-level-29	%d LEVEL	Level: %d
+d-levels-30	%d LEVELS	Level: %d
+completed-31	COMPLETED	Voltooid
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	Nog niet beschikbaar
+level-locked-33	LEVEL LOCKED	Vergrendeld
+centre-pick-level-34	CENTRE: PICK LEVEL	Midden: kies
+centre-choose-master-35	CENTRE: CHOOSE MASTER	Midden: kies
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	Wiel: kies
+duel-opponent-37	DUEL OPPONENT	Tegenstander
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	Wiel: Makkelijk – Meester / Twee spelers
+prev-next-opponent-39	PREV / NEXT: OPPONENT	Vorige/Volg.: Tegenstander
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	Midden: start
+choose-your-master-41	CHOOSE YOUR MASTER	Kies je meester
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	Wiel: kies   Midden: start
+return-back-43	RETURN: BACK	Terug
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	Kies een level
+duel-select-level-45	DUEL - SELECT LEVEL	Duel: Kies een level
+pego-adventure-46	PEGO - ADVENTURE	Pego: Avontuur
+stage-d-d-47	STAGE %d / %d	Etappe %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	Meester
+lock-49	LOCK	Vergrendeld
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	Vergrendeld
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	Avontuur voltooid
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	Midden: start   Terug: stoppen
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	Beste score: %d  Gewonnen: %d/%d  Perfect: %d
+play-music-on-54	PLAY: MUSIC ON	Muziek: Aan
+play-music-off-55	PLAY: MUSIC OFF	Muziek: Uit
+s-balls-d-d-56	%s  BALLS %d / %d	%s  Ballen: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	Ballen: %d   Pinnen: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	Ballen: %d   Oranje: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – Doel
+pyramid-d-60	PYRAMID %d	Piramide: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: Klaar
+fireball-ready-62	FIREBALL READY	Vuurbal: Klaar
+cpu-aiming-63	CPU AIMING	CPU mikt
+super-guide-64	SUPER GUIDE	Superrichter
+extra-ball-65	EXTRA BALL	Extra bal
+triple-score-66	TRIPLE SCORE	Driedubbele score
+magic-hat-67	MAGIC HAT	Toverhoed
+magic-power-68	MAGIC POWER	Toverkracht
+lucky-spin-69	LUCKY SPIN	Geluksrad
+paused-70	PAUSED	Gepauzeerd
+duel-round-complete-71	DUEL ROUND COMPLETE	Ronde voltooid
+round-complete-72	ROUND COMPLETE	Ronde voltooid
+challenge-complete-73	CHALLENGE COMPLETE	Uitdaging voltooid
+challenge-failed-74	CHALLENGE FAILED	Uitdaging mislukt
+draw-75	DRAW	Gelijkspel
+cpu-wins-76	CPU WINS	CPU wint
+adventure-complete-77	ADVENTURE COMPLETE	Avontuur voltooid
+out-of-balls-78	OUT OF BALLS	Ballen zijn op
+player-1-wins-79	PLAYER 1 WINS	Speler 1 wint
+player-2-wins-80	PLAYER 2 WINS	Speler 2 wint
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	Midden: verder
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	Midden: volgende ronde
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	Midden: volgend level
+centre-for-challenges-84	CENTRE FOR CHALLENGES	Midden: Uitdagingen
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	Midden: Kies een level
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	Midden: opnieuw spelen
+return-to-challenges-87	RETURN TO CHALLENGES	Terug: Uitdagingen
+return-to-level-select-88	RETURN TO LEVEL SELECT	Terug: Kies een level
+wrong-ipg-89	WRONG IPG	Verkeerd of beschadigd spelbestand
+no-ipg-found-90	NO IPG FOUND	Spelbestand niet gevonden
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	Kopieer je originele spelbestand
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	naar deze map op de SD-kaart:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	Kopieer je originele spelbestand
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	naar deze map op de SD-kaart:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	Details: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	Start het spel daarna opnieuw
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	Midden: stoppen

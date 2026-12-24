@@ -1,0 +1,101 @@
+# العربية
+centre-continue-0	CENTRE: CONTINUE	المركز: متابعة
+audio-settings-1	AUDIO SETTINGS	إعدادات الصوت
+music-on-2	MUSIC ON	الموسيقى: تشغيل
+music-off-3	MUSIC OFF	الموسيقى: إيقاف
+music-volume-d-4	MUSIC VOLUME %d%%	الموسيقى: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	المؤثرات: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	العجلة: اختيار   السابق/التالي: ضبط
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	المركز: تشغيل / إيقاف   رجوع: حفظ
+adventure-8	ADVENTURE	المغامرة
+quick-play-9	QUICK PLAY	لعب سريع
+challenges-10	CHALLENGES	التحديات
+duel-11	DUEL	مبارزة
+options-12	OPTIONS	خيارات
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	المركز: اختيار   رجوع: خروج
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	المركز: اختيار
+resume-adventure-15	RESUME ADVENTURE	متابعة اللعب
+grand-master-challenges-16	GRAND MASTER CHALLENGES	التحديات
+duel-s-17	DUEL - %s	مبارزة: %s
+duel-s-series-18	DUEL - %s SERIES	مبارزة: %s +
+normal-19	NORMAL	عادي
+hard-20	HARD	صعب
+master-21	MASTER	خبير
+easy-22	EASY	سهل
+local-two-player-23	LOCAL TWO PLAYER	لاعبان
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	أزل %d وتدًا برتقاليًا
+start-with-d-balls-25	START WITH %d BALLS	الكرات: %d
+score-d-points-26	SCORE %d POINTS	الهدف: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	الهدف: %d
+clear-all-pegs-28	CLEAR ALL PEGS	أزل كل الأوتاد
+d-level-29	%d LEVEL	المستوى: %d
+d-levels-30	%d LEVELS	المستوى: %d
+completed-31	COMPLETED	مكتمل
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	غير متاح بعد
+level-locked-33	LEVEL LOCKED	مقفل
+centre-pick-level-34	CENTRE: PICK LEVEL	المركز: اختيار
+centre-choose-master-35	CENTRE: CHOOSE MASTER	المركز: اختيار
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	العجلة: اختيار
+duel-opponent-37	DUEL OPPONENT	الخصم
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	العجلة: سهل – خبير / لاعبان
+prev-next-opponent-39	PREV / NEXT: OPPONENT	السابق/التالي: الخصم
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	المركز: بدء
+choose-your-master-41	CHOOSE YOUR MASTER	اختر معلّمك
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	العجلة: اختيار   المركز: بدء
+return-back-43	RETURN: BACK	رجوع
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	اختر مستوى
+duel-select-level-45	DUEL - SELECT LEVEL	مبارزة: اختر مستوى
+pego-adventure-46	PEGO - ADVENTURE	Pego: المغامرة
+stage-d-d-47	STAGE %d / %d	المرحلة %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	خبير
+lock-49	LOCK	مقفل
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	مقفل
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	اكتملت المغامرة
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	المركز: بدء   رجوع: خروج
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	أفضل نتيجة: %d  مرات الفوز: %d/%d  مثالي: %d
+play-music-on-54	PLAY: MUSIC ON	الموسيقى: تشغيل
+play-music-off-55	PLAY: MUSIC OFF	الموسيقى: إيقاف
+s-balls-d-d-56	%s  BALLS %d / %d	%s  الكرات: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	الكرات: %d   الأوتاد: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	الكرات: %d   البرتقالي: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – الهدف
+pyramid-d-60	PYRAMID %d	الهرم: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: جاهز
+fireball-ready-62	FIREBALL READY	كرة نارية: جاهز
+cpu-aiming-63	CPU AIMING	المعالج يصوّب
+super-guide-64	SUPER GUIDE	الدليل الخارق
+extra-ball-65	EXTRA BALL	كرة إضافية
+triple-score-66	TRIPLE SCORE	نتيجة ثلاثية
+magic-hat-67	MAGIC HAT	قبعة سحرية
+magic-power-68	MAGIC POWER	قوة سحرية
+lucky-spin-69	LUCKY SPIN	دورة الحظ
+paused-70	PAUSED	متوقف مؤقتا
+duel-round-complete-71	DUEL ROUND COMPLETE	اكتملت الجولة
+round-complete-72	ROUND COMPLETE	اكتملت الجولة
+challenge-complete-73	CHALLENGE COMPLETE	اكتمل التحدي
+challenge-failed-74	CHALLENGE FAILED	فشل التحدي
+draw-75	DRAW	تعادل
+cpu-wins-76	CPU WINS	فاز المعالج
+adventure-complete-77	ADVENTURE COMPLETE	اكتملت المغامرة
+out-of-balls-78	OUT OF BALLS	نفدت الكرات
+player-1-wins-79	PLAYER 1 WINS	فاز اللاعب 1
+player-2-wins-80	PLAYER 2 WINS	فاز اللاعب 2
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	المركز: متابعة
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	المركز: الجولة التالية
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	المركز: المستوى التالي
+centre-for-challenges-84	CENTRE FOR CHALLENGES	المركز: التحديات
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	المركز: اختر مستوى
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	المركز: العب مجددا
+return-to-challenges-87	RETURN TO CHALLENGES	رجوع: التحديات
+return-to-level-select-88	RETURN TO LEVEL SELECT	رجوع: اختر مستوى
+wrong-ipg-89	WRONG IPG	ملف اللعبة خاطئ أو تالف
+no-ipg-found-90	NO IPG FOUND	ملف اللعبة غير موجود
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	انسخ ملف لعبتك الأصلي
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	إلى هذا المجلد على بطاقة SD:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	انسخ ملف لعبتك الأصلي
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	إلى هذا المجلد على بطاقة SD:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	التفاصيل: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	ثم ابدأ اللعبة مرة أخرى
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	المركز: خروج

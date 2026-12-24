@@ -1,0 +1,101 @@
+# 日本語
+centre-continue-0	CENTRE: CONTINUE	センター：再開
+audio-settings-1	AUDIO SETTINGS	オーディオ設定
+music-on-2	MUSIC ON	音楽：オン
+music-off-3	MUSIC OFF	音楽：オフ
+music-volume-d-4	MUSIC VOLUME %d%%	音楽：%d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	効果音：%d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	ホイール：選択   前/次：調整
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	センター：オン / オフ   戻る：保存
+adventure-8	ADVENTURE	アドベンチャー
+quick-play-9	QUICK PLAY	クイックプレイ
+challenges-10	CHALLENGES	チャレンジ
+duel-11	DUEL	対戦
+options-12	OPTIONS	オプション
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	センター：選択   戻る：終了
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	センター：選択
+resume-adventure-15	RESUME ADVENTURE	ゲームを続ける
+grand-master-challenges-16	GRAND MASTER CHALLENGES	チャレンジ
+duel-s-17	DUEL - %s	対戦：%s
+duel-s-series-18	DUEL - %s SERIES	対戦：%s +
+normal-19	NORMAL	ふつう
+hard-20	HARD	むずかしい
+master-21	MASTER	マスター
+easy-22	EASY	かんたん
+local-two-player-23	LOCAL TWO PLAYER	2人プレイ
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	オレンジのペグを%d個消す
+start-with-d-balls-25	START WITH %d BALLS	ボール：%d
+score-d-points-26	SCORE %d POINTS	目標：%d
+score-d-points-total-27	SCORE %d POINTS TOTAL	目標：%d
+clear-all-pegs-28	CLEAR ALL PEGS	すべてのペグを消す
+d-level-29	%d LEVEL	レベル：%d
+d-levels-30	%d LEVELS	レベル：%d
+completed-31	COMPLETED	クリア済み
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	まだ使えません
+level-locked-33	LEVEL LOCKED	ロック中
+centre-pick-level-34	CENTRE: PICK LEVEL	センター：選択
+centre-choose-master-35	CENTRE: CHOOSE MASTER	センター：選択
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	ホイール：選択
+duel-opponent-37	DUEL OPPONENT	対戦相手
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	ホイール：かんたん – マスター / 2人プレイ
+prev-next-opponent-39	PREV / NEXT: OPPONENT	前/次：対戦相手
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	センター：開始
+choose-your-master-41	CHOOSE YOUR MASTER	マスターを選ぶ
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	ホイール：選択   センター：開始
+return-back-43	RETURN: BACK	戻る
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	レベルを選ぶ
+duel-select-level-45	DUEL - SELECT LEVEL	対戦：レベルを選ぶ
+pego-adventure-46	PEGO - ADVENTURE	Pego: アドベンチャー
+stage-d-d-47	STAGE %d / %d	ステージ %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	マスター
+lock-49	LOCK	ロック中
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	ロック中
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	アドベンチャークリア
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	センター：開始   戻る：終了
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	ベストスコア：%d  勝ち：%d/%d  パーフェクト：%d
+play-music-on-54	PLAY: MUSIC ON	音楽：オン
+play-music-off-55	PLAY: MUSIC OFF	音楽：オフ
+s-balls-d-d-56	%s  BALLS %d / %d	%s  ボール：%d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	ボール：%d   ペグ：%d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	ボール：%d   オレンジ：%d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – 目標
+pyramid-d-60	PYRAMID %d	ピラミッド：%d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: 準備完了
+fireball-ready-62	FIREBALL READY	ファイアボール：準備完了
+cpu-aiming-63	CPU AIMING	CPUが狙っています
+super-guide-64	SUPER GUIDE	スーパーガイド
+extra-ball-65	EXTRA BALL	ボール追加
+triple-score-66	TRIPLE SCORE	得点3倍
+magic-hat-67	MAGIC HAT	魔法の帽子
+magic-power-68	MAGIC POWER	魔法の力
+lucky-spin-69	LUCKY SPIN	ラッキースピン
+paused-70	PAUSED	一時停止中
+duel-round-complete-71	DUEL ROUND COMPLETE	ラウンド終了
+round-complete-72	ROUND COMPLETE	ラウンド終了
+challenge-complete-73	CHALLENGE COMPLETE	チャレンジ成功
+challenge-failed-74	CHALLENGE FAILED	チャレンジ失敗
+draw-75	DRAW	引き分け
+cpu-wins-76	CPU WINS	CPUの勝ち
+adventure-complete-77	ADVENTURE COMPLETE	アドベンチャークリア
+out-of-balls-78	OUT OF BALLS	ボールがなくなった
+player-1-wins-79	PLAYER 1 WINS	プレイヤー1の勝ち
+player-2-wins-80	PLAYER 2 WINS	プレイヤー2の勝ち
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	センター：再開
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	センター：次のラウンド
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	センター：次のレベル
+centre-for-challenges-84	CENTRE FOR CHALLENGES	センター：チャレンジ
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	センター：レベルを選ぶ
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	センター：もう一度
+return-to-challenges-87	RETURN TO CHALLENGES	戻る：チャレンジ
+return-to-level-select-88	RETURN TO LEVEL SELECT	戻る：レベルを選ぶ
+wrong-ipg-89	WRONG IPG	ゲームファイルが違うか壊れています
+no-ipg-found-90	NO IPG FOUND	ゲームファイルが見つかりません
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	お持ちの元のゲームファイルを
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	SDカードのこのフォルダーにコピー：
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	お持ちの元のゲームファイルを
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	SDカードのこのフォルダーにコピー：
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	詳細：pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	その後もう一度ゲームを始めてください
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	センター：終了

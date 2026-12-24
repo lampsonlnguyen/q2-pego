@@ -1,0 +1,101 @@
+# Bahasa Indonesia
+centre-continue-0	CENTRE: CONTINUE	Tengah: lanjut
+audio-settings-1	AUDIO SETTINGS	Pengaturan audio
+music-on-2	MUSIC ON	Musik: Nyala
+music-off-3	MUSIC OFF	Musik: Mati
+music-volume-d-4	MUSIC VOLUME %d%%	Musik: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	Efek: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	Roda: pilih   Sblm./Brkt.: atur
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	Tengah: Nyala / Mati   Kembali: simpan
+adventure-8	ADVENTURE	Petualangan
+quick-play-9	QUICK PLAY	Main cepat
+challenges-10	CHALLENGES	Tantangan
+duel-11	DUEL	Duel
+options-12	OPTIONS	Opsi
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	Tengah: pilih   Kembali: keluar
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	Tengah: pilih
+resume-adventure-15	RESUME ADVENTURE	Lanjutkan game
+grand-master-challenges-16	GRAND MASTER CHALLENGES	Tantangan
+duel-s-17	DUEL - %s	Duel: %s
+duel-s-series-18	DUEL - %s SERIES	Duel: %s +
+normal-19	NORMAL	Normal
+hard-20	HARD	Sulit
+master-21	MASTER	Master
+easy-22	EASY	Mudah
+local-two-player-23	LOCAL TWO PLAYER	Dua pemain
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	Hapus %d pasak oranye
+start-with-d-balls-25	START WITH %d BALLS	Bola: %d
+score-d-points-26	SCORE %d POINTS	Target: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	Target: %d
+clear-all-pegs-28	CLEAR ALL PEGS	Hapus semua pasak
+d-level-29	%d LEVEL	Level: %d
+d-levels-30	%d LEVELS	Level: %d
+completed-31	COMPLETED	Selesai
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	Belum tersedia
+level-locked-33	LEVEL LOCKED	Terkunci
+centre-pick-level-34	CENTRE: PICK LEVEL	Tengah: pilih
+centre-choose-master-35	CENTRE: CHOOSE MASTER	Tengah: pilih
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	Roda: pilih
+duel-opponent-37	DUEL OPPONENT	Lawan
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	Roda: Mudah – Master / Dua pemain
+prev-next-opponent-39	PREV / NEXT: OPPONENT	Sblm./Brkt.: Lawan
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	Tengah: mulai
+choose-your-master-41	CHOOSE YOUR MASTER	Pilih master Anda
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	Roda: pilih   Tengah: mulai
+return-back-43	RETURN: BACK	Kembali
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	Pilih level
+duel-select-level-45	DUEL - SELECT LEVEL	Duel: Pilih level
+pego-adventure-46	PEGO - ADVENTURE	Pego: Petualangan
+stage-d-d-47	STAGE %d / %d	Tahap %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	Master
+lock-49	LOCK	Terkunci
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	Terkunci
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	Petualangan selesai
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	Tengah: mulai   Kembali: keluar
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	Skor terbaik: %d  Menang: %d/%d  Sempurna: %d
+play-music-on-54	PLAY: MUSIC ON	Musik: Nyala
+play-music-off-55	PLAY: MUSIC OFF	Musik: Mati
+s-balls-d-d-56	%s  BALLS %d / %d	%s  Bola: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	Bola: %d   Pasak: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	Bola: %d   Oranye: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – Target
+pyramid-d-60	PYRAMID %d	Piramida: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: Siap
+fireball-ready-62	FIREBALL READY	Bola api: Siap
+cpu-aiming-63	CPU AIMING	CPU membidik
+super-guide-64	SUPER GUIDE	Pemandu super
+extra-ball-65	EXTRA BALL	Bola ekstra
+triple-score-66	TRIPLE SCORE	Skor tiga kali
+magic-hat-67	MAGIC HAT	Topi ajaib
+magic-power-68	MAGIC POWER	Kekuatan ajaib
+lucky-spin-69	LUCKY SPIN	Putaran hoki
+paused-70	PAUSED	Dijeda
+duel-round-complete-71	DUEL ROUND COMPLETE	Ronde selesai
+round-complete-72	ROUND COMPLETE	Ronde selesai
+challenge-complete-73	CHALLENGE COMPLETE	Tantangan selesai
+challenge-failed-74	CHALLENGE FAILED	Tantangan gagal
+draw-75	DRAW	Seri
+cpu-wins-76	CPU WINS	CPU menang
+adventure-complete-77	ADVENTURE COMPLETE	Petualangan selesai
+out-of-balls-78	OUT OF BALLS	Bola habis
+player-1-wins-79	PLAYER 1 WINS	Pemain 1 menang
+player-2-wins-80	PLAYER 2 WINS	Pemain 2 menang
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	Tengah: lanjut
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	Tengah: ronde berikutnya
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	Tengah: level berikutnya
+centre-for-challenges-84	CENTRE FOR CHALLENGES	Tengah: Tantangan
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	Tengah: Pilih level
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	Tengah: main lagi
+return-to-challenges-87	RETURN TO CHALLENGES	Kembali: Tantangan
+return-to-level-select-88	RETURN TO LEVEL SELECT	Kembali: Pilih level
+wrong-ipg-89	WRONG IPG	File game salah atau rusak
+no-ipg-found-90	NO IPG FOUND	File game tidak ditemukan
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	Salin file game asli Anda
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	ke folder ini di kartu SD:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	Salin file game asli Anda
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	ke folder ini di kartu SD:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	Detail: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	Lalu mulai lagi game ini
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	Tengah: keluar

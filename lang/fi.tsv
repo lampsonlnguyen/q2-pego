@@ -1,0 +1,101 @@
+# Suomi
+centre-continue-0	CENTRE: CONTINUE	Keski: jatka
+audio-settings-1	AUDIO SETTINGS	Ääniasetukset
+music-on-2	MUSIC ON	Musiikki: Päällä
+music-off-3	MUSIC OFF	Musiikki: Pois
+music-volume-d-4	MUSIC VOLUME %d%%	Musiikki: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	Tehosteet: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	Rulla: valitse   Ed./Seur.: säädä
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	Keski: Päällä / Pois   Paluu: tallenna
+adventure-8	ADVENTURE	Seikkailu
+quick-play-9	QUICK PLAY	Pikapeli
+challenges-10	CHALLENGES	Haasteet
+duel-11	DUEL	Kaksintaistelu
+options-12	OPTIONS	Asetukset
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	Keski: valitse   Paluu: poistu
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	Keski: valitse
+resume-adventure-15	RESUME ADVENTURE	Jatka peliä
+grand-master-challenges-16	GRAND MASTER CHALLENGES	Haasteet
+duel-s-17	DUEL - %s	Kaksintaistelu: %s
+duel-s-series-18	DUEL - %s SERIES	Kaksintaistelu: %s +
+normal-19	NORMAL	Normaali
+hard-20	HARD	Vaikea
+master-21	MASTER	Mestari
+easy-22	EASY	Helppo
+local-two-player-23	LOCAL TWO PLAYER	Kaksi pelaajaa
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	Poista %d oranssia tappia
+start-with-d-balls-25	START WITH %d BALLS	Pallot: %d
+score-d-points-26	SCORE %d POINTS	Tavoite: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	Tavoite: %d
+clear-all-pegs-28	CLEAR ALL PEGS	Poista kaikki tapit
+d-level-29	%d LEVEL	Taso: %d
+d-levels-30	%d LEVELS	Taso: %d
+completed-31	COMPLETED	Suoritettu
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	Ei vielä saatavilla
+level-locked-33	LEVEL LOCKED	Lukittu
+centre-pick-level-34	CENTRE: PICK LEVEL	Keski: valitse
+centre-choose-master-35	CENTRE: CHOOSE MASTER	Keski: valitse
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	Rulla: valitse
+duel-opponent-37	DUEL OPPONENT	Vastustaja
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	Rulla: Helppo – Mestari / Kaksi pelaajaa
+prev-next-opponent-39	PREV / NEXT: OPPONENT	Ed./Seur.: Vastustaja
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	Keski: aloita
+choose-your-master-41	CHOOSE YOUR MASTER	Valitse mestarisi
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	Rulla: valitse   Keski: aloita
+return-back-43	RETURN: BACK	Paluu
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	Valitse taso
+duel-select-level-45	DUEL - SELECT LEVEL	Kaksintaistelu: Valitse taso
+pego-adventure-46	PEGO - ADVENTURE	Pego: Seikkailu
+stage-d-d-47	STAGE %d / %d	Vaihe %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	Mestari
+lock-49	LOCK	Lukittu
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	Lukittu
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	Seikkailu suoritettu
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	Keski: aloita   Paluu: poistu
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	Paras tulos: %d  Voitot: %d/%d  Täydellinen: %d
+play-music-on-54	PLAY: MUSIC ON	Musiikki: Päällä
+play-music-off-55	PLAY: MUSIC OFF	Musiikki: Pois
+s-balls-d-d-56	%s  BALLS %d / %d	%s  Pallot: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	Pallot: %d   Tapit: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	Pallot: %d   Oranssit: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – Tavoite
+pyramid-d-60	PYRAMID %d	Pyramidi: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: Valmis
+fireball-ready-62	FIREBALL READY	Tulipallo: Valmis
+cpu-aiming-63	CPU AIMING	CPU tähtää
+super-guide-64	SUPER GUIDE	Supertähtäin
+extra-ball-65	EXTRA BALL	Lisäpallo
+triple-score-66	TRIPLE SCORE	Kolminkertaiset pisteet
+magic-hat-67	MAGIC HAT	Taikahattu
+magic-power-68	MAGIC POWER	Taikavoima
+lucky-spin-69	LUCKY SPIN	Onnenpyörä
+paused-70	PAUSED	Tauolla
+duel-round-complete-71	DUEL ROUND COMPLETE	Erä päättyi
+round-complete-72	ROUND COMPLETE	Erä päättyi
+challenge-complete-73	CHALLENGE COMPLETE	Haaste suoritettu
+challenge-failed-74	CHALLENGE FAILED	Haaste epäonnistui
+draw-75	DRAW	Tasapeli
+cpu-wins-76	CPU WINS	CPU voittaa
+adventure-complete-77	ADVENTURE COMPLETE	Seikkailu suoritettu
+out-of-balls-78	OUT OF BALLS	Pallot loppuivat
+player-1-wins-79	PLAYER 1 WINS	Pelaaja 1 voittaa
+player-2-wins-80	PLAYER 2 WINS	Pelaaja 2 voittaa
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	Keski: jatka
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	Keski: seuraava erä
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	Keski: seuraava taso
+centre-for-challenges-84	CENTRE FOR CHALLENGES	Keski: Haasteet
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	Keski: Valitse taso
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	Keski: pelaa uudelleen
+return-to-challenges-87	RETURN TO CHALLENGES	Paluu: Haasteet
+return-to-level-select-88	RETURN TO LEVEL SELECT	Paluu: Valitse taso
+wrong-ipg-89	WRONG IPG	Väärä tai viallinen pelitiedosto
+no-ipg-found-90	NO IPG FOUND	Pelitiedostoa ei löydy
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	Kopioi alkuperäinen pelitiedostosi
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	tähän SD-kortin kansioon:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	Kopioi alkuperäinen pelitiedostosi
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	tähän SD-kortin kansioon:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	Tiedot: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	Käynnistä peli sitten uudelleen
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	Keski: poistu

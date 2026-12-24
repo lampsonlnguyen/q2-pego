@@ -1,0 +1,101 @@
+# 한국어
+centre-continue-0	CENTRE: CONTINUE	가운데: 계속
+audio-settings-1	AUDIO SETTINGS	오디오 설정
+music-on-2	MUSIC ON	음악: 켬
+music-off-3	MUSIC OFF	음악: 끔
+music-volume-d-4	MUSIC VOLUME %d%%	음악: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	효과음: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	휠: 선택   이전/다음: 조절
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	가운데: 켬 / 끔   뒤로: 저장
+adventure-8	ADVENTURE	모험
+quick-play-9	QUICK PLAY	빠른 플레이
+challenges-10	CHALLENGES	도전 과제
+duel-11	DUEL	대결
+options-12	OPTIONS	옵션
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	가운데: 선택   뒤로: 나가기
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	가운데: 선택
+resume-adventure-15	RESUME ADVENTURE	게임 계속하기
+grand-master-challenges-16	GRAND MASTER CHALLENGES	도전 과제
+duel-s-17	DUEL - %s	대결: %s
+duel-s-series-18	DUEL - %s SERIES	대결: %s +
+normal-19	NORMAL	보통
+hard-20	HARD	어려움
+master-21	MASTER	마스터
+easy-22	EASY	쉬움
+local-two-player-23	LOCAL TWO PLAYER	2인용
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	주황색 페그 %d개 없애기
+start-with-d-balls-25	START WITH %d BALLS	공: %d
+score-d-points-26	SCORE %d POINTS	목표: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	목표: %d
+clear-all-pegs-28	CLEAR ALL PEGS	모든 페그 없애기
+d-level-29	%d LEVEL	레벨: %d
+d-levels-30	%d LEVELS	레벨: %d
+completed-31	COMPLETED	완료
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	아직 사용할 수 없음
+level-locked-33	LEVEL LOCKED	잠김
+centre-pick-level-34	CENTRE: PICK LEVEL	가운데: 선택
+centre-choose-master-35	CENTRE: CHOOSE MASTER	가운데: 선택
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	휠: 선택
+duel-opponent-37	DUEL OPPONENT	상대
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	휠: 쉬움 – 마스터 / 2인용
+prev-next-opponent-39	PREV / NEXT: OPPONENT	이전/다음: 상대
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	가운데: 시작
+choose-your-master-41	CHOOSE YOUR MASTER	마스터 선택
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	휠: 선택   가운데: 시작
+return-back-43	RETURN: BACK	뒤로
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	레벨 선택
+duel-select-level-45	DUEL - SELECT LEVEL	대결: 레벨 선택
+pego-adventure-46	PEGO - ADVENTURE	Pego: 모험
+stage-d-d-47	STAGE %d / %d	스테이지 %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	마스터
+lock-49	LOCK	잠김
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	잠김
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	모험 완료
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	가운데: 시작   뒤로: 나가기
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	최고 점수: %d  승리: %d/%d  퍼펙트: %d
+play-music-on-54	PLAY: MUSIC ON	음악: 켬
+play-music-off-55	PLAY: MUSIC OFF	음악: 끔
+s-balls-d-d-56	%s  BALLS %d / %d	%s  공: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	공: %d   페그: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	공: %d   주황색: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – 목표
+pyramid-d-60	PYRAMID %d	피라미드: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: 준비됨
+fireball-ready-62	FIREBALL READY	파이어볼: 준비됨
+cpu-aiming-63	CPU AIMING	CPU 조준 중
+super-guide-64	SUPER GUIDE	슈퍼 가이드
+extra-ball-65	EXTRA BALL	보너스 공
+triple-score-66	TRIPLE SCORE	점수 3배
+magic-hat-67	MAGIC HAT	마법 모자
+magic-power-68	MAGIC POWER	마법의 힘
+lucky-spin-69	LUCKY SPIN	행운의 회전
+paused-70	PAUSED	일시정지
+duel-round-complete-71	DUEL ROUND COMPLETE	라운드 완료
+round-complete-72	ROUND COMPLETE	라운드 완료
+challenge-complete-73	CHALLENGE COMPLETE	도전 성공
+challenge-failed-74	CHALLENGE FAILED	도전 실패
+draw-75	DRAW	무승부
+cpu-wins-76	CPU WINS	CPU 승리
+adventure-complete-77	ADVENTURE COMPLETE	모험 완료
+out-of-balls-78	OUT OF BALLS	공을 모두 썼어요
+player-1-wins-79	PLAYER 1 WINS	플레이어 1 승리
+player-2-wins-80	PLAYER 2 WINS	플레이어 2 승리
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	가운데: 계속
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	가운데: 다음 라운드
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	가운데: 다음 레벨
+centre-for-challenges-84	CENTRE FOR CHALLENGES	가운데: 도전 과제
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	가운데: 레벨 선택
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	가운데: 다시 하기
+return-to-challenges-87	RETURN TO CHALLENGES	뒤로: 도전 과제
+return-to-level-select-88	RETURN TO LEVEL SELECT	뒤로: 레벨 선택
+wrong-ipg-89	WRONG IPG	잘못되거나 손상된 게임 파일
+no-ipg-found-90	NO IPG FOUND	게임 파일을 찾을 수 없음
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	원본 게임 파일을
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	SD 카드의 이 폴더에 복사하세요:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	원본 게임 파일을
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	SD 카드의 이 폴더에 복사하세요:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	자세히: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	그런 다음 게임을 다시 시작하세요
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	가운데: 나가기

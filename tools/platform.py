@@ -7,7 +7,7 @@ out.mkdir(parents=True,exist_ok=True)
 for name in ("ps.h","gfx.c","zip.c","q2.c","sound.c"):
     s=(root/"src"/name).read_text()
     if name=="q2.c":
-        s=s.replace(".zuma",".pego").replace("q2-zuma","q2-pego").replace("zuma.log","pego.log").replace('printf("zuma %s:', 'printf("pego %s:').replace('#define VERSION "1.1"','#define VERSION "1.0.5"').replace("#define MIN_AVAIL_MB 24","#define MIN_AVAIL_MB 8")
+        s=s.replace(".zuma",".pego").replace("q2-zuma","q2-pego").replace("zuma.log","pego.log").replace('printf("zuma %s:', 'printf("pego %s:').replace('#define VERSION "1.1"','#define VERSION "1.1.0"').replace("#define MIN_AVAIL_MB 24","#define MIN_AVAIL_MB 8")
         # Keep upstream ALSA start and shutdown; game effects use static PCM storage.
         s=s.replace('if (!input_open()) fprintf(stderr, "No input socket at %s (errno %d)\\n", INPUT_SOCK, errno);','if (!input_open()) { cleanup(); return 1; }')
     if name=="sound.c":
@@ -56,4 +56,4 @@ void snd_music_stop(void) {
 # Saves are flushed to the card (src/save_file.h), so the libc stub needs two more functions.
 s=(root/"sysroot/stubs/gen.py").read_text()
 assert s.count("ftell fwrite\n")==1
-(out/"stubs.py").write_text(s.replace("ftell fwrite\n","ftell fwrite fileno fsync\n"))
+(out/"stubs.py").write_text(s.replace("ftell fwrite\n","ftell fwrite fileno fsync strspn\n"))

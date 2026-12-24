@@ -1,0 +1,101 @@
+# Українська
+centre-continue-0	CENTRE: CONTINUE	Центр: продовжити
+audio-settings-1	AUDIO SETTINGS	Налаштування звуку
+music-on-2	MUSIC ON	Музика: Увімкнено
+music-off-3	MUSIC OFF	Музика: Вимкнено
+music-volume-d-4	MUSIC VOLUME %d%%	Музика: %d%%
+effects-volume-d-5	EFFECTS VOLUME %d%%	Ефекти: %d%%
+wheel-select-prev-next-adjus-6	WHEEL: SELECT   PREV/NEXT: ADJUST	Колесо: вибір   Попер./Наст.: змінити
+centre-toggle-preview-return-7	CENTRE: TOGGLE / PREVIEW  RETURN: SAVE	Центр: Увімкнено / Вимкнено   Назад: зберегти
+adventure-8	ADVENTURE	Пригода
+quick-play-9	QUICK PLAY	Швидка гра
+challenges-10	CHALLENGES	Випробування
+duel-11	DUEL	Дуель
+options-12	OPTIONS	Параметри
+centre-select-return-exit-13	CENTRE: SELECT   RETURN: EXIT	Центр: вибір   Назад: вийти
+centre-select-return-back-14	CENTRE: SELECT   RETURN: BACK	Центр: вибір
+resume-adventure-15	RESUME ADVENTURE	Продовжити гру
+grand-master-challenges-16	GRAND MASTER CHALLENGES	Випробування
+duel-s-17	DUEL - %s	Дуель: %s
+duel-s-series-18	DUEL - %s SERIES	Дуель: %s +
+normal-19	NORMAL	Звичайно
+hard-20	HARD	Важко
+master-21	MASTER	Майстер
+easy-22	EASY	Легко
+local-two-player-23	LOCAL TWO PLAYER	Два гравці
+clear-d-orange-pegs-24	CLEAR %d ORANGE PEGS	Приберіть помаранчеві: %d
+start-with-d-balls-25	START WITH %d BALLS	Кулі: %d
+score-d-points-26	SCORE %d POINTS	Мета: %d
+score-d-points-total-27	SCORE %d POINTS TOTAL	Мета: %d
+clear-all-pegs-28	CLEAR ALL PEGS	Приберіть усі кілочки
+d-level-29	%d LEVEL	Рівень: %d
+d-levels-30	%d LEVELS	Рівень: %d
+completed-31	COMPLETED	Пройдено
+rules-not-yet-implemented-32	RULES NOT YET IMPLEMENTED	Поки недоступно
+level-locked-33	LEVEL LOCKED	Заблоковано
+centre-pick-level-34	CENTRE: PICK LEVEL	Центр: вибір
+centre-choose-master-35	CENTRE: CHOOSE MASTER	Центр: вибір
+wheel-browse-return-back-36	WHEEL: BROWSE  RETURN: BACK	Колесо: вибір
+duel-opponent-37	DUEL OPPONENT	Суперник
+wheel-difficulty-local-38	WHEEL: DIFFICULTY / LOCAL	Колесо: Легко – Майстер / Два гравці
+prev-next-opponent-39	PREV / NEXT: OPPONENT	Попер./Наст.: Суперник
+centre-start-return-back-40	CENTRE: START   RETURN: BACK	Центр: почати
+choose-your-master-41	CHOOSE YOUR MASTER	Виберіть майстра
+wheel-choose-centre-start-42	WHEEL: CHOOSE  CENTRE: START	Колесо: вибір   Центр: почати
+return-back-43	RETURN: BACK	Назад
+choose-challenge-level-44	CHOOSE CHALLENGE LEVEL	Виберіть рівень
+duel-select-level-45	DUEL - SELECT LEVEL	Дуель: Виберіть рівень
+pego-adventure-46	PEGO - ADVENTURE	Pego: Пригода
+stage-d-d-47	STAGE %d / %d	Етап %d / %d
+peggle-master-stages-48	PEGGLE MASTER STAGES	Майстер
+lock-49	LOCK	Заблоковано
+locked-finish-adventure-leve-50	LOCKED - FINISH ADVENTURE LEVEL	Заблоковано
+adventure-complete-replay-51	ADVENTURE COMPLETE - REPLAY	Пригоду завершено
+centre-start-return-exit-52	CENTRE: START    RETURN: EXIT	Центр: почати   Назад: вийти
+best-d-clears-d-d-perfect-d-53	BEST %d  CLEARS %d/%d  PERFECT %d	Найкращий результат: %d  Перемоги: %d/%d  Ідеально: %d
+play-music-on-54	PLAY: MUSIC ON	Музика: Увімкнено
+play-music-off-55	PLAY: MUSIC OFF	Музика: Вимкнено
+s-balls-d-d-56	%s  BALLS %d / %d	%s  Кулі: %d / %d
+balls-d-pegs-d-57	BALLS %d   PEGS %d	Кулі: %d   Кілочки: %d
+balls-d-orange-d-58	BALLS %d   ORANGE %d	Кулі: %d   Помаранчеві: %d
+d-d-score-goal-59	%d/%d - SCORE GOAL	%d/%d – Мета
+pyramid-d-60	PYRAMID %d	Піраміда: %d
+zen-ball-ready-61	ZEN BALL READY	Zen Ball: Готово
+fireball-ready-62	FIREBALL READY	Вогняна куля: Готово
+cpu-aiming-63	CPU AIMING	ЦП цілиться
+super-guide-64	SUPER GUIDE	Суперприціл
+extra-ball-65	EXTRA BALL	Додаткова куля
+triple-score-66	TRIPLE SCORE	Потрійні очки
+magic-hat-67	MAGIC HAT	Чарівний капелюх
+magic-power-68	MAGIC POWER	Чарівна сила
+lucky-spin-69	LUCKY SPIN	Колесо удачі
+paused-70	PAUSED	Пауза
+duel-round-complete-71	DUEL ROUND COMPLETE	Раунд завершено
+round-complete-72	ROUND COMPLETE	Раунд завершено
+challenge-complete-73	CHALLENGE COMPLETE	Випробування пройдено
+challenge-failed-74	CHALLENGE FAILED	Випробування провалено
+draw-75	DRAW	Нічия
+cpu-wins-76	CPU WINS	ЦП переміг
+adventure-complete-77	ADVENTURE COMPLETE	Пригоду завершено
+out-of-balls-78	OUT OF BALLS	Кулі закінчилися
+player-1-wins-79	PLAYER 1 WINS	Гравець 1 переміг
+player-2-wins-80	PLAYER 2 WINS	Гравець 2 переміг
+centre-play-to-resume-81	CENTRE / PLAY TO RESUME	Центр: продовжити
+centre-for-next-round-82	CENTRE FOR NEXT ROUND	Центр: наступний раунд
+centre-for-next-level-83	CENTRE FOR NEXT LEVEL	Центр: наступний рівень
+centre-for-challenges-84	CENTRE FOR CHALLENGES	Центр: Випробування
+centre-for-level-select-85	CENTRE FOR LEVEL SELECT	Центр: Виберіть рівень
+centre-to-play-again-86	CENTRE TO PLAY AGAIN	Центр: ще раз
+return-to-challenges-87	RETURN TO CHALLENGES	Назад: Випробування
+return-to-level-select-88	RETURN TO LEVEL SELECT	Назад: Виберіть рівень
+wrong-ipg-89	WRONG IPG	Неправильний або пошкоджений файл гри
+no-ipg-found-90	NO IPG FOUND	Файл гри не знайдено
+this-is-not-a-valid-peggle-i-91	THIS IS NOT A VALID PEGGLE IPG.	Скопіюйте свій оригінальний файл гри
+it-may-be-wrong-or-damaged-92	IT MAY BE WRONG OR DAMAGED.	у цю папку на SD-картці:
+copy-your-original-peggle-ip-93	COPY YOUR ORIGINAL PEGGLE IPG	Скопіюйте свій оригінальний файл гри
+from-your-own-ipod-game-94	FROM YOUR OWN IPOD GAME.	у цю папку на SD-картці:
+peggle-v1-1-ipg-95	PEGGLE (V1.1).IPG	Peggle (v1.1).ipg
+sd-card-pego-96	SD CARD / .PEGO	.pego
+see-pego-log-for-details-97	SEE PEGO.LOG FOR DETAILS.	Докладніше: pego.log
+then-start-pego-again-98	THEN START PEGO AGAIN.	Потім запустіть гру знову
+centre-or-return-to-leave-99	CENTRE OR RETURN TO LEAVE	Центр: вийти
