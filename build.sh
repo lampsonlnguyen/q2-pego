@@ -5,7 +5,7 @@ TARGET="--target=mipsel-linux-gnu -march=mips32r2 -mabi=32 -mfp64 -mnan=2008 -ma
 COMMON="$TARGET -mabicalls -fno-pic -G0 -O2 -fno-strict-aliasing -ffunction-sections -fdata-sections -fno-stack-protector -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-math-errno"
 rm -rf build/obj
 mkdir -p build/obj
-python3 build/upstream/sysroot/stubs/gen.py build/stubs
+python3 build/platform/stubs.py build/stubs
 for src in src/*.c build/platform/*.c; do
     clang $COMMON -nostdlibinc -isystem build/upstream/sysroot/include -Ibuild/platform -Isrc -Wall -Wextra -Wno-unused-parameter -Werror -c "$src" -o "build/obj/$(basename "$src" .c).o"
 done

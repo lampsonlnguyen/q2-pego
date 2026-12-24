@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "challenge.h"
+#include "save_file.h"
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
@@ -161,7 +162,7 @@ void challenge_load(char *done,const char *path){
 int challenge_save(const char *done,const char *path,const char *tmp){
     FILE *f=fopen(tmp,"w");if(!f)return 0;
     int ok=fprintf(f,"PEGOCH1 %s\n",done)>0;
-    if(fclose(f)!=0)ok=0;
+    ok=save_file_close(f,ok);
     if(ok && rename(tmp,path)==0)return 1;
     unlink(tmp);return 0;
 }

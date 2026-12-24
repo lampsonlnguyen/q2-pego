@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "progress.h"
+#include "save_file.h"
 #include <stdio.h>
 #include <unistd.h>
 int progress_load(const char *path) {
@@ -13,7 +14,7 @@ int progress_save(const char *path,const char *temp,int unlocked) {
     FILE *f=fopen(temp,"w");
     if(!f) return 0;
     int ok=fprintf(f,"PEGO1 %d\n",unlocked)>0;
-    if(fclose(f)!=0) ok=0;
+    ok=save_file_close(f,ok);
     if(ok && rename(temp,path)==0) return 1;
     unlink(temp);return 0;
 }
@@ -21,7 +22,7 @@ int progress_save(const char *path,const char *temp,int unlocked) {
 #include <string.h>
 
 static int replace_file(FILE *f,int ok,const char *path,const char *temp){
-    if(fclose(f)!=0)ok=0;
+    ok=save_file_close(f,ok);
     if(ok && rename(temp,path)==0)return 1;
     unlink(temp);return 0;
 }

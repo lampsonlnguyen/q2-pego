@@ -53,3 +53,7 @@ void snd_music_stop(void) {
         s=s.replace("    z->e = calloc(count ? count : 1, sizeof *z->e);","    if (!z) { free(d); goto out; }\n    z->e = calloc(count ? count : 1, sizeof *z->e);\n    if (!z->e) { free(z); z = 0; free(d); goto out; }")
         s=s.replace("    uint8_t h[30];","    if (e->csize > 8u * 1024 * 1024 || e->usize > 8u * 1024 * 1024 || (e->method == 0 && e->csize != e->usize)) return 0;\n    uint8_t h[30];")
     (out/name).write_text(s)
+# Saves are flushed to the card (src/save_file.h), so the libc stub needs two more functions.
+s=(root/"sysroot/stubs/gen.py").read_text()
+assert s.count("ftell fwrite\n")==1
+(out/"stubs.py").write_text(s.replace("ftell fwrite\n","ftell fwrite fileno fsync\n"))

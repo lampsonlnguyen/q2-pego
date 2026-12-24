@@ -3,6 +3,7 @@
 #include "audio.h"
 #include "music.h"
 #include "progress.h"
+#include "save_file.h"
 #include "catalog.h"
 #include "challenge.h"
 #include "duel.h"
@@ -103,7 +104,7 @@ static void load_audio_settings(void){
 static void save_audio_settings(void){
     FILE *file=fopen("audio.tmp","w");if(!file)return;
     int ok=fprintf(file,"PEGOA1 %d %d %d\n",music_volume,effects_volume,music_enabled)>0;
-    if(fclose(file)!=0)ok=0;
+    ok=save_file_close(file,ok);
     if(!ok || rename("audio.tmp","audio.txt")!=0)unlink("audio.tmp");
 }
 static Catalog catalog;
@@ -148,7 +149,7 @@ static void save_best(void) {
     FILE *f=fopen("best.tmp","w");
     if(f) {
         int ok=fprintf(f,"%d\n",best)>0;
-        if(fclose(f)!=0) ok=0;
+        ok=save_file_close(f,ok);
         if(ok) rename("best.tmp","best.txt");else unlink("best.tmp");
     }
 }
